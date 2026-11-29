@@ -12,18 +12,30 @@ export function shouldUploadSentrySourceMaps(env: Env = process.env): boolean {
     return false;
   }
 
-  return Boolean(
+  const hasCredentials = Boolean(
     readOptional(env.SENTRY_AUTH_TOKEN) &&
     readOptional(env.SENTRY_ORG) &&
     readOptional(env.SENTRY_PROJECT)
+  );
+  if (!hasCredentials) {
+    return false;
+  }
+
+  return (
+    env.VERCEL_ENV === "production" || env.SENTRY_UPLOAD_SOURCEMAPS === "true"
   );
 }
 
 export function createSentryBuildOptions(env: Env = process.env) {
   const upload = shouldUploadSentrySourceMaps(env);
+  // The bundler plugin reads SENTRY_AUTH_TOKEN from the environment even when
+  // these options omit it, then associates the git revision with a release.
+  if (!upload && env === process.env) {
+    delete process.env.SENTRY_AUTH_TOKEN;
+  }
   const org = readOptional(env.SENTRY_ORG);
   const project = readOptional(env.SENTRY_PROJECT);
-  const authToken = readOptional(env.SENTRY_AUTH_TOKEN);
+  const authToken = upload ? readOptional(env.SENTRY_AUTH_TOKEN) : undefined;
   const release = readErrorTrackingRelease(env);
 
   return {
@@ -39,6 +51,8 @@ export function createSentryBuildOptions(env: Env = process.env) {
       ...(release ? { name: release } : {}),
       create: upload,
       finalize: upload,
+      // The plugin otherwise calls set-commits whenever the auth token is present.
+      ...(upload ? {} : { setCommits: false as const }),
     },
     bundleSizeOptimizations: {
       excludeDebugStatements: true,

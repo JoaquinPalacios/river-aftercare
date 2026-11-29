@@ -161,6 +161,8 @@ pnpm test:e2e
 
 `pnpm build` generates the Prisma client, lints, typechecks, runs `next build`, and bundles the private registration-intent schedule. Git tracks `api/registration-intents-cleanup.js`; the build writes `lib/schedules/registration-intents-cleanup-bundle.js` for that entry to require. The production schema gate runs only when `VERCEL_ENV=production`, which Cloud startup rejects. Do not set `SKIP_PRODUCTION_SCHEMA_GATE`.
 
+A routine local or Cloud `pnpm build` does not upload Sentry source maps, even when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT` are present. Production builds upload automatically when those three credentials are set. An authorised local or Preview upload also requires `SENTRY_UPLOAD_SOURCEMAPS=true`. That opt-in does not replace the credentials, and `VERCEL=1` does not enable an upload. Cloud startup still refuses Sentry tokens.
+
 `pnpm test:e2e` uses `care_guide_e2e` and refuses `care_guide`. Playwright builds and starts its own server on port 4173. That build sets `CARE_GUIDE_METADATA_BASE=http://localhost:4173` and `CARE_GUIDE_E2E_BUILD=1`, so static marketing links match port 4173 and the output goes to `.next-e2e`.
 
 Do not put either value in the Cloud `.env`. `pnpm dev` and `pnpm build` keep `.next` and port 3000 links. Do not change tenancy routing to hide this.
