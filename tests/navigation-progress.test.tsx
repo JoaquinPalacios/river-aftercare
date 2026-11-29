@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 
-import { act } from "react";
+import { act, useInsertionEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 import { NavigationProgress } from "@/app/components/navigation-progress";
 import {
   completeAppNavigation,
+  getNavigationProgressSnapshot,
   resetNavigationProgressForTests,
   startAppNavigation,
 } from "@/lib/navigation-progress";
@@ -183,5 +184,67 @@ describe("NavigationProgress", () => {
     await renderBar();
     expect(bar().getAttribute("data-phase")).toBe("idle");
     expect(bar().getAttribute("data-visible")).toBe("false");
+  });
+
+  it("warns when progress state is updated directly during useInsertionEffect", async () => {
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((message) => {
+      errors.push(String(message));
+    });
+    await renderBar();
+
+    function DirectStart() {
+      useInsertionEffect(() => {
+        startAppNavigation("/direct");
+      }, []);
+      return null;
+    }
+
+    await act(async () => {
+      root.render(
+        <>
+          <NavigationProgress />
+          <DirectStart />
+        </>
+      );
+    });
+
+    expect(errors.join("\n")).toContain(
+      "useInsertionEffect must not schedule updates"
+    );
+    spy.mockRestore();
+  });
+
+  it("does not schedule a React update from history during useInsertionEffect", async () => {
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((message) => {
+      errors.push(String(message));
+    });
+
+    await renderBar();
+
+    function HistoryWrite() {
+      useInsertionEffect(() => {
+        window.history.pushState({}, "", "/guides");
+      }, []);
+      return null;
+    }
+
+    await act(async () => {
+      root.render(
+        <>
+          <NavigationProgress />
+          <HistoryWrite />
+        </>
+      );
+    });
+
+    expect(errors.join("\n")).not.toContain(
+      "useInsertionEffect must not schedule updates"
+    );
+    expect(getNavigationProgressSnapshot().phase).toBe("delaying");
+    expect(getNavigationProgressSnapshot().toHref).toContain("/guides");
+    expect(bar().getAttribute("data-phase")).toBe("delaying");
+    spy.mockRestore();
   });
 });

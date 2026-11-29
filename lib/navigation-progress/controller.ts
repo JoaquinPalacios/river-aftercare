@@ -1,6 +1,7 @@
 import {
   appNavigationFromClick,
   isTrackedAppNavigation,
+  navigationKey,
   resolveUrl,
 } from "@/lib/navigation-progress/href";
 import { NavigationProgressMachine } from "@/lib/navigation-progress/machine";
@@ -12,6 +13,39 @@ let committedHref =
   typeof window === "undefined" ? "http://local.test/" : window.location.href;
 let instrumentationCount = 0;
 let restoreHistory: (() => void) | null = null;
+/**
+ * History writes from Next.js run inside `useInsertionEffect`. Starting the
+ * machine there notifies React synchronously and React warns. The history
+ * method still runs immediately. Only the progress start is deferred to a
+ * microtask, and a newer navigation or a disposed install invalidates it.
+ */
+let historyEpoch = 0;
+
+function invalidateDeferredHistoryNavigation(): void {
+  historyEpoch += 1;
+}
+
+function scheduleHistoryNavigation(fromHref: string, toHref: string): void {
+  historyEpoch += 1;
+  const epoch = historyEpoch;
+  queueMicrotask(() => {
+    if (epoch !== historyEpoch || instrumentationCount === 0) {
+      return;
+    }
+
+    const current = resolveUrl(window.location.href, window.location.href);
+    const target = resolveUrl(toHref, window.location.href);
+    if (
+      !current ||
+      !target ||
+      navigationKey(current) !== navigationKey(target)
+    ) {
+      return;
+    }
+
+    machine.start(fromHref, toHref);
+  });
+}
 
 export function getNavigationProgressSnapshot() {
   return machine.getSnapshot();
@@ -45,6 +79,7 @@ export function startAppNavigation(
     return;
   }
 
+  invalidateDeferredHistoryNavigation();
   machine.start(from.href, to.href);
 }
 
@@ -57,6 +92,7 @@ export function resetNavigationProgress(): void {
 }
 
 export function resetNavigationProgressForTests(): void {
+  invalidateDeferredHistoryNavigation();
   machine.reset();
   committedHref =
     typeof window === "undefined" ? "http://local.test/" : window.location.href;
@@ -91,10 +127,12 @@ export function installNavigationProgressInstrumentation(): () => void {
       return;
     }
 
+    invalidateDeferredHistoryNavigation();
     machine.start(navigation.from.href, navigation.to.href);
   };
 
   const onPopState = () => {
+    invalidateDeferredHistoryNavigation();
     const from = resolveUrl(committedHref, window.location.href);
     const to = resolveUrl(window.location.href, window.location.href);
     if (!from || !to || !isTrackedAppNavigation(from, to)) {
@@ -118,7 +156,7 @@ export function installNavigationProgressInstrumentation(): () => void {
         historyUrl(url) ??
         resolveUrl(window.location.href, window.location.href);
       if (from && next && isTrackedAppNavigation(from, next)) {
-        machine.start(from.href, next.href);
+        scheduleHistoryNavigation(from.href, next.href);
       }
       return result;
     };
@@ -139,6 +177,7 @@ export function installNavigationProgressInstrumentation(): () => void {
   return () => {
     instrumentationCount = Math.max(0, instrumentationCount - 1);
     if (instrumentationCount === 0 && restoreHistory) {
+      invalidateDeferredHistoryNavigation();
       restoreHistory();
       restoreHistory = null;
     }
