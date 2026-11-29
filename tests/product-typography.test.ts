@@ -93,6 +93,13 @@ describe("product typography", () => {
     expect(patientCss).toContain(
       "font-family: var(--cg-font-sans, var(--font-geist-sans)), sans-serif;"
     );
+    expect(patientCss).toContain("font-size: 0.8125rem;");
+    expect(patientCss).not.toContain("font-size: 0.74rem;");
+    expect(patientCss).toContain(
+      "grid-template-columns: 9.25rem 2px minmax(0, 1fr);"
+    );
+    expect(patientCss).toContain("display: contents;");
+    expect(staffCss).toContain("font-size: 0.74rem;");
     expect(marketingCss).not.toContain("--cg-font-sans");
     expect(staffCss).not.toContain("--cg-font-sans");
     expect(aftercareCss).not.toContain("system-ui");

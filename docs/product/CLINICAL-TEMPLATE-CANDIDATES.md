@@ -151,19 +151,19 @@ The four landing pages keep the text pathway panel. A phone screenshot of unrevi
 
 ## Maintenance after this pull request
 
-These three items are approved for a separate maintenance pull request after this one merges. They are not part of this change.
+The three items below were completed in the patient readability and navigation stability change. They are not part of the clinical candidate work, and they do not lift any hold.
 
 ### Patient guide readability
 
-Evaluate increasing `.kicker`, `.timelinePeriod`, and `.timelineStatus` in `app/(aftercare)/patient.module.css` from `0.74rem` to `0.8125rem`. That is a global patient readability change for uppercase secondary labels. Clinical body text stays on the body size. Staff CSS has a separate `0.74rem` rule and is outside this patient change. At a 16px root, `0.74rem` is about 11.84px and `0.8125rem` is 13px. The unit is `rem`, so browser zoom and a larger default text size already enlarge it. This pull request does not change the size.
+`.kicker`, `.timelinePeriod`, and `.timelineStatus` in `app/(aftercare)/patient.module.css` are `0.8125rem`. Clinical body text stays on the body size. Staff CSS keeps its own `0.74rem` rule. At a 16px root, `0.8125rem` is 13px. The desktop timeline period column is `9.25rem` so a label that fitted on one line still does with the supported clinic fonts. Print still uses `display: contents` on `.main`.
 
 ### NavigationProgress warning
 
-`useInsertionEffect must not schedule updates` comes from `NavigationProgress`. It subscribes with `useEffect` and patches `history.pushState`. Next calls `pushState` during `useInsertionEffect`, and the navigation machine notifies listeners synchronously. The warning is development-only. The same update still runs in production without the warning. These files were not introduced here. The maintenance change should evaluate deferring the listener notification with `queueMicrotask`, and it should preserve navigation behaviour, event ordering, cancellation, rapid navigation, and cleanup. Do not refactor the navigation architecture in that pass beyond the listener timing.
+`useInsertionEffect must not schedule updates` came from `NavigationProgress` notifying React during Next.js `HistoryUpdater`, which calls `history.pushState` or `history.replaceState` inside `useInsertionEffect`. The history method still runs and returns immediately. The progress start from that write waits for `queueMicrotask`. A newer navigation, popstate, uninstall, or test reset drops the queued start. Click and popstate still start immediately. A direct state update inside `useInsertionEffect` still warns.
 
 ### Marketing navigation test stability
 
-`e2e/marketing-premium-ux.spec.ts` asserts that the gap between the Physiotherapy and Chiropractic rows in the desktop For clinics menu is at least 2px. One full Playwright run measured 1.57px. The same test passed when it was run again on its own. The maintenance investigation should decide whether that is a real visual regression, browser measurement variability, or a test synchronisation issue. Do not lower the 2px threshold to hide the result.
+The desktop For clinics gap assertion stays at least 2px. The intermittent result below 2px was two bounding-box reads during the panel’s `translateY` entrance. The same frame measures `0.15rem` (2.390625px at a 16px root). The test waits until that animation has finished and reads both rows together. The menu spacing is unchanged.
 
 ## Phase 4 launch checklist
 

@@ -138,7 +138,7 @@
 .timelinePeriod {
   margin: 0;
   color: light-dark(var(--cg-brand), var(--cg-text-muted));
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -732,7 +732,7 @@
 .timelineStatus {
   margin: 0 0 0.45rem;
   color: var(--cg-text-muted);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -828,7 +828,9 @@
   }
 
   .timelineItem {
-    grid-template-columns: 8.4rem 2px minmax(0, 1fr);
+    /* 0.8125rem period labels need a slightly wider column than 8.4rem
+       so a label that fitted on one line, including Montserrat, still does. */
+    grid-template-columns: 9.25rem 2px minmax(0, 1fr);
     column-gap: 1rem;
   }
 

@@ -292,15 +292,36 @@ test.describe("premium marketing UX", () => {
     });
     await expect(physio).toHaveAttribute("aria-current", "page");
 
-    const physioBox = await physio.boundingBox();
-    const chiroBox = await chiro.boundingBox();
-    expect(physioBox).not.toBeNull();
-    expect(chiroBox).not.toBeNull();
-    expect(physioBox!.height).toBeGreaterThanOrEqual(32);
-    expect(physioBox!.height).toBeLessThanOrEqual(38);
-    const space = chiroBox!.y - (physioBox!.y + physioBox!.height);
-    expect(space).toBeGreaterThanOrEqual(2);
-    expect(space).toBeLessThan(10);
+    // The panel enters with translateY. Two later bounding-box calls can
+    // sample different frames and report a gap below the 2px design floor.
+    // Wait for that animation, then read both rows in one frame.
+    await panel.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map((animation) => animation.finished)
+      );
+    });
+    const rows = await allied.evaluate((list) => {
+      const link = (name: string) =>
+        [...list.querySelectorAll("a")].find(
+          (anchor) => anchor.textContent?.trim() === name
+        );
+      const physioLink = link("Physiotherapy");
+      const chiroLink = link("Chiropractic");
+      if (!physioLink || !chiroLink) {
+        return null;
+      }
+      const physioBox = physioLink.getBoundingClientRect();
+      const chiroBox = chiroLink.getBoundingClientRect();
+      return {
+        physioHeight: physioBox.height,
+        space: chiroBox.y - (physioBox.y + physioBox.height),
+      };
+    });
+    expect(rows).not.toBeNull();
+    expect(rows!.physioHeight).toBeGreaterThanOrEqual(32);
+    expect(rows!.physioHeight).toBeLessThanOrEqual(38);
+    expect(rows!.space).toBeGreaterThanOrEqual(2);
+    expect(rows!.space).toBeLessThan(10);
 
     await dental.hover();
     const hoverBg = await dental.evaluate(
