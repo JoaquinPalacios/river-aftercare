@@ -172,7 +172,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
-    ogImagePath: null,
+    ogImagePath: "/marketing/og/oral-surgery.png",
     index: true,
     follow: true,
     lastModified: "2026-11-29",
@@ -184,7 +184,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogTitle: "Podiatry Patient Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for podiatry practices. Share clinic-branded post-treatment and home-care guidance patients can revisit between appointments.",
-    ogImagePath: null,
+    ogImagePath: "/marketing/og/podiatry.png",
     index: true,
     follow: true,
     lastModified: "2026-11-29",
@@ -196,7 +196,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogTitle: "Dermatology Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for dermatology practices. Share clinic-approved guidance after skin procedures that patients can reopen by link or QR code.",
-    ogImagePath: null,
+    ogImagePath: "/marketing/og/dermatology.png",
     index: true,
     follow: true,
     lastModified: "2026-11-29",
@@ -208,7 +208,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogTitle: "Ophthalmology Patient Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for ophthalmology practices. Share clinician-approved recovery guidance patients and carers can reopen by link or QR code.",
-    ogImagePath: null,
+    ogImagePath: "/marketing/og/ophthalmology.png",
     index: true,
     follow: true,
     lastModified: "2026-11-29",
