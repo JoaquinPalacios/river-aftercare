@@ -51,17 +51,36 @@ test.describe("marketing conversion routes", () => {
     await expect(page.getByText("Connected recovery plans")).toHaveCount(0);
     await expect(page.getByText("A$49", { exact: true })).toBeVisible();
     await expect(page.getByText("A$119", { exact: true })).toBeVisible();
-    await expect(page.getByText("2 months free")).toHaveCount(0);
-    await expect(page.getByText("A$490", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("A$1,190", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("2 months free", { exact: true })).toHaveCount(
+      2
+    );
+    await expect(
+      page.getByText("2 months free", { exact: true }).nth(0)
+    ).toBeHidden();
+    await expect(
+      page.getByText("2 months free", { exact: true }).nth(1)
+    ).toBeHidden();
+    await expect(page.getByText("A$490", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$1,190", { exact: true })).toBeHidden();
     await page.getByRole("radio", { name: "Annual" }).check();
     await expect(page.getByText("A$490", { exact: true })).toBeVisible();
     await expect(page.getByText("A$1,190", { exact: true })).toBeVisible();
-    await expect(page.getByText("2 months free")).toHaveCount(2);
-    await expect(page.getByText("A$49", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("A$119", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("2 months free", { exact: true })).toHaveCount(
+      2
+    );
+    await expect(
+      page.getByText("2 months free", { exact: true }).nth(0)
+    ).toBeVisible();
+    await expect(
+      page.getByText("2 months free", { exact: true }).nth(1)
+    ).toBeVisible();
+    await expect(page.getByText("A$49", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$119", { exact: true })).toBeHidden();
     await page.getByRole("radio", { name: "Monthly" }).check();
     await expect(page.getByText("A$49", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("2 months free", { exact: true }).nth(0)
+    ).toBeHidden();
     await expect(
       page.getByText("Multi-location practice? Talk to us about your setup.")
     ).toBeVisible();

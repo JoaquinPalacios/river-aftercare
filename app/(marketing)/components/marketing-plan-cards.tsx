@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { MarketingPlanCta } from "@/app/(marketing)/components/marketing-plan-cta";
 import { MarketingRevealCard } from "@/app/(marketing)/components/marketing-reveal";
@@ -19,10 +19,9 @@ import { trackCommercialSelection } from "@/lib/telemetry/commercial-analytics";
 
 import styles from "../marketing.module.css";
 
-function priceLines(
-  plan: (typeof LAUNCH_PLANS)[number],
-  interval: RegistrationIntervalQuery
-) {
+type LaunchPlan = (typeof LAUNCH_PLANS)[number];
+
+function priceLines(plan: LaunchPlan, interval: RegistrationIntervalQuery) {
   if (plan.id === "group") {
     return { amount: "Custom pricing", cadence: null, secondary: null };
   }
@@ -46,6 +45,114 @@ function priceLines(
   };
 }
 
+function billingStatus(interval: RegistrationIntervalQuery): string {
+  const essential = LAUNCH_PLANS.find((plan) => plan.id === "essential");
+  const practice = LAUNCH_PLANS.find((plan) => plan.id === "practice");
+  if (
+    !essential?.monthlyPrice ||
+    !essential.annualPrice ||
+    !practice?.monthlyPrice ||
+    !practice.annualPrice
+  ) {
+    return "";
+  }
+
+  if (interval === "yearly") {
+    return `Annual billing. ${essential.name} ${essential.annualPrice} per year. ${practice.name} ${practice.annualPrice} per year. Annual plans include 2 months free.`;
+  }
+
+  return `Monthly billing. ${essential.name} ${essential.monthlyPrice} per month. ${practice.name} ${practice.monthlyPrice} per month.`;
+}
+
+function PriceLayer({
+  active,
+  amount,
+  cadence,
+}: {
+  active: boolean;
+  amount: string;
+  cadence: string;
+}) {
+  return (
+    <span
+      className={styles.planPriceLayer}
+      data-active={active ? "true" : "false"}
+      aria-hidden={active ? undefined : true}
+    >
+      <span className={styles.planAmount}>{amount}</span>
+      <span className={styles.planCadence}> {cadence}</span>
+    </span>
+  );
+}
+
+function CataloguePrice({
+  plan,
+  interval,
+}: {
+  plan: LaunchPlan & {
+    monthlyPrice: string;
+    annualPrice: string;
+    cadence: string;
+  };
+  interval: RegistrationIntervalQuery;
+}) {
+  const annual = interval === "yearly";
+
+  return (
+    <p className={styles.planPrice}>
+      <span className={styles.planPriceFigures}>
+        <PriceLayer
+          active={!annual}
+          amount={plan.monthlyPrice}
+          cadence={plan.cadence}
+        />
+        <PriceLayer
+          active={annual}
+          amount={plan.annualPrice}
+          cadence="per year"
+        />
+      </span>
+      {plan.annualNote ? (
+        <span
+          className={`${styles.planAnnual} ${styles.planSavings}`}
+          data-visible={annual ? "true" : "false"}
+          aria-hidden={annual ? undefined : true}
+        >
+          {plan.annualNote}
+        </span>
+      ) : null}
+      {plan.trialNote ? (
+        <span className={styles.planAnnual}>{plan.trialNote}</span>
+      ) : null}
+    </p>
+  );
+}
+
+function StaticPrice({
+  amount,
+  cadence,
+  secondary,
+  trialNote,
+}: {
+  amount: string;
+  cadence: string | null;
+  secondary: string | null;
+  trialNote: string | null;
+}) {
+  return (
+    <p className={styles.planPrice}>
+      <span className={styles.planAmount}>{amount}</span>
+      {cadence ? <span className={styles.planCadence}> {cadence}</span> : null}
+      {secondary ? (
+        <span className={styles.planAnnual}>{secondary}</span>
+      ) : null}
+      {trialNote ? (
+        <span className={styles.planAnnual}>{trialNote}</span>
+      ) : null}
+    </p>
+  );
+}
+
 export function MarketingPlanCards({
   offer,
   interval = "monthly",
@@ -59,6 +166,9 @@ export function MarketingPlanCards({
         const price = priceLines(plan, offer.enabled ? interval : "monthly");
         const cta = cataloguePlanCta(plan, offer, interval);
         const selfServe = offer.enabled && cta.label === SELECT_PLAN_LABEL;
+        const animatePrice = Boolean(
+          offer.enabled && plan.monthlyPrice && plan.annualPrice && plan.cadence
+        );
 
         return (
           <MarketingRevealCard
@@ -83,18 +193,27 @@ export function MarketingPlanCards({
                 </p>
               )}
               <h3 id={`plan-${plan.id}`}>{plan.name}</h3>
-              <p className={styles.planPrice}>
-                <span className={styles.planAmount}>{price.amount}</span>
-                {price.cadence ? (
-                  <span className={styles.planCadence}> {price.cadence}</span>
-                ) : null}
-                {price.secondary ? (
-                  <span className={styles.planAnnual}>{price.secondary}</span>
-                ) : null}
-                {plan.trialNote ? (
-                  <span className={styles.planAnnual}>{plan.trialNote}</span>
-                ) : null}
-              </p>
+              {animatePrice &&
+              plan.monthlyPrice &&
+              plan.annualPrice &&
+              plan.cadence ? (
+                <CataloguePrice
+                  plan={{
+                    ...plan,
+                    monthlyPrice: plan.monthlyPrice,
+                    annualPrice: plan.annualPrice,
+                    cadence: plan.cadence,
+                  }}
+                  interval={interval}
+                />
+              ) : (
+                <StaticPrice
+                  amount={price.amount ?? "Custom pricing"}
+                  cadence={price.cadence}
+                  secondary={price.secondary}
+                  trialNote={plan.trialNote}
+                />
+              )}
               <p className={styles.planPosition}>{plan.position}</p>
               <ul className={styles.planFeatures}>
                 {plan.features.map((feature) => (
@@ -156,34 +275,66 @@ export function MarketingSelfServePlans({
 }) {
   const [interval, setInterval] =
     useState<RegistrationIntervalQuery>("monthly");
+  const [announcement, setAnnouncement] = useState("");
+  const [motionReady, setMotionReady] = useState(false);
   const offer: MarketingRegistrationOffer = { enabled: true, registerHref };
 
+  useEffect(() => {
+    setMotionReady(true);
+  }, []);
+
+  function selectInterval(next: RegistrationIntervalQuery) {
+    setInterval(next);
+    setAnnouncement(billingStatus(next));
+  }
+
   return (
-    <>
+    <div
+      className={styles.planMotion}
+      data-motion={motionReady ? "ready" : undefined}
+    >
       <fieldset className={styles.planInterval}>
         <legend>Billing interval</legend>
-        <label className={styles.planIntervalOption}>
-          <input
-            type="radio"
-            name="pricing-interval"
-            value="monthly"
-            checked={interval === "monthly"}
-            onChange={() => setInterval("monthly")}
+        <div className={styles.planIntervalControl} data-interval={interval}>
+          <span
+            className={styles.planIntervalIndicator}
+            data-pricing-indicator=""
+            aria-hidden="true"
           />
-          Monthly
-        </label>
-        <label className={styles.planIntervalOption}>
-          <input
-            type="radio"
-            name="pricing-interval"
-            value="yearly"
-            checked={interval === "yearly"}
-            onChange={() => setInterval("yearly")}
-          />
-          Annual
-        </label>
+          <label className={styles.planIntervalOption}>
+            <input
+              className={styles.planIntervalInput}
+              type="radio"
+              name="pricing-interval"
+              value="monthly"
+              checked={interval === "monthly"}
+              onChange={() => selectInterval("monthly")}
+            />
+            <span className={styles.planIntervalLabel}>Monthly</span>
+          </label>
+          <label className={styles.planIntervalOption}>
+            <input
+              className={styles.planIntervalInput}
+              type="radio"
+              name="pricing-interval"
+              value="yearly"
+              checked={interval === "yearly"}
+              onChange={() => selectInterval("yearly")}
+            />
+            <span className={styles.planIntervalLabel}>Annual</span>
+          </label>
+        </div>
       </fieldset>
+      <div
+        id="pricing-billing-status"
+        className={styles.srOnly}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {announcement}
+      </div>
       <MarketingPlanCards offer={offer} interval={interval} />
-    </>
+    </div>
   );
 }
