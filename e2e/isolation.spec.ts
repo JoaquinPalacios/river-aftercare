@@ -297,7 +297,10 @@ test.describe("public marketing host", () => {
       })
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "View the demo", exact: true }).first()
+      page.getByRole("link", { name: "View plans", exact: true }).first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "See how it works", exact: true })
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Internal staff workspace" })

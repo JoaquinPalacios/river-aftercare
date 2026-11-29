@@ -134,6 +134,12 @@ describe("marketing homepage", () => {
     expect(html).not.toContain("See it in practice");
     expect(html).not.toContain("See the patient experience for yourself.");
     expect(html).toContain("Bring your aftercare online.");
+    expect(html).toContain(
+      "Create your clinic&#x27;s branded aftercare experience. Choose the plan that fits your practice and start sharing clear, accessible guidance with your patients."
+    );
+    expect(html).not.toContain(
+      "Tell us how your clinic currently shares treatment"
+    );
     expect(html).toContain("Built for different kinds of care");
     expect(html).toContain(
       "One aftercare platform. Different clinic workflows."

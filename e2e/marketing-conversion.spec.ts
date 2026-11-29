@@ -51,8 +51,17 @@ test.describe("marketing conversion routes", () => {
     await expect(page.getByText("Connected recovery plans")).toHaveCount(0);
     await expect(page.getByText("A$49", { exact: true })).toBeVisible();
     await expect(page.getByText("A$119", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$490/year — 2 months free")).toBeVisible();
-    await expect(page.getByText("A$1,190/year — 2 months free")).toBeVisible();
+    await expect(page.getByText("2 months free")).toHaveCount(0);
+    await expect(page.getByText("A$490", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("A$1,190", { exact: true })).toHaveCount(0);
+    await page.getByRole("radio", { name: "Annual" }).check();
+    await expect(page.getByText("A$490", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$1,190", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 months free")).toHaveCount(2);
+    await expect(page.getByText("A$49", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("A$119", { exact: true })).toHaveCount(0);
+    await page.getByRole("radio", { name: "Monthly" }).check();
+    await expect(page.getByText("A$49", { exact: true })).toBeVisible();
     await expect(
       page.getByText("Multi-location practice? Talk to us about your setup.")
     ).toBeVisible();
@@ -698,20 +707,34 @@ test.describe("marketing conversion routes", () => {
 
   test("homepage conversion CTAs resolve", async ({ page }) => {
     await page.goto(marketingUrl("/"), { waitUntil: "load" });
+    const hero = page.locator('[data-mk-chapter="hero"]');
     await expect(
-      page.getByRole("link", { name: "View the demo", exact: true }).first()
-    ).toHaveAttribute("href", tenantUrl(DEMO_TENANT_SLUG, "/"));
+      hero.getByRole("link", { name: "View plans", exact: true })
+    ).toHaveAttribute("href", "/pricing");
     await expect(
-      page.getByRole("link", { name: "See how it works" })
+      hero.getByRole("link", { name: "See how it works", exact: true })
     ).toHaveAttribute("href", "#how-it-works");
+    await expect(
+      hero.getByRole("link", { name: "View the demo", exact: true })
+    ).toHaveCount(0);
+    await expect(
+      hero.getByRole("link", { name: "Request a demo", exact: true })
+    ).toHaveCount(0);
+    await expect(hero.locator('[class*="heroQuiet"]')).toHaveCount(0);
+
+    await hero.getByRole("link", { name: "See how it works" }).click();
+    await expect(page).toHaveURL(/#how-it-works$/);
+    await expect(
+      page.getByRole("heading", {
+        name: "From clinic-approved guidance to a page patients keep",
+      })
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "View plans" }).first().click();
+    await expect(page).toHaveURL(marketingUrl("/pricing"));
     await expect(
       page.getByRole("link", { name: "Request a demo" }).first()
     ).toHaveAttribute("href", "/contact");
-
-    await page.getByRole("link", { name: "Request a demo" }).first().click();
-    await expect(page).toHaveURL(marketingUrl("/contact"));
-    await page.getByRole("link", { name: "Pricing" }).first().click();
-    await expect(page).toHaveURL(marketingUrl("/pricing"));
     await page.getByRole("link", { name: "Request a demo" }).first().click();
     await expect(page).toHaveURL(marketingUrl("/contact"));
   });

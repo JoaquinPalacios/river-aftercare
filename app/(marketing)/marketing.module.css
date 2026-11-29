@@ -3560,7 +3560,7 @@ html[data-theme-mode="dark"] .wordmarkName {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.65rem;
-  margin: 0 0 1.35rem;
+  margin: var(--mk-heading-content-gap) 0 1.35rem;
   padding: 0;
   border: 0;
   min-width: 0;

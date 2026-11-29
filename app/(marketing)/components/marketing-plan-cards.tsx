@@ -35,16 +35,14 @@ function priceLines(
     return {
       amount: annualPrice,
       cadence: "per year",
-      secondary: annualNote
-        ? `${monthlyPrice} per month — ${annualNote}`
-        : `${monthlyPrice} per month`,
+      secondary: annualNote,
     };
   }
 
   return {
     amount: monthlyPrice,
     cadence: plan.cadence,
-    secondary: `${annualPrice}/year${annualNote ? ` — ${annualNote}` : ""}`,
+    secondary: null,
   };
 }
 
