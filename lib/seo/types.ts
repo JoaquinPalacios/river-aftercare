@@ -9,9 +9,13 @@ export const MARKETING_SEO_PATHS = [
   "/terms",
   "/clinics",
   "/dental",
+  "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
+  "/podiatry",
   "/cosmetic-clinics",
+  "/dermatology",
+  "/ophthalmology",
 ] as const;
 
 export type MarketingSeoPath = (typeof MARKETING_SEO_PATHS)[number];

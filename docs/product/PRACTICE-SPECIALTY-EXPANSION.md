@@ -73,35 +73,65 @@ Before that point, the deployment already in Production can keep serving a migra
 | Guides                   | `lib/clinic-portal/guide-schemas.ts`, create and editor                                             | Accept a platform category, then require it on the account’s sites                                       | Low. Existing compatibility rule                                  |
 | Empty libraries          | `owner-setup.ts`, create-guide form, Getting started                                                | Already name a category with no template                                                                 | Low                                                               |
 | Shared demo              | `primary-site-location.mjs`, `shared-demo-config.ts`                                                | `demodental` stays on the original four                                                                  | Low                                                               |
-| Marketing and SEO        | `lib/seo/*`, `lib/marketing/clinic-verticals.ts`, vertical pages                                    | Unchanged. New paths are not routes or sitemap entries                                                   | Low                                                               |
+| Marketing and SEO        | `lib/seo/*`, `lib/marketing/clinic-verticals.ts`, vertical pages                                    | Phase 2 routes exist and return 404 while `publiclyMarketed` is false. They are absent from the sitemap  | Low                                                               |
 | Patient guides           | Public renderer                                                                                     | No specialty branch. Labels are not a clinical claim                                                     | Low                                                               |
 | Billing                  | Stripe, entitlements, plans                                                                         | Unchanged. Specialty is not a price dimension                                                            | Low                                                               |
 | Tenancy and auth         | Hostname routing, roles                                                                             | Unchanged                                                                                                | Low                                                               |
 
 ## Phase 2 — marketing and SEO
 
-Do not add the four routes in the foundation change.
+Implemented. The four routes exist. Both release flags stay false, so the public site still presents the original four specialties.
 
-Recommended information architecture, based on the current header:
+### Routes
 
-- The header Clinics control already opens a directory: Overview plus four specialty links (`clinicDirectoryNavItems`).
-- Do not put eight specialty links in the top-level header.
-- Extend that existing Clinics menu into three groups (Dental & oral health, Allied health, Medical & aesthetic). Overview stays one link. Each group lists only `publiclyMarketed` entries.
-- Do not add category landing pages. The groups would repeat the clinics hub without a distinct audience.
-- Do not redesign the homepage. The clinics hub can gain cards only for marketed specialties.
+`/oral-surgery`, `/podiatry`, `/dermatology`, and `/ophthalmology` use `MarketingVerticalLanding` and the existing SEO resolver. `/dental`, `/physiotherapy`, `/chiropractic`, and `/cosmetic-clinics` are unchanged. There are no category landing pages and no country routes.
 
-Each new page, when marketed, needs its own title, description, H1, and body. Reuse `MarketingVerticalLanding`, `loadResolvedMarketingSeo`, `DEFAULT_MARKETING_PAGE_SEO`, and `buildMarketingSitemap`. A page is added to `MARKETING_SEO_PATHS` only when `publiclyMarketed` is true, so operator indexing overrides and the sitemap stay on the same path list. Unpublished paths stay out of `llms.txt` and `robots` allow rules.
+A direct request returns the existing static 404 while `publiclyMarketed` is false. The page module calls `notFound()` before it renders. Hiding a link is not the gate.
 
-Positioning for the later copy:
+### Catalogue and navigation
 
-- Oral surgery: clinic-branded post-operative instructions, recovery guidance, and communication after oral surgical procedures. Keep it distinct from routine dental aftercare.
-- Podiatry: post-treatment foot care, minor-procedure aftercare, and home-care instructions the clinic publishes.
-- Dermatology: aftercare following skin procedures, biopsies, minor skin surgery, and clinician-directed skin treatment. Keep it distinct from cosmetic treatment aftercare.
-- Ophthalmology: clinic-directed post-procedure guidance and access to that guidance after the patient leaves.
+`specialtyDirectory()` reads group membership and display order from `SERVICE_CATEGORY_CATALOGUE`. The public view keeps only `publiclyMarketed` entries and drops a group that would be empty. The header still has one Clinics control. Overview stays the first link, then the groups. With the current four specialties the panel stacks. Three columns appear only when all three groups have a visible specialty and at least six specialties are visible, and only from the 64rem breakpoint. The mobile menu uses the same groups as labels, then the specialty links, so a specialty is one tap from the open menu.
 
-Do not claim outcomes, accreditation, fewer complications, or regulatory compliance the product does not provide. Do not imply that every procedure in those fields has a template.
+The homepage lists the specialties that are actually marketed. Four or fewer stay in the existing card grid. More than four use the grouped sections. The Clinics hub keeps its current hero, the “Beyond these four” line, and the four named cards only when the visible paths are exactly `/dental`, `/physiotherapy`, `/chiropractic`, and `/cosmetic-clinics`. Any other count uses count-independent copy and the catalogue itself, and it omits an empty group. A single specialty, or three, stays a flat card grid. Five stays stacked because three columns start only at six visible specialties with every group populated. The footer stays a flat Overview plus specialty list. It uses two columns only when more than five specialties are visible, and those two columns stay inside the clinics group so they do not run into Product or Legal.
 
-`/cosmetic-clinics` stays the cosmetic URL. Do not rename it.
+### SEO precedence
+
+`MARKETING_SEO_PATHS` includes the four unpublished routes so an operator can prepare titles, descriptions, and Open Graph text. That is the one difference from the earlier rule that a path entered the registry only when it was marketed.
+
+`isPubliclyServedMarketingPath()` is applied before indexing:
+
+1. `publiclyMarketed` decides whether the route is publicly available.
+2. Resolved SEO, including an operator override, decides indexing for an available page.
+3. The sitemap includes an available page only when that resolved indexing is on.
+4. An operator Allow indexing value cannot publish an unreleased specialty, add it to the sitemap, or add it to `llms.txt`.
+
+Defaults for the four new pages use `index: true` and `lastModified: 2026-11-29`, so a later flag change can index them without another content edit. They are not in the sitemap while unpublished. Existing lastModified dates were not changed. `robots.txt` allow rules were not extended. Unpublished routes also omit the acquisition `WebPage` node.
+
+### Preview
+
+`RIVER_MARKETING_SPECIALTY_PREVIEW=1` with `NODE_ENV` other than `production` serves `/specialty-preview`, `/specialty-preview/home`, `/specialty-preview/clinics`, and `/specialty-preview/<slug>` for all eight specialties. The shell on those routes uses the platform view, so navigation, the homepage, and the hub show the eight-specialty layout. That view is not the production route. The public paths still 404 while `publiclyMarketed` is false.
+
+Production builds inline `NODE_ENV=production`. `next start`, and a Vercel production-mode deployment, return HTTP 404 for `/specialty-preview` and for each unpublished specialty path even when `RIVER_MARKETING_SPECIALTY_PREVIEW=1` is set in the process environment. There is no query parameter, cookie, or request header that turns the preview on. Do not link the preview from a public page.
+
+A later release is verified by a production build of the real routes with `publiclyMarketed` temporarily true in a disposable checkout, then restored before commit. Partial counts are covered by catalogue fixtures passed to `specialtyDirectory()`. Those fixtures are not a second catalogue.
+
+### Analytics and conversion
+
+Specialty visits are the existing Vercel Web Analytics page views, one path per page. Primary calls to action go to `/contact` or `/pricing`. A click is not a submitted enquiry. Successful demo enquiries stay the contact form's own success state. The contact form does not record which specialty page started the enquiry, so specialty-level attribution of a completed demo request is not available from this change. A later commercial launch can add a static hidden field or a first-party path note that never leaves the contact mail, without a new analytics provider and without making `/contact` dynamic. Registration events stay Plan selection and Registration, with plan and interval only, and only for a commercially selectable specialty. No enquiry text, email, patient information, or clinical content is sent. Canonicals and internal links have no tracking parameters. The owner `va-disable` opt-out is unchanged. The contact page stays static and does not read a specialty query.
+
+### Visual assets and launch
+
+The new pages use the existing text pathway panel. They do not reuse the dental or physiotherapy demonstration screenshots. They keep the shared platform Open Graph image. These specialty-specific assets are a pre-launch requirement once Phase 3 has reviewed demonstration templates:
+
+- Oral surgery product preview.
+- Podiatry product preview.
+- Dermatology product preview.
+- Ophthalmology product preview.
+- Dedicated Open Graph images for those pages, where a shared image is no longer enough.
+
+Do not add stock photography, a new illustration library, or another dependency for them.
+
+Turning a specialty on in public is `publiclyMarketed: true` on that catalogue entry, then a deployment. Turning it on for registration, operator clinic creation, and staff site selection is a separate `commerciallySelectable: true`. Do not flip either flag in the marketing change. Phase 3 still owns the clinical template library. The approved candidates are not published and are not described as available templates.
 
 ## Phase 3 — template catalogue
 

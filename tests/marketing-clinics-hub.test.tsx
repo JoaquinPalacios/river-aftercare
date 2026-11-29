@@ -182,8 +182,8 @@ describe("clinics overview hub", () => {
     );
 
     expect(nav).toContain("For clinics");
-    expect(nav).toContain("clinicDirectoryNavItems");
-    expect(shell).toContain("clinicDirectoryNavItems");
+    expect(nav).toContain("clinicDirectory");
+    expect(shell).toContain("clinicDirectory");
     expect(shell).not.toContain("Services");
     expect(hub).not.toContain("Services");
     expect(hub).toContain('currentPath="/clinics"');

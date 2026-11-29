@@ -31,9 +31,13 @@ export const MARKETING_PAGE_PATHS = [
   "/terms",
   "/clinics",
   "/dental",
+  "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
+  "/podiatry",
   "/cosmetic-clinics",
+  "/dermatology",
+  "/ophthalmology",
 ] as const;
 
 export const MARKETING_CRAWL_PATHS = [

@@ -115,7 +115,7 @@ describe("practice specialty catalogue", () => {
       expect(isCommerciallySelectableServiceCategory(category)).toBe(false);
       expect(isPubliclyMarketedServiceCategory(category)).toBe(false);
       const path = serviceCategoryDefinition(category).marketingPath;
-      expect(MARKETING_SEO_PATHS).not.toContain(path);
+      expect(MARKETING_SEO_PATHS).toContain(path);
       expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
     }
     const urls = buildMarketingSitemap({

@@ -4,6 +4,29 @@ import {
 } from "@/lib/marketing/clinic-verticals";
 import type { VerticalThemeId } from "@/lib/marketing/vertical-landing";
 
+const CLASSIC_CLINICS_HUB_PATHS = [
+  "/dental",
+  "/physiotherapy",
+  "/chiropractic",
+  "/cosmetic-clinics",
+] as const;
+
+/**
+ * The current public set. Its hero, visual, and “Beyond these four” line stay.
+ * Any other visible count uses count-independent copy and the catalogue itself.
+ */
+export function usesClassicClinicsHubCopy(hrefs: readonly string[]): boolean {
+  return (
+    hrefs.length === CLASSIC_CLINICS_HUB_PATHS.length &&
+    hrefs.every((href, index) => href === CLASSIC_CLINICS_HUB_PATHS[index])
+  );
+}
+
+export const CLINICS_HUB_OTHER_COUNTS_BODY =
+  "River Aftercare helps treatment-based clinics deliver consistent, branded patient instructions beyond the appointment.";
+
+export const CLINICS_HUB_OTHER_COUNTS_EYEBROW = "Other practices";
+
 export const CLINICS_HUB_COPY = {
   hero: {
     eyebrow: "For clinics & practices",

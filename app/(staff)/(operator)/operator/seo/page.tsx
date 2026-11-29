@@ -137,10 +137,14 @@ export default async function OperatorSeoPage() {
         <p className="text-sm text-staff-muted">
           Marketing pages are indexable. Privacy and Terms default to noindex
           while they remain drafts for legal review; links may still be
-          followed. Staff, operator, and authenticated preview stay noindex.
-          Clinic tenant guides stay <strong>private from search</strong> at
-          launch, even when they have complete title, description, canonical,
-          and Open Graph tags for patient sharing.
+          followed. Oral surgery, podiatry, dermatology, and ophthalmology can
+          store metadata here. Saving Allow indexing does not publish those
+          pages, add them to the sitemap, or add them to llms.txt while they are
+          not publicly marketed. Staff, operator, and authenticated preview stay
+          noindex. Clinic tenant guides stay{" "}
+          <strong>private from search</strong> at launch, even when they have
+          complete title, description, canonical, and Open Graph tags for
+          patient sharing.
         </p>
         <p className="text-sm text-staff-muted">
           A future INDEXABLE state is reserved for published clinic or editorial

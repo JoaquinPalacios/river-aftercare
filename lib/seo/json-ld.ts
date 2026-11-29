@@ -1,3 +1,8 @@
+import {
+  isClinicHubPath,
+  isClinicVerticalPath,
+} from "@/lib/marketing/clinic-verticals";
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { marketingSiteOrigin } from "@/lib/marketing/site";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import { PLAN_PRICES, PRICING_CURRENCY } from "@/lib/marketing/plans";
@@ -243,11 +248,9 @@ export function buildMarketingJsonLdGraph(
       })
     );
   } else if (
-    resolved.path === "/clinics" ||
-    resolved.path === "/dental" ||
-    resolved.path === "/physiotherapy" ||
-    resolved.path === "/chiropractic" ||
-    resolved.path === "/cosmetic-clinics"
+    isClinicHubPath(resolved.path) ||
+    (isClinicVerticalPath(resolved.path) &&
+      isPubliclyServedMarketingPath(resolved.path))
   ) {
     graph.push(
       webPageNode({

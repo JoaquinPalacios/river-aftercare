@@ -5,7 +5,8 @@ import { MarketingExperience } from "@/app/(marketing)/components/marketing-expe
 import { MarketingSiteHeader } from "@/app/(marketing)/components/marketing-site-header";
 import { ProductMark } from "@/lib/branding/product-mark";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
-import { clinicDirectoryNavItems } from "@/lib/marketing/clinic-verticals";
+import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
+import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import { PRICING_PAGE_PATH } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import type { VerticalThemeId } from "@/lib/marketing/vertical-landing";
@@ -21,14 +22,6 @@ type FooterLink = {
 };
 
 const FOOTER_GROUPS = [
-  {
-    id: "clinics",
-    label: "For clinics",
-    links: clinicDirectoryNavItems("").map((item) => ({
-      href: item.href,
-      label: item.label,
-    })),
-  },
   {
     id: "product",
     label: "Product",
@@ -90,31 +83,53 @@ export function MarketingShell({
   staffHref,
   children,
   verticalId,
+  releaseView = "public",
 }: {
   currentPath: MarketingPath;
   staffHref: string;
   children: ReactNode;
   verticalId?: VerticalThemeId;
+  releaseView?: SpecialtyReleaseView;
 }) {
   const menuItems = PRIMARY_NAV.map((item) => ({
     ...item,
     current: currentPath === item.href,
   }));
-  const clinicItems = clinicDirectoryNavItems(currentPath);
+  const directory = clinicDirectory(currentPath, releaseView);
+  const clinicItems = [
+    {
+      href: directory.overview.href,
+      label: directory.overview.label,
+      current: directory.overview.current,
+    },
+    ...directory.items.map((item) => ({
+      href: item.href,
+      label: item.label,
+      current: item.current,
+      themeId: item.themeId,
+    })),
+  ];
   const registration = marketingRegistrationOffer();
   const commercialHref = registration.enabled ? PRICING_PAGE_PATH : null;
 
   const footerGroups = [
-    FOOTER_GROUPS[0],
     {
-      id: FOOTER_GROUPS[1].id,
-      label: FOOTER_GROUPS[1].label,
+      id: "clinics",
+      label: "For clinics",
+      links: clinicItems.map((item) => ({
+        href: item.href,
+        label: item.label,
+      })),
+    },
+    {
+      id: FOOTER_GROUPS[0].id,
+      label: FOOTER_GROUPS[0].label,
       links: [
-        ...FOOTER_GROUPS[1].links,
+        ...FOOTER_GROUPS[0].links,
         { href: staffHref, label: SIGN_IN_LABEL },
       ],
     },
-    FOOTER_GROUPS[2],
+    FOOTER_GROUPS[1],
   ] as const;
 
   return (
@@ -125,6 +140,7 @@ export function MarketingShell({
         commercialHref={commercialHref}
         menuItems={menuItems}
         clinicItems={clinicItems}
+        clinicDirectory={directory}
       />
       {children}
       <footer className={styles.footer}>
@@ -140,7 +156,11 @@ export function MarketingShell({
                 Branded patient aftercare for clinics and practices.
               </p>
             </div>
-            <nav className={styles.footerNav} aria-label="Footer">
+            <nav
+              className={styles.footerNav}
+              aria-label="Footer"
+              data-dense={directory.items.length > 5 ? "true" : undefined}
+            >
               {footerGroups.map((group) => (
                 <div key={group.id} className={styles.footerNavGroup}>
                   <p
@@ -152,6 +172,11 @@ export function MarketingShell({
                   <ul
                     className={styles.footerNavList}
                     aria-labelledby={`footer-${group.id}`}
+                    data-dense={
+                      group.id === "clinics" && directory.items.length > 5
+                        ? "true"
+                        : undefined
+                    }
                   >
                     {group.links.map((link) => (
                       <li key={link.href}>

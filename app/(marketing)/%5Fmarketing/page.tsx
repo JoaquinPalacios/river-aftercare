@@ -24,7 +24,8 @@ import {
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { MarketingWave } from "@/app/(marketing)/components/marketing-wave";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
-import { CLINIC_VERTICAL_NAV } from "@/lib/marketing/clinic-verticals";
+import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
+import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import { MARKETING_DEMO_PATIENT_THEME_CSS } from "@/lib/marketing/demo-patient-preview";
 import { marketingConfiguredPublicLinks } from "@/lib/marketing/configured-public-links";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
@@ -71,13 +72,21 @@ export const dynamic = "error";
 
 export const generateMetadata = () => generateMarketingMetadata("/");
 
-export default async function MarketingHomePage() {
+export default async function MarketingHomePage(props?: {
+  releaseView?: SpecialtyReleaseView;
+}) {
+  const releaseView = props?.releaseView === "platform" ? "platform" : "public";
+  const clinicTypes = clinicDirectory("", releaseView);
   const { demoHref, staffHref } = marketingConfiguredPublicLinks();
   const registration = marketingRegistrationOffer();
   const jsonLd = await loadMarketingJsonLd("/");
 
   return (
-    <MarketingShell currentPath="/" staffHref={staffHref}>
+    <MarketingShell
+      currentPath="/"
+      staffHref={staffHref}
+      releaseView={releaseView}
+    >
       <JsonLd data={jsonLd} />
       <style
         dangerouslySetInnerHTML={{ __html: MARKETING_DEMO_PATIENT_THEME_CSS }}
@@ -325,28 +334,61 @@ export default async function MarketingHomePage() {
                   </MarketingReveal.Item>
                 </MarketingReveal.Group>
               </div>
-              <div
-                className={`${styles.clinicTypeGrid} ${styles.headingFollow}`}
-              >
-                {CLINIC_VERTICAL_NAV.map((item, index) => (
-                  <MarketingReveal.Card
-                    key={item.path}
-                    index={index}
-                    className={styles.clinicTypeSlot}
-                  >
-                    <Link
-                      className={styles.clinicTypeCard}
-                      href={item.path}
-                      data-vertical={item.themeId}
+              {clinicTypes.items.length > 4 ? (
+                <div
+                  className={`${styles.clinicTypeGroups} ${styles.headingFollow}`}
+                >
+                  {clinicTypes.groups.map((group) => (
+                    <section
+                      key={group.id}
+                      aria-labelledby={`clinic-group-${group.id}`}
                     >
-                      <h3>{item.cardTitle}</h3>
-                      <p>{item.cardCopy}</p>
-                    </Link>
-                  </MarketingReveal.Card>
-                ))}
-              </div>
+                      <h3
+                        id={`clinic-group-${group.id}`}
+                        className={styles.clinicTypeGroupLabel}
+                      >
+                        {group.label}
+                      </h3>
+                      <div className={styles.clinicTypeGrid}>
+                        {group.items.map((item) => (
+                          <Link
+                            key={item.href}
+                            className={styles.clinicTypeCard}
+                            href={item.href}
+                            data-vertical={item.themeId}
+                          >
+                            <h3>{item.cardTitle}</h3>
+                            <p>{item.cardCopy}</p>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`${styles.clinicTypeGrid} ${styles.headingFollow}`}
+                >
+                  {clinicTypes.items.map((item, index) => (
+                    <MarketingReveal.Card
+                      key={item.href}
+                      index={index}
+                      className={styles.clinicTypeSlot}
+                    >
+                      <Link
+                        className={styles.clinicTypeCard}
+                        href={item.href}
+                        data-vertical={item.themeId}
+                      >
+                        <h3>{item.cardTitle}</h3>
+                        <p>{item.cardCopy}</p>
+                      </Link>
+                    </MarketingReveal.Card>
+                  ))}
+                </div>
+              )}
               <MarketingReveal.Card
-                index={CLINIC_VERTICAL_NAV.length}
+                index={clinicTypes.items.length}
                 className={styles.clinicTypeMore}
               >
                 <Link className={styles.textLink} href="/clinics">

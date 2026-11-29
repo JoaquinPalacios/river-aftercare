@@ -63,6 +63,10 @@ const CONTENT_PAGES = [
   "app/(marketing)/%5Fmarketing/physiotherapy/page.tsx",
   "app/(marketing)/%5Fmarketing/chiropractic/page.tsx",
   "app/(marketing)/%5Fmarketing/cosmetic-clinics/page.tsx",
+  "app/(marketing)/%5Fmarketing/oral-surgery/page.tsx",
+  "app/(marketing)/%5Fmarketing/podiatry/page.tsx",
+  "app/(marketing)/%5Fmarketing/dermatology/page.tsx",
+  "app/(marketing)/%5Fmarketing/ophthalmology/page.tsx",
 ] as const;
 
 function seoFormData(): FormData {

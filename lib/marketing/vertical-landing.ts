@@ -3,15 +3,28 @@ import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
 
 import type { ClinicVerticalPath } from "@/lib/marketing/clinic-verticals";
 import {
+  DERMATOLOGY_LANDING,
+  OPHTHALMOLOGY_LANDING,
+  ORAL_SURGERY_LANDING,
+  PODIATRY_LANDING,
+} from "@/lib/marketing/specialty-landing-copy";
+import {
   CHIRO_DEMO_HERO_LABEL,
   COSMETIC_DEMO_HERO_LABEL,
   PHYSIO_DEMO_HERO_LABEL,
 } from "@/lib/marketing/physio-demo-link";
 
 export type VerticalThemeId =
-  "dental" | "physiotherapy" | "chiropractic" | "cosmetic";
+  | "dental"
+  | "physiotherapy"
+  | "chiropractic"
+  | "cosmetic"
+  | "oral-surgery"
+  | "podiatry"
+  | "dermatology"
+  | "ophthalmology";
 
-export type VerticalAccentFamily = "cobalt" | "teal" | "periwinkle" | "cyan";
+export type VerticalAccentFamily = "indigo" | "teal" | "cyan";
 
 export const RIVER_SPECTRUM_PRIMITIVES = {
   deep: "#2D3BB8",
@@ -20,11 +33,16 @@ export const RIVER_SPECTRUM_PRIMITIVES = {
   cyan: "#67C5D6",
 } as const;
 
+/** Category family for each specialty. Shade steps live in marketing.css. */
 export const VERTICAL_ACCENT_FAMILY = {
-  dental: "cobalt",
+  dental: "indigo",
+  "oral-surgery": "indigo",
   physiotherapy: "teal",
-  chiropractic: "periwinkle",
+  chiropractic: "teal",
+  podiatry: "teal",
   cosmetic: "cyan",
+  dermatology: "cyan",
+  ophthalmology: "cyan",
 } as const satisfies Record<VerticalThemeId, VerticalAccentFamily>;
 
 export type VerticalSecondaryCta =
@@ -854,7 +872,11 @@ export const COSMETIC_CLINICS_LANDING: VerticalLandingContent = {
 
 export const VERTICAL_LANDINGS = {
   "/dental": DENTAL_LANDING,
+  "/oral-surgery": ORAL_SURGERY_LANDING,
   "/physiotherapy": PHYSIOTHERAPY_LANDING,
   "/chiropractic": CHIROPRACTIC_LANDING,
+  "/podiatry": PODIATRY_LANDING,
   "/cosmetic-clinics": COSMETIC_CLINICS_LANDING,
+  "/dermatology": DERMATOLOGY_LANDING,
+  "/ophthalmology": OPHTHALMOLOGY_LANDING,
 } as const satisfies Record<ClinicVerticalPath, VerticalLandingContent>;

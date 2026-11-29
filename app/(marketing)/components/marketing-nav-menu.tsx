@@ -7,6 +7,7 @@ import { MarketingNavTheme } from "@/app/(marketing)/components/marketing-nav-th
 import { MARKETING_MOBILE_MAX_REM } from "@/lib/marketing/breakpoints";
 import { lockDocumentScroll } from "@/lib/marketing/document-scroll-lock";
 import { GET_STARTED_LABEL } from "@/lib/marketing/registration-cta";
+import type { SpecialtyDirectory } from "@/lib/marketing/specialty-directory";
 
 import styles from "../marketing.module.css";
 
@@ -22,12 +23,14 @@ export type MarketingMenuItem = {
 export function MarketingNavMenu({
   items,
   clinicItems,
+  clinicDirectory,
   staffHref,
   commercialHref = null,
   onOpenChange,
 }: {
   items: MarketingMenuItem[];
   clinicItems: MarketingMenuItem[];
+  clinicDirectory?: SpecialtyDirectory;
   staffHref: string;
   commercialHref?: string | null;
   onOpenChange?: (open: boolean) => void;
@@ -187,23 +190,58 @@ export function MarketingNavMenu({
               className={styles.navMenuSublist}
               aria-labelledby={`${menuId}-clinics`}
             >
-              {clinicItems.map((item, index) => (
-                <li
-                  key={item.href}
-                  className={
-                    index === 0 ? styles.navMenuOverview : styles.navMenuItem
-                  }
-                >
-                  <Link
-                    className={styles.navMenuRow}
-                    href={item.href}
-                    aria-current={item.current ? "page" : undefined}
-                    data-vertical={item.themeId}
+              {clinicDirectory ? (
+                <>
+                  <li className={styles.navMenuOverview}>
+                    <Link
+                      className={styles.navMenuRow}
+                      href={clinicDirectory.overview.href}
+                      aria-current={
+                        clinicDirectory.overview.current ? "page" : undefined
+                      }
+                    >
+                      {clinicDirectory.overview.label}
+                    </Link>
+                  </li>
+                  {clinicDirectory.groups.map((group) => (
+                    <li key={group.id}>
+                      <p className={styles.navMenuGroupLabel}>{group.label}</p>
+                      <ul className={styles.navMenuSublist}>
+                        {group.items.map((item) => (
+                          <li key={item.href} className={styles.navMenuItem}>
+                            <Link
+                              className={styles.navMenuRow}
+                              href={item.href}
+                              aria-current={item.current ? "page" : undefined}
+                              data-vertical={item.themeId}
+                            >
+                              {item.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </>
+              ) : (
+                clinicItems.map((item, index) => (
+                  <li
+                    key={item.href}
+                    className={
+                      index === 0 ? styles.navMenuOverview : styles.navMenuItem
+                    }
                   >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+                    <Link
+                      className={styles.navMenuRow}
+                      href={item.href}
+                      aria-current={item.current ? "page" : undefined}
+                      data-vertical={item.themeId}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))
+              )}
             </ul>
           </li>
           {items.map((item) => (

@@ -9,7 +9,11 @@ export const MARKETING_SEO_PAGE_KEYS: Record<MarketingSeoPath, string> = {
   "/terms": "terms",
   "/clinics": "clinics",
   "/dental": "dental",
+  "/oral-surgery": "oralSurgery",
   "/physiotherapy": "physiotherapy",
   "/chiropractic": "chiropractic",
+  "/podiatry": "podiatry",
   "/cosmetic-clinics": "cosmeticClinics",
+  "/dermatology": "dermatology",
+  "/ophthalmology": "ophthalmology",
 };

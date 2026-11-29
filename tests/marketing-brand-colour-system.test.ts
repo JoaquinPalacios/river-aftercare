@@ -104,15 +104,19 @@ describe("marketing brand colour hierarchy", () => {
     expect(styles).toContain("inset 0.18rem 0 0 var(--mk-sky)");
   });
 
-  it("maps each vertical to a distinct accent family without route checks", () => {
+  it("maps each vertical to a category family without route checks", () => {
     expect(VERTICAL_ACCENT_FAMILY).toEqual({
-      dental: "cobalt",
+      dental: "indigo",
+      "oral-surgery": "indigo",
       physiotherapy: "teal",
-      chiropractic: "periwinkle",
+      chiropractic: "teal",
+      podiatry: "teal",
       cosmetic: "cyan",
+      dermatology: "cyan",
+      ophthalmology: "cyan",
     } satisfies Record<VerticalThemeId, string>);
 
-    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(4);
+    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(3);
 
     expect(CLINIC_VERTICAL_NAV.map((item) => item.themeId)).toEqual([
       "dental",
@@ -125,15 +129,35 @@ describe("marketing brand colour hierarchy", () => {
     expect(styles).toContain('data-vertical="physiotherapy"');
     expect(styles).toContain('data-vertical="chiropractic"');
     expect(styles).toContain('data-vertical="cosmetic"');
-    expect(styles).toContain("--vertical-accent: var(--mk-cobalt-soft)");
-    expect(styles).toContain("--vertical-accent: var(--mk-teal)");
-    expect(styles).toContain("--vertical-accent-text: var(--mk-teal-text)");
-    expect(styles).toContain("--vertical-accent: var(--mk-wave-periwinkle)");
     expect(styles).toContain(
-      "--vertical-accent-text: var(--mk-periwinkle-text)"
+      "--vertical-accent: var(--mk-specialty-dental-accent)"
     );
-    expect(styles).toContain("--vertical-accent: var(--mk-sky)");
-    expect(styles).toContain("--vertical-accent-text: var(--mk-sky-text)");
+    expect(styles).toContain(
+      "--vertical-accent: var(--mk-specialty-physio-accent)"
+    );
+    expect(styles).toContain(
+      "--vertical-accent-text: var(--mk-specialty-physio-text)"
+    );
+    expect(styles).toContain(
+      "--vertical-accent: var(--mk-specialty-chiro-accent)"
+    );
+    expect(styles).toContain(
+      "--vertical-accent-text: var(--mk-specialty-chiro-text)"
+    );
+    expect(styles).toContain(
+      "--vertical-accent: var(--mk-specialty-cosmetic-accent)"
+    );
+    expect(styles).toContain(
+      "--vertical-accent-text: var(--mk-specialty-cosmetic-text)"
+    );
+    expect(tokens).toContain(
+      "--mk-specialty-dental-accent: var(--mk-cobalt-soft)"
+    );
+    expect(tokens).toContain("--mk-specialty-physio-accent: var(--mk-teal)");
+    expect(tokens).toContain("--mk-specialty-physio-text: var(--mk-teal-text)");
+    expect(tokens).toContain(
+      "--mk-specialty-cosmetic-text: light-dark(#146f88, #7eb8d4)"
+    );
     expect(styles).not.toContain("--mk-lavender");
     expect(styles).not.toContain(".dental-card");
     expect(styles).not.toContain(".physio-card");
@@ -216,18 +240,16 @@ describe("marketing brand colour hierarchy", () => {
     expect(styles).toContain("light-dark(");
     expect(styles).toContain("--vertical-surface-soft: light-dark(");
     expect(styles).toContain("--vertical-hero-bloom: light-dark(");
-    expect(styles).toContain("color-mix(in srgb, var(--mk-sky) 8%, #f4fbfd)");
     expect(styles).toContain(
-      "color-mix(in srgb, var(--mk-cobalt-deep) 6%, #f3f5fb)"
+      "color-mix(in srgb, var(--vertical-accent) 6%, var(--mk-hero))"
     );
     expect(styles).toContain(
+      "color-mix(in srgb, var(--vertical-accent) 14%, var(--mk-hero))"
+    );
+    expect(styles).not.toContain(
       "color-mix(in srgb, var(--mk-wave-periwinkle) 8%, #faf8ff)"
     );
-    expect(styles).toContain("color-mix(in srgb, var(--mk-teal) 8%, #f3fbf9)");
-    expect(styles).toContain("color-mix(in srgb, #7c8cff 12%, var(--mk-hero))");
-    expect(styles).toContain("color-mix(in srgb, #2c46c4 18%, #05070c)");
-    expect(styles).toContain("color-mix(in srgb, #5ec8e0 9%, var(--mk-hero))");
-    expect(styles).toContain("color-mix(in srgb, #5aaeae 9%, var(--mk-hero))");
+    expect(styles).not.toContain("color-mix(in srgb, #515fd8 6%, #f7f7fc)");
     expect(styles).not.toContain("color-mix(in srgb, #a6b8ff 11%, #0b0a12)");
   });
 
@@ -337,6 +359,12 @@ describe("marketing brand colour hierarchy", () => {
       ["#8ea0ff", "#171b24"],
       ["#62b8b4", "#07090e"],
       ["#62b8b4", "#171b24"],
+      ["#b0b6ff", "#171b24"],
+      ["#3c9796", "#171b24"],
+      ["#90d3cf", "#171b24"],
+      ["#7eb8d4", "#171b24"],
+      ["#5e9ec4", "#171b24"],
+      ["#96c8de", "#171b24"],
       ["#98a2b3", "#07090e"],
       ["#f5f3ee", "#07090e"],
       ["#0a0d14", "#7c8cff"],
@@ -352,6 +380,15 @@ describe("marketing brand colour hierarchy", () => {
       ["#0e6e72", "#fffcf8"],
       ["#515fd8", "#fffcf8"],
       ["#515fd8", "#faf8ff"],
+      ["#5666e4", "#fffcf8"],
+      ["#5666e4", "#ffffff"],
+      ["#0e6e72", "#ffffff"],
+      ["#1e8188", "#fffcf8"],
+      ["#1e8188", "#ffffff"],
+      ["#0f5f78", "#fffcf8"],
+      ["#0f5f78", "#ffffff"],
+      ["#1a7c96", "#fffcf8"],
+      ["#1a7c96", "#ffffff"],
       ["#5c6573", "#fffcf8"],
       ["#ffffff", "#3b4bd1"],
     ] as const;
@@ -382,6 +419,24 @@ describe("marketing brand colour hierarchy", () => {
       TEXT_CONTRAST_RATIO
     );
     expect(contrastRatio("#50b2b9", "#fffcf8")).toBeLessThan(
+      TEXT_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#6ec3c6", "#fffcf8")).toBeLessThan(
+      TEXT_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#4188b4", "#fffcf8")).toBeGreaterThanOrEqual(
+      UI_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#4188b4", "#fffcf8")).toBeLessThan(
+      TEXT_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#5097bf", "#fffcf8")).toBeGreaterThanOrEqual(
+      UI_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#27888d", "#fffcf8")).toBeGreaterThanOrEqual(
+      UI_CONTRAST_RATIO
+    );
+    expect(contrastRatio("#337ba8", "#fffcf8")).toBeGreaterThanOrEqual(
       TEXT_CONTRAST_RATIO
     );
 

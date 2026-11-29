@@ -11,6 +11,7 @@ import {
   buildMarketingSitemap,
   isSitemapLastModifiedDate,
 } from "@/lib/seo/sitemap";
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import {
   MARKETING_SEO_PATHS,
   type MarketingPageSeoInput,
@@ -87,18 +88,32 @@ describe("marketing sitemap lastmod", () => {
   });
 
   it("lists every public marketing route from the canonical SEO config", () => {
-    expect([...MARKETING_SEO_PATHS]).toEqual([...PUBLIC_PATHS]);
+    expect(
+      MARKETING_SEO_PATHS.filter((path) => isPubliclyServedMarketingPath(path))
+    ).toEqual([...PUBLIC_PATHS]);
+    expect(MARKETING_SEO_PATHS).toEqual(
+      expect.arrayContaining([
+        "/oral-surgery",
+        "/podiatry",
+        "/dermatology",
+        "/ophthalmology",
+      ])
+    );
   });
 
   it("includes only marketing routes whose SEO metadata allows indexing", () => {
     expect(
       MARKETING_SEO_PATHS.filter(
-        (path) => DEFAULT_MARKETING_PAGE_SEO[path].index
+        (path) =>
+          isPubliclyServedMarketingPath(path) &&
+          DEFAULT_MARKETING_PAGE_SEO[path].index
       )
     ).toEqual([...INDEXABLE_SITEMAP_PATHS]);
     expect(
       MARKETING_SEO_PATHS.filter(
-        (path) => !DEFAULT_MARKETING_PAGE_SEO[path].index
+        (path) =>
+          isPubliclyServedMarketingPath(path) &&
+          !DEFAULT_MARKETING_PAGE_SEO[path].index
       )
     ).toEqual([]);
 
