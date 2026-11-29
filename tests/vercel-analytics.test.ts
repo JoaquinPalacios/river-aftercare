@@ -103,5 +103,38 @@ describe("vercelWebAnalyticsBeforeSend", () => {
       type: "pageview",
       url: "https://app.example.test/confirm-email-change",
     });
+
+    const verification: BeforeSendEvent = {
+      type: "pageview",
+      url: "https://app.example.test/verify-registration#token=secret",
+    };
+    expect(vercelWebAnalyticsBeforeSend(verification)).toEqual({
+      type: "pageview",
+      url: "https://app.example.test/verify-registration",
+    });
+  });
+
+  it("keeps only a valid plan and interval on registration analytics URLs", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+    });
+
+    const selected: BeforeSendEvent = {
+      type: "pageview",
+      url: "https://app.example.test/register?plan=practice&interval=yearly&email=person@example.test#token",
+    };
+    expect(vercelWebAnalyticsBeforeSend(selected)).toEqual({
+      type: "pageview",
+      url: "https://app.example.test/register?plan=practice&interval=yearly",
+    });
+
+    const manipulated: BeforeSendEvent = {
+      type: "event",
+      url: "https://app.example.test/register?plan=group&interval=annual&price=1",
+    };
+    expect(vercelWebAnalyticsBeforeSend(manipulated)).toEqual({
+      type: "event",
+      url: "https://app.example.test/register",
+    });
   });
 });

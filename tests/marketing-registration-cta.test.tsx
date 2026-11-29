@@ -17,12 +17,16 @@ import MarketingHomePage from "@/app/(marketing)/%5Fmarketing/page";
 import MarketingPricingPage from "@/app/(marketing)/%5Fmarketing/pricing/page";
 import {
   cataloguePlanCta,
-  START_FREE_TRIAL_LABEL,
+  EXPLORE_PLANS_LABEL,
+  GET_STARTED_LABEL,
+  SELECT_PLAN_LABEL,
+  VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
+import { registrationPlanHref } from "@/lib/marketing/registration-selection";
 import { staffAppOrigin } from "@/lib/tenancy/staff-app-origin";
 
-const REGISTER_LABEL = `>${START_FREE_TRIAL_LABEL}<`;
+const GET_STARTED = `>${GET_STARTED_LABEL}<`;
 
 function planCard(html: string, id: string): string {
   const marker = `data-plan-card="${id}"`;
@@ -78,32 +82,39 @@ describe("self-service registration CTAs", () => {
     );
     expect(enabled).toEqual({
       enabled: true,
-      href: "https://app.riveraftercare.com.au/register",
-      label: START_FREE_TRIAL_LABEL,
+      registerHref: "https://app.riveraftercare.com.au/register",
     });
   });
 
-  it("does not put a plan, interval, or Group onto the registration link", () => {
+  it("puts the selected plan and interval on Essential and Practice only", () => {
     const offer = {
       enabled: true,
-      href: "https://app.example.com/register",
-      label: START_FREE_TRIAL_LABEL,
+      registerHref: "https://app.example.com/register",
     } as const;
-    const essential = cataloguePlanCta(
-      { id: "essential", ctaLabel: "Request a demo", ctaHref: "/contact" },
-      offer
-    );
-    expect(essential).toEqual({
-      label: START_FREE_TRIAL_LABEL,
-      href: "https://app.example.com/register",
-      assisted: { label: "Request a demo", href: "/contact" },
+    expect(
+      cataloguePlanCta(
+        { id: "essential", ctaLabel: "Request a demo", ctaHref: "/contact" },
+        offer,
+        "yearly"
+      )
+    ).toEqual({
+      label: SELECT_PLAN_LABEL,
+      href: registrationPlanHref(offer.registerHref, "essential", "yearly"),
+      assisted: null,
     });
-    expect(essential.href).not.toContain("?");
+    expect(
+      cataloguePlanCta(
+        { id: "practice", ctaLabel: "Request a demo", ctaHref: "/contact" },
+        offer,
+        "monthly"
+      ).href
+    ).toBe(registrationPlanHref(offer.registerHref, "practice", "monthly"));
 
     expect(
       cataloguePlanCta(
         { id: "group", ctaLabel: "Talk to us", ctaHref: "/contact" },
-        offer
+        offer,
+        "yearly"
       )
     ).toEqual({
       label: "Talk to us",
@@ -115,9 +126,14 @@ describe("self-service registration CTAs", () => {
     expect(
       cataloguePlanCta(
         { id: "practice", ctaLabel: "Request a demo", ctaHref: "/contact" },
-        disabled
-      ).href
-    ).toBe("/contact");
+        disabled,
+        "yearly"
+      )
+    ).toEqual({
+      label: "Request a demo",
+      href: "/contact",
+      assisted: null,
+    });
   });
 
   it("reads the flag at build time without a request or a second flag", () => {
@@ -130,10 +146,15 @@ describe("self-service registration CTAs", () => {
     expect(offer).not.toContain("cookies(");
     expect(offer).not.toContain("NEXT_PUBLIC_");
     expect(offer).not.toContain("getPrisma");
-    expect(registerPage).not.toContain("searchParams");
+    expect(registerPage).toContain("searchParams");
+    expect(registerPage).toContain("registrationSelectionFromSearch");
+    expect(registerPage).not.toContain("getPrisma");
     expect(
       readFileSync("app/(marketing)/marketing.module.css", "utf8")
-    ).toContain(".nav a.navTrial");
+    ).toContain(".nav a.navCommercial");
+    expect(
+      readFileSync("lib/marketing/registration-cta.ts", "utf8")
+    ).not.toContain("Start free trial");
   });
 
   it("preserves the current marketing CTAs while registration is disabled", async () => {
@@ -146,7 +167,10 @@ describe("self-service registration CTAs", () => {
     const dental = renderToStaticMarkup(await MarketingDentalPage());
 
     for (const html of [home, pricing, clinics, dental]) {
-      expect(html).not.toContain(START_FREE_TRIAL_LABEL);
+      expect(html).not.toContain("Start free trial");
+      expect(html).not.toContain(">Get started</a>");
+      expect(html).not.toContain(VIEW_PLANS_LABEL);
+      expect(html).not.toContain(SELECT_PLAN_LABEL);
       expect(html).not.toContain("/register");
     }
 
@@ -167,6 +191,8 @@ describe("self-service registration CTAs", () => {
     expect(planCard(pricing, "group")).toContain("Talk to us");
     expect(planCard(pricing, "group")).toContain('href="/contact"');
     expect(pricing).toContain(">Tell us about your practice.<");
+    expect(pricing).not.toContain("Need help choosing a plan?");
+    expect(pricing).not.toContain("Billing interval");
     expect(pricing).toContain(
       "Group is arranged with River Aftercare and does not include this trial."
     );
@@ -189,23 +215,29 @@ describe("self-service registration CTAs", () => {
     const about = renderToStaticMarkup(await MarketingAboutPage());
 
     const homeHero = between(home, "<main", 'data-mk-chapter="closing"');
+    expect(homeHero).toContain(VIEW_PLANS_LABEL);
+    expect(homeHero).toContain('href="/pricing"');
+    expect(homeHero).toContain("Request a demo");
+    expect(homeHero).toContain('href="/contact"');
     expect(homeHero).toContain("View the demo");
     expect(homeHero).toContain("See how it works");
-    expect(homeHero).not.toContain(START_FREE_TRIAL_LABEL);
     expect(homeHero).not.toContain("/register");
     expect(home).toContain(
       "Digital patient aftercare for clinics and practices"
     );
+    expect(home).toContain("Aftercare that still feels like your clinic.");
     expect(home).not.toContain("14-day free trial");
 
     const homeClose = between(home, 'data-mk-chapter="closing"', "<footer");
+    expect(homeClose).toContain(GET_STARTED);
+    expect(homeClose).toContain('href="/pricing"');
     expect(homeClose).toContain("Request a demo");
-    expect(homeClose).toContain(REGISTER_LABEL);
-    expect(homeClose).toContain(`href="${registerHref}"`);
+    expect(homeClose).toContain('href="/contact"');
+    expect(homeClose).not.toContain("/register");
     expect(home.slice(home.lastIndexOf("<footer"))).not.toContain(
-      START_FREE_TRIAL_LABEL
+      ">Get started</a>"
     );
-    expect((home.match(new RegExp(REGISTER_LABEL, "g")) ?? []).length).toBe(3);
+    expect((home.match(/>Get started<\/a>/g) ?? []).length).toBe(3);
 
     expect(pricing).toContain(
       "Professional aftercare, built around your practice."
@@ -213,55 +245,77 @@ describe("self-service registration CTAs", () => {
     expect(pricing).toContain(
       "Essential and Practice include a 14-day free trial."
     );
+    expect(pricing).toContain("eligible new clinics");
+    expect(pricing).toContain("A valid payment method is required.");
     expect(pricing).toContain(
-      "14-day free trial. Payment details are collected, and this plan starts charging after the trial unless you cancel first."
+      "You can cancel before the trial ends to avoid the first subscription charge."
     );
     expect(pricing).toContain(
       "Group is arranged with River Aftercare and does not include this trial."
     );
-    expect(pricing).toContain(">Tell us about your practice.<");
+    expect(pricing).toContain("Need help choosing a plan?");
+    expect(pricing).toContain("Billing interval");
+    expect(pricing).not.toContain(">Tell us about your practice.<");
 
     for (const id of ["essential", "practice"] as const) {
       const card = planCard(pricing, id);
-      expect(card).toContain(REGISTER_LABEL);
-      expect(card).toContain(`href="${registerHref}"`);
-      expect(card).toContain("Request a demo");
-      expect(card).toContain('href="/contact"');
-      expect(card).not.toContain(`${registerHref}?`);
+      expect(card).toContain(SELECT_PLAN_LABEL);
+      expect(card).toContain(
+        `href="${registrationPlanHref(registerHref, id, "monthly").replaceAll("&", "&amp;")}"`
+      );
+      expect(card).not.toContain("Request a demo");
+      expect(card).not.toContain('href="/contact"');
     }
 
     const group = planCard(pricing, "group");
     expect(group).toContain("Talk to us");
     expect(group).toContain('href="/contact"');
-    expect(group).not.toContain(START_FREE_TRIAL_LABEL);
+    expect(group).not.toContain(SELECT_PLAN_LABEL);
     expect(group).not.toContain("/register");
 
     const dentalMain = between(dental, "<main", 'data-mk-chapter="closing"');
+    expect(dentalMain).toContain(VIEW_PLANS_LABEL);
     expect(dentalMain).toContain("Request a demo");
+    expect(dentalMain).toContain("View the dental demo");
     expect(dentalMain).not.toContain("/register");
     const dentalClose = between(dental, 'data-mk-chapter="closing"', "<footer");
+    expect(dentalClose).toContain(VIEW_PLANS_LABEL);
     expect(dentalClose).toContain("Request a demo");
-    expect(dentalClose).toContain("View pricing");
-    expect(dentalClose).toContain(`href="${registerHref}"`);
+    expect(dentalClose).not.toContain("View pricing");
+    expect(dentalClose).not.toContain("/register");
 
     const clinicsMain = between(clinics, "<main", 'data-mk-chapter="closing"');
+    expect(clinicsMain).toContain(EXPLORE_PLANS_LABEL);
     expect(clinicsMain).toContain("Request a demo");
+    expect(clinicsMain).toContain("Explore clinic types");
     expect(clinicsMain).toContain("Tell us about your clinic");
     expect(clinicsMain).not.toContain("/register");
-    expect(between(clinics, 'data-mk-chapter="closing"', "<footer")).toContain(
-      REGISTER_LABEL
+    const clinicsClose = between(
+      clinics,
+      'data-mk-chapter="closing"',
+      "<footer"
     );
+    expect(clinicsClose).toContain(EXPLORE_PLANS_LABEL);
+    expect(clinicsClose).toContain("Request a demo");
+    expect(clinicsClose).not.toContain("/register");
 
     const aboutClose = between(about, 'data-mk-chapter="closing"', "<footer");
     expect(aboutClose).toContain("Request a demo");
     expect(aboutClose).toContain("View pricing");
-    expect(aboutClose).not.toContain(START_FREE_TRIAL_LABEL);
-    expect((about.match(new RegExp(REGISTER_LABEL, "g")) ?? []).length).toBe(2);
+    expect(aboutClose).not.toContain(">Get started</a>");
+    expect((about.match(/>Get started<\/a>/g) ?? []).length).toBe(2);
 
-    for (const html of [home, pricing, clinics, dental, about]) {
-      expect(html).toContain(`href="${registerHref}"`);
+    for (const html of [home, clinics, dental, about]) {
+      expect(html).not.toContain("/register");
       expect(html).not.toContain("commercialPlan=");
       expect(html).not.toContain("billingInterval=");
     }
+    expect(pricing).toContain(
+      `href="${registerHref}?plan=essential&amp;interval=monthly"`
+    );
+    expect(pricing).toContain(
+      `href="${registerHref}?plan=practice&amp;interval=monthly"`
+    );
+    expect(pricing).not.toContain("plan=group");
   });
 });

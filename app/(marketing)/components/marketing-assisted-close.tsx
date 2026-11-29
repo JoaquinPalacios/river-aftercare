@@ -6,25 +6,45 @@ import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import styles from "../marketing.module.css";
 
 /**
- * Keeps the assisted primary action. Adds the registration link only when
- * `REGISTRATION_ENABLED` is exactly true. A single-button close stays on
- * `.closingCtaAction` while registration is off, so that markup is unchanged.
+ * While registration is off, the assisted action stays primary.
+ * While it is on, `commercial` becomes the primary and the assisted action
+ * stays as the alternative. A single-button close keeps `.closingCtaAction`.
  */
 export function MarketingAssistedClose({
   primaryLabel,
   primaryHref = "/contact",
   secondary,
+  commercial,
 }: {
   primaryLabel: string;
   primaryHref?: string;
   secondary?: { href: string; label: string };
+  commercial?: { href: string; label: string };
 }) {
   const registration = marketingRegistrationOffer();
-  const grouped = Boolean(secondary) || registration.enabled;
+  const productLed = registration.enabled && commercial;
+
+  if (productLed) {
+    return (
+      <div className={styles.verticalCtaActions}>
+        <MarketingPrimaryLink href={commercial.href}>
+          {commercial.label}
+        </MarketingPrimaryLink>
+        <Link
+          className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
+          href={primaryHref}
+        >
+          {primaryLabel}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div
-      className={grouped ? styles.verticalCtaActions : styles.closingCtaAction}
+      className={
+        secondary ? styles.verticalCtaActions : styles.closingCtaAction
+      }
     >
       <MarketingPrimaryLink href={primaryHref}>
         {primaryLabel}
@@ -36,14 +56,6 @@ export function MarketingAssistedClose({
         >
           {secondary.label}
         </Link>
-      ) : null}
-      {registration.enabled ? (
-        <a
-          className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
-          href={registration.href}
-        >
-          {registration.label}
-        </a>
       ) : null}
     </div>
   );

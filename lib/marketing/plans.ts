@@ -106,6 +106,13 @@ export const PLAN_COMPARISON_CONTROL_LABEL = "Compare all plan features";
 
 export const PLAN_COMPARISON_PANEL_ID = "plan-comparison-panel";
 
+/** Visible on Essential and Practice before plan selection. Not a page headline. */
+export const PUBLIC_TRIAL_SELECTION_NOTE =
+  "14-day free trial for eligible new clinics. A valid payment method is required. The subscription converts to this paid plan unless you cancel before the trial ends.";
+
+export const PUBLIC_TRIAL_CANCELLATION_NOTE =
+  "You can cancel before the trial ends to avoid the first subscription charge.";
+
 const ESSENTIAL_CARD_FEATURES = [
   `${PLAN_PRICES.essential.includedLocations} practice / location`,
   `${PRODUCT_NAME} guide templates`,
@@ -144,8 +151,7 @@ export const LAUNCH_PLANS = [
     ctaHref: "/contact",
     features: ESSENTIAL_CARD_FEATURES,
     setupNotes: null,
-    trialNote:
-      "14-day free trial. Payment details are collected, and this plan starts charging after the trial unless you cancel first.",
+    trialNote: PUBLIC_TRIAL_SELECTION_NOTE,
   },
   {
     id: "practice",
@@ -161,8 +167,7 @@ export const LAUNCH_PLANS = [
     ctaHref: "/contact",
     features: PRACTICE_CARD_FEATURES,
     setupNotes: ["Multi-location practice? Talk to us about your setup."],
-    trialNote:
-      "14-day free trial. Payment details are collected, and this plan starts charging after the trial unless you cancel first.",
+    trialNote: PUBLIC_TRIAL_SELECTION_NOTE,
   },
   {
     id: "group",
@@ -191,7 +196,7 @@ export const LAUNCH_PLANS = [
 export const PRICING_NOTES = [
   {
     title: "14-day free trial",
-    body: "Essential and Practice include a 14-day free trial for a new clinic. Payment details are collected, the selected subscription starts charging after the trial, and you can cancel before the first charge. Group is arranged with River Aftercare and does not include this trial.",
+    body: `Essential and Practice include a 14-day free trial for eligible new clinics. A valid payment method is required. Unless you cancel before the trial ends, the subscription converts to the selected paid plan and the first charge is that plan's price. ${PUBLIC_TRIAL_CANCELLATION_NOTE} Group is arranged with River Aftercare and does not include this trial.`,
   },
   {
     title: "Annual billing",

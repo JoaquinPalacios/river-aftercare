@@ -16,6 +16,11 @@ import {
   verticalHeroSecondary,
 } from "@/app/(marketing)/components/marketing-vertical-hero";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
+import {
+  REQUEST_DEMO_LABEL,
+  VIEW_PLANS_LABEL,
+} from "@/lib/marketing/registration-cta";
+import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 import type { JsonLdGraph } from "@/lib/seo/json-ld";
@@ -98,6 +103,25 @@ export function MarketingVerticalLanding({
   const exampleAction = example ? (
     <LiveExampleAction href={exampleHref} label={example.ctaLabel} />
   ) : null;
+  const currentSecondary = promotedDemo ? (
+    <LiveExampleAction href={promotedDemo.href} label={promotedDemo.label} />
+  ) : (
+    verticalHeroSecondary(content, demoHref)
+  );
+  const registration = marketingRegistrationOffer();
+  const preservedAnchor =
+    !promotedDemo && content.hero.secondaryCta.kind === "anchor" ? (
+      <Link className={styles.textLink} href={content.hero.secondaryCta.href}>
+        {content.hero.secondaryCta.label}
+      </Link>
+    ) : null;
+  const quietDemo = !registration.enabled
+    ? null
+    : promotedDemo
+      ? { href: promotedDemo.href, label: promotedDemo.label }
+      : content.hero.secondaryCta.kind === "demo"
+        ? { href: demoHref, label: content.hero.secondaryCta.label }
+        : null;
 
   return (
     <MarketingShell
@@ -109,17 +133,48 @@ export function MarketingVerticalLanding({
       <main>
         <MarketingVerticalHero
           content={content}
+          primaryHref={registration.enabled ? "/pricing" : "/contact"}
+          primaryLabel={
+            registration.enabled
+              ? VIEW_PLANS_LABEL
+              : content.hero.primaryCtaLabel
+          }
           secondary={
-            promotedDemo ? (
-              <LiveExampleAction
-                href={promotedDemo.href}
-                label={promotedDemo.label}
-              />
+            registration.enabled ? (
+              <Link
+                className={`${styles.button} ${styles.secondary}`}
+                href="/contact"
+              >
+                {REQUEST_DEMO_LABEL}
+              </Link>
             ) : (
-              verticalHeroSecondary(content, demoHref)
+              currentSecondary
             )
           }
-          extra={promotedDemo ? undefined : exampleAction}
+          extra={
+            registration.enabled
+              ? undefined
+              : promotedDemo
+                ? undefined
+                : exampleAction
+          }
+          note={
+            registration.enabled && (quietDemo || preservedAnchor) ? (
+              <p className={styles.heroQuiet}>
+                {quietDemo ? (
+                  <a
+                    className={styles.textLink}
+                    href={quietDemo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {quietDemo.label}
+                  </a>
+                ) : null}
+                {preservedAnchor}
+              </p>
+            ) : null
+          }
         />
 
         <section
@@ -492,6 +547,7 @@ export function MarketingVerticalLanding({
                       href: content.cta.secondaryHref,
                       label: content.cta.secondaryLabel,
                     }}
+                    commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
                   />
                 </MarketingRevealItem>
               </div>

@@ -16,6 +16,13 @@ import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-p
 import { MarketingProductPreview } from "@/app/(marketing)/components/marketing-product-preview";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
+import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
+import {
+  GET_STARTED_LABEL,
+  REQUEST_DEMO_LABEL,
+  VIEW_PLANS_LABEL,
+} from "@/lib/marketing/registration-cta";
+import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { MarketingWave } from "@/app/(marketing)/components/marketing-wave";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import { CLINIC_VERTICAL_NAV } from "@/lib/marketing/clinic-verticals";
@@ -67,6 +74,7 @@ export const generateMetadata = () => generateMarketingMetadata("/");
 
 export default async function MarketingHomePage() {
   const { demoHref, staffHref } = marketingConfiguredPublicLinks();
+  const registration = marketingRegistrationOffer();
   const jsonLd = await loadMarketingJsonLd("/");
 
   return (
@@ -107,20 +115,50 @@ export default async function MarketingHomePage() {
                       </p>
                     </MarketingReveal.Item>
                     <MarketingReveal.Item>
-                      <div
-                        className={`${styles.actions} ${styles.heroActions}`}
-                        data-mk-hero-actions=""
-                      >
-                        <MarketingPrimaryAnchor href={demoHref}>
-                          View the demo
-                        </MarketingPrimaryAnchor>
-                        <Link
-                          className={`${styles.button} ${styles.secondary}`}
-                          href="#how-it-works"
+                      {registration.enabled ? (
+                        <>
+                          <div
+                            className={`${styles.actions} ${styles.heroActions}`}
+                            data-mk-hero-actions=""
+                          >
+                            <MarketingPrimaryLink href="/pricing">
+                              {VIEW_PLANS_LABEL}
+                            </MarketingPrimaryLink>
+                            <Link
+                              className={`${styles.button} ${styles.secondary}`}
+                              href="/contact"
+                            >
+                              {REQUEST_DEMO_LABEL}
+                            </Link>
+                          </div>
+                          <p className={styles.heroQuiet}>
+                            <a className={styles.textLink} href={demoHref}>
+                              View the demo
+                            </a>
+                            <Link
+                              className={styles.textLink}
+                              href="#how-it-works"
+                            >
+                              See how it works
+                            </Link>
+                          </p>
+                        </>
+                      ) : (
+                        <div
+                          className={`${styles.actions} ${styles.heroActions}`}
+                          data-mk-hero-actions=""
                         >
-                          See how it works
-                        </Link>
-                      </div>
+                          <MarketingPrimaryAnchor href={demoHref}>
+                            View the demo
+                          </MarketingPrimaryAnchor>
+                          <Link
+                            className={`${styles.button} ${styles.secondary}`}
+                            href="#how-it-works"
+                          >
+                            See how it works
+                          </Link>
+                        </div>
+                      )}
                     </MarketingReveal.Item>
                   </div>
                   <MarketingReveal.Preview>
@@ -354,7 +392,10 @@ export default async function MarketingHomePage() {
                   </MarketingReveal.Item>
                 </div>
                 <MarketingReveal.Item delay={editorialRevealDelay(1)}>
-                  <MarketingAssistedClose primaryLabel="Request a demo" />
+                  <MarketingAssistedClose
+                    primaryLabel="Request a demo"
+                    commercial={{ href: "/pricing", label: GET_STARTED_LABEL }}
+                  />
                 </MarketingReveal.Item>
               </div>
             </MarketingReveal.Group>

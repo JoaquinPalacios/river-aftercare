@@ -1347,6 +1347,96 @@ html[data-theme-mode="dark"] .staffBtnQuiet {
   container-name: billing-setup;
 }
 
+.staffRegistration {
+  container-type: inline-size;
+  container-name: registration;
+}
+
+.staffRegistrationLayout {
+  display: grid;
+  grid-template-areas:
+    "fields"
+    "summary"
+    "actions";
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.staffRegistrationFields,
+.staffRegistrationSummary,
+.staffRegistrationActions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.staffRegistrationFields {
+  grid-area: fields;
+}
+
+.staffRegistrationSummary {
+  grid-area: summary;
+  padding: 1rem 1rem 1.1rem;
+  border: 1px solid var(--staff-line);
+  border-radius: 0.75rem;
+  background: var(--staff-canvas);
+}
+
+.staffRegistrationActions {
+  grid-area: actions;
+}
+
+.staffRegistrationSummaryTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--staff-ink);
+}
+
+.staffRegistrationPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  color: var(--staff-ink);
+}
+
+.staffRegistrationCadence {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--staff-muted);
+}
+
+.staffRegistrationDisclosure {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--staff-muted);
+}
+
+@container registration (min-width: 52rem) {
+  .staffRegistrationLayout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.72fr);
+    grid-template-areas:
+      "fields summary"
+      "actions summary";
+    column-gap: 1.75rem;
+    align-items: start;
+  }
+
+  .staffRegistrationSummary {
+    position: sticky;
+    top: 1.25rem;
+  }
+}
+
 .billingSetupPair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

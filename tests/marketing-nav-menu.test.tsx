@@ -48,6 +48,7 @@ describe("marketing mobile navigation", () => {
     expect(html).toContain("Contact");
     expect(html).toContain(">Sign in<");
     expect(html).not.toContain("Start free trial");
+    expect(html).not.toContain(">Get started<");
     expect(html).not.toContain("/register");
     expect(html).not.toContain("Staff sign in");
     expect(html).toContain("http://app.localhost:3000/login");
@@ -64,22 +65,23 @@ describe("marketing mobile navigation", () => {
     expect(html).not.toContain("Clinic preview");
   });
 
-  it("adds Start free trial to the site menu only when a registration href is provided", () => {
+  it("adds Get started to the site menu only when a commercial href is provided", () => {
     const html = renderToStaticMarkup(
       <MarketingNavMenu
         staffHref="http://app.localhost:3000/login"
-        registrationHref="http://app.localhost:3000/register"
+        commercialHref="/pricing"
         items={[{ href: "/pricing", label: "Pricing" }]}
         clinicItems={[{ href: "/clinics", label: "Overview" }]}
       />
     );
 
-    const trial = html.indexOf(">Start free trial<");
+    const started = html.indexOf(">Get started<");
     const signIn = html.indexOf(">Sign in<");
-    expect(trial).toBeGreaterThan(-1);
-    expect(signIn).toBeGreaterThan(trial);
-    expect(html).toContain('href="http://app.localhost:3000/register"');
-    expect(html).not.toContain("http://app.localhost:3000/register?");
+    expect(started).toBeGreaterThan(-1);
+    expect(signIn).toBeGreaterThan(started);
+    expect(html).toContain('href="/pricing"');
+    expect(html).not.toContain("/register");
+    expect(html).not.toContain("Start free trial");
   });
 
   it("uses full-row menu interaction styles with a 48px minimum height", () => {

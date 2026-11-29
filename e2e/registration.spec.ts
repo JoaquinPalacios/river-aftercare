@@ -16,7 +16,14 @@ test.describe("self-serve registration", () => {
     await page.goto(marketingUrl("/"));
     await expect(page.locator('a[href*="/register"]')).toHaveCount(0);
     await page.goto(marketingUrl("/pricing"));
-    await expect(page.locator('a[href*="/register"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="/register"]')).toHaveCount(2);
+    await expect(
+      page.locator('a[href*="plan=essential"][href*="interval=monthly"]')
+    ).toHaveCount(1);
+    await expect(
+      page.locator('a[href*="plan=practice"][href*="interval=monthly"]')
+    ).toHaveCount(1);
+    await expect(page.locator('a[href*="plan=group"]')).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Request a demo" }).first()
     ).toBeVisible();
@@ -34,13 +41,19 @@ test.describe("self-serve registration", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(staffUrl("/register"));
     await expect(
-      page.getByRole("heading", { name: "Register your practice" })
+      page.getByRole("heading", { name: "Get started with River Aftercare" })
     ).toBeVisible();
-    await expect(page.getByText(/card or Australian bank debit/)).toBeVisible();
-    await expect(page.getByText(/14 days of River Aftercare/)).toBeVisible();
+    await expect(
+      page.getByText("A valid payment method is required.")
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "You can cancel before the trial ends to avoid the first subscription charge."
+      )
+    ).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
-    await page.getByRole("button", { name: "Create registration" }).click();
+    await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText("Enter the practice name.")).toBeVisible();
 
     const password = page.locator("#password");
@@ -72,7 +85,7 @@ test.describe("self-serve registration", () => {
         response.url().includes("/api/auth/register") &&
         response.request().method() === "POST"
     );
-    await page.getByRole("button", { name: "Create registration" }).click();
+    await page.getByRole("button", { name: "Create account" }).click();
     const response = await responsePromise;
     expect(response.status()).toBe(200);
     const body = await response.json();

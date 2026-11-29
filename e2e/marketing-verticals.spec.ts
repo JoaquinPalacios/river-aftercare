@@ -485,7 +485,7 @@ test.describe("clinic vertical acquisition pages", () => {
 
     await page.goto(marketingUrl("/physiotherapy"), { waitUntil: "load" });
     const physioPrimary = page
-      .getByRole("link", { name: "Request a demo" })
+      .getByRole("link", { name: "View plans" })
       .first();
     const colors = await physioPrimary.evaluate((element) => {
       const probe = document.createElement("span");
@@ -511,9 +511,10 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(
       cta.getByRole("link", { name: "Request a demo" })
     ).toHaveAttribute("href", "/contact");
-    await expect(
-      cta.getByRole("link", { name: "View pricing" })
-    ).toHaveAttribute("href", "/pricing");
+    await expect(cta.getByRole("link", { name: "View plans" })).toHaveAttribute(
+      "href",
+      "/pricing"
+    );
     await expect(cta.getByRole("link", { name: "About" })).toHaveCount(0);
     await expect(cta.getByText("About River Aftercare")).toHaveCount(0);
 

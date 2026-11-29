@@ -123,9 +123,7 @@ test.describe("marketing + trust polish", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(marketingUrl("/"), { waitUntil: "load" });
     await showMarketingScheme(page, "light");
-    const canonical = page
-      .getByRole("link", { name: "View the demo", exact: true })
-      .first();
+    const canonical = page.getByRole("link", { name: "View plans" }).first();
     await expect(canonical).toBeVisible();
     await page.mouse.move(0, 0);
     const restCanonical = await readPrimaryCtaStyles(canonical);
