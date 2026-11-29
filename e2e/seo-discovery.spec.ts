@@ -22,7 +22,7 @@ const HEADER_VIEWPORTS = [
 ] as const;
 
 test.describe("Phase 2B SEO and discovery", () => {
-  test("marketing header uses 1.625rem logo height and 1rem desktop nav", async ({
+  test("marketing header uses 1.625rem logo height and the desktop nav type scale", async ({
     page,
   }) => {
     for (const viewport of HEADER_VIEWPORTS) {
@@ -56,9 +56,13 @@ test.describe("Phase 2B SEO and discovery", () => {
       });
       expect(metrics.logoHeight).toBeCloseTo(1.625 * metrics.rem, 1);
       expect(metrics.headerHeight).toBeGreaterThan(metrics.logoHeight);
-      if (viewport.width >= 768) {
+      const widthRem = viewport.width / metrics.rem;
+      if (widthRem >= 48) {
         expect(metrics.navVisible).toBe(true);
-        expect(metrics.navFontSize).toBeCloseTo(1 * metrics.rem, 1);
+        // 48rem–56rem keeps the commercial link on one row at 0.92rem.
+        // 768px is inside that band. 1024, 1280, and 1440 sit above it.
+        const navRem = widthRem <= 56 ? 0.92 : 1;
+        expect(metrics.navFontSize).toBeCloseTo(navRem * metrics.rem, 1);
       }
     }
 

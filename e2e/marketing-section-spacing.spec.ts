@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectNoHorizontalOverflow } from "./helpers/layout";
@@ -45,6 +47,19 @@ async function bandBox(page: Page, labelledBy: string) {
 }
 
 test.describe("marketing content spacing", () => {
+  test("registration-disabled pricing close keeps the desktop 6rem top padding", () => {
+    const pricing = readFileSync(
+      "app/(marketing)/%5Fmarketing/pricing/page.tsx",
+      "utf8"
+    );
+    const css = readFileSync("app/(marketing)/marketing.module.css", "utf8");
+    expect(pricing).toContain("registration.enabled ? null");
+    expect(pricing).toContain('aria-labelledby="pricing-closing"');
+    expect(pricing).toContain('id="pricing-closing"');
+    const desktopClose = css.match(/\.ctaBlock \{[^}]*\}/)?.[0] ?? "";
+    expect(desktopClose).toContain("padding: 6rem 0 2.5rem");
+  });
+
   test("desktop rhythm, homepage exception, and protected CTA", async ({
     page,
   }) => {
@@ -93,10 +108,11 @@ test.describe("marketing content spacing", () => {
     expect(onboarding.paddingBottom).toBeCloseTo(112, 0);
     expect(notes.paddingTop).toBeCloseTo(112, 0);
     expect(notes.paddingBottom).toBeCloseTo(112, 0);
-    expect((await bandBox(page, "pricing-closing")).paddingTop).toBeCloseTo(
-      96,
-      0
-    );
+    // Playwright builds with REGISTRATION_ENABLED=true, so the assisted
+    // pricing close is omitted. The disabled presentation is locked below.
+    await expect(
+      page.locator('[aria-labelledby="pricing-closing"]')
+    ).toHaveCount(0);
 
     await page.goto(marketingUrl("/about"), { waitUntil: "load" });
     await showMarketingScheme(page, "light");

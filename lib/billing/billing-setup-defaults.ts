@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { BusinessNumberKind } from "@/lib/billing/business-number-kind";
 
 export type BillingSetupIdentityDefaults = {

@@ -295,7 +295,7 @@ describe("Customer Portal cancel_at scheduling", () => {
       return;
     }
     expect(presented.attentionMessage).toBe(
-      "Your subscription is scheduled to end on 22 October 2026."
+      "Your subscription is scheduled to end on 22 October 2026. Access continues until then, and future recurring charges will stop."
     );
     expect(billingPeriodLabel(true)).toBe("Access until");
     expect(billingPeriodLabel(false)).toBe("Next renewal");

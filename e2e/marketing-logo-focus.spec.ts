@@ -185,13 +185,43 @@ test.describe("about practice cards and header logo focus", () => {
         return page.locator("header").getAttribute("data-nav-hidden");
       })
       .toBe("true");
+    // The scroll listener hides the header on the next animation frame.
+    // Flush that frame before Tab, so a late scroll cannot cover focus.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => resolve());
+          });
+        })
+    );
+    await expect(page.locator("header")).toHaveAttribute(
+      "data-nav-hidden",
+      "true"
+    );
 
     await page.keyboard.press("Tab");
     const logo = logoLink(page);
     await expect(logo).toBeFocused();
     await expect
-      .poll(async () => page.locator("header").getAttribute("data-nav-hidden"))
-      .toBe("false");
+      .poll(async () =>
+        logo.evaluate((element) => {
+          const header = element.closest("header");
+          if (!header) {
+            return false;
+          }
+          const logoBox = element.getBoundingClientRect();
+          const headerBox = header.getBoundingClientRect();
+          return (
+            header.getAttribute("data-nav-hidden") === "false" &&
+            headerBox.top >= 0 &&
+            logoBox.top >= 0 &&
+            logoBox.top > headerBox.top &&
+            logoBox.bottom < headerBox.bottom
+          );
+        })
+      )
+      .toBe(true);
     const placed = await logo.evaluate((element) => {
       const style = getComputedStyle(element);
       const box = element.getBoundingClientRect();

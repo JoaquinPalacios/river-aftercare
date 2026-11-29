@@ -12,6 +12,38 @@ const staff = readFileSync("app/(staff)/staff.css", "utf8");
 const aftercare = readFileSync("app/(aftercare)/aftercare.css", "utf8");
 const patient = readFileSync("app/(aftercare)/patient.module.css", "utf8");
 
+function reducedMotionBlockContaining(css: string, selector: string): string {
+  const marker = "@media (prefers-reduced-motion: reduce)";
+  let from = 0;
+  while (from < css.length) {
+    const start = css.indexOf(marker, from);
+    if (start < 0) {
+      return "";
+    }
+    const open = css.indexOf("{", start);
+    let depth = 0;
+    let end = open;
+    for (; end < css.length; end += 1) {
+      const character = css[end];
+      if (character === "{") {
+        depth += 1;
+      } else if (character === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end += 1;
+          break;
+        }
+      }
+    }
+    const block = css.slice(start, end);
+    if (block.includes(selector)) {
+      return block;
+    }
+    from = end;
+  }
+  return "";
+}
+
 describe("interaction system", () => {
   it("centralises duration and easing without a UI library", () => {
     expect(interaction).toContain("--interaction-duration: 150ms");
@@ -116,12 +148,10 @@ describe("interaction system", () => {
     expect(marketingModule).not.toMatch(/\.wordmark:hover\s*\{[^}]*filter/);
     expect(marketingModule).not.toMatch(/\.wordmarkName[^{]*\{[^}]*filter/);
     expect(marketingModule).not.toMatch(/\.footerMark:hover/);
-    const reduced =
-      marketingModule.match(
-        /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.logo \{[^}]*\}/
-      )?.[0] ?? "";
-    expect(reduced).toContain(".mark");
+    const reduced = reducedMotionBlockContaining(marketingModule, ".mark,");
+    expect(reduced).toContain(".logo");
     expect(reduced).toContain("transition: none");
+    expect(reduced).toContain("animation: none");
   });
 
   it("keeps focus-visible distinct from hover", () => {

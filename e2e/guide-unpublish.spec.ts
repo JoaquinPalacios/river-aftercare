@@ -137,11 +137,20 @@ test.describe("published guide unpublish lifecycle", () => {
       .getByRole("button", { name: "Delete guide" })
       .click();
     await expect(page).toHaveURL(staffUrl("/guides"));
-    await page.getByRole("searchbox", { name: "Search guides" }).fill(title);
+    // The redirect updates the URL before the new list hydrates. Filling
+    // during that commit lets the empty server query replace the search.
+    await expect(page.getByRole("row", { name: title })).toHaveCount(0);
+    const search = page.getByRole("searchbox", { name: "Search guides" });
+    await expect(search).toHaveValue("");
+    await search.fill(title);
+    await expect(page).toHaveURL(/[?&]q=/);
+    await expect(search).toHaveValue(title);
     await expect(
       page.getByText("No guides match the current search.")
     ).toBeVisible();
     await expect(page.getByRole("row", { name: title })).toHaveCount(0);
+    const removed = await page.request.get(publicUrl);
+    expect(removed.status()).toBe(404);
   });
 
   test("clinic staff cannot unpublish", async ({ page }) => {

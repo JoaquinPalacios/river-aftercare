@@ -179,8 +179,8 @@ describe("billing return flow", () => {
     if (presented.kind !== "active") {
       return;
     }
-    expect(presented.attentionMessage).toContain(
-      "Your subscription is scheduled to end on"
+    expect(presented.attentionMessage).toBe(
+      "Your subscription is scheduled to end on 1 October 2026. Access continues until then, and future recurring charges will stop."
     );
     expect(presented.attentionMessage).not.toContain("Ended");
   });
