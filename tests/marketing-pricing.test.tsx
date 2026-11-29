@@ -516,54 +516,87 @@ describe("billing interval price presentation", () => {
     return html.slice(start, end);
   }
 
-  it("shows the monthly catalogue price without the annual saving", () => {
+  function priceLayer(card: string, active: "true" | "false"): string {
+    const token = `data-active="${active}"`;
+    const start = card.indexOf(token);
+    expect(start).toBeGreaterThan(-1);
+    const nextActive = card.indexOf("data-active=", start + token.length);
+    const savings = card.indexOf("data-visible=", start);
+    const candidates = [nextActive, savings].filter((index) => index > start);
+    const end = candidates.length > 0 ? Math.min(...candidates) : card.length;
+    return card.slice(start, end);
+  }
+
+  it("shows the monthly catalogue price without an accessible annual saving", () => {
     const html = cards("monthly");
     const essential = planCard(html, "essential");
     const practice = planCard(html, "practice");
+    const essentialShown = priceLayer(essential, "true");
+    const essentialHidden = priceLayer(essential, "false");
 
-    expect(essential).toContain("A$49");
-    expect(essential).toContain("per month");
+    expect(essentialShown).toContain(">A$49<");
+    expect(essentialShown).toContain("per month");
+    expect(essentialShown).not.toContain("aria-hidden");
+    expect(essentialHidden).toContain(">A$490<");
+    expect(essentialHidden).toContain("per year");
+    expect(essentialHidden).toContain('aria-hidden="true"');
     expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(essential).not.toContain("A$490");
-    expect(essential).not.toContain("2 months free");
-    expect(essential).not.toContain("/year");
+    expect(essential).toMatch(/data-visible="false"[^>]*aria-hidden="true"/);
     expect(essential).toContain("interval=monthly");
 
-    expect(practice).toContain("A$119");
-    expect(practice).toContain("per month");
+    const practiceShown = priceLayer(practice, "true");
+    const practiceHidden = priceLayer(practice, "false");
+    expect(practiceShown).toContain(">A$119<");
+    expect(practiceShown).toContain("per month");
+    expect(practiceShown).not.toContain("aria-hidden");
+    expect(practiceHidden).toContain(">A$1,190<");
+    expect(practiceHidden).toContain('aria-hidden="true"');
     expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(practice).not.toContain("A$1,190");
-    expect(practice).not.toContain("2 months free");
+    expect(practice).toMatch(/data-visible="false"[^>]*aria-hidden="true"/);
     expect(practice).toContain("interval=monthly");
 
-    expect(planCard(html, "group")).toContain("Custom pricing");
-    expect(html).not.toContain("2 months free");
+    const group = planCard(html, "group");
+    expect(group).toContain("Custom pricing");
+    expect(group).not.toContain("data-active");
+    expect(group).not.toContain("data-visible");
+    expect(group).not.toContain("2 months free");
+    expect((html.match(/2 months free/g) ?? []).length).toBe(2);
   });
 
   it("shows the annual catalogue price and the 2 months free benefit", () => {
     const html = cards("yearly");
     const essential = planCard(html, "essential");
     const practice = planCard(html, "practice");
+    const essentialShown = priceLayer(essential, "true");
+    const essentialHidden = priceLayer(essential, "false");
 
-    expect(essential).toContain("A$490");
-    expect(essential).toContain("per year");
+    expect(essentialShown).toContain(">A$490<");
+    expect(essentialShown).toContain("per year");
+    expect(essentialShown).not.toContain("per month");
+    expect(essentialShown).not.toContain("aria-hidden");
+    expect(essentialHidden).toMatch(/>A\$49</);
+    expect(essentialHidden).toContain('aria-hidden="true"');
     expect(essential).toContain("2 months free");
+    expect(essential).toContain('data-visible="true"');
+    expect(essential).not.toMatch(/data-visible="true"[^>]*aria-hidden/);
     expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(essential).not.toMatch(/A\$49(?!\d)/);
     expect(essential).not.toContain("A$490/year");
-    expect(essential).not.toContain("per month");
     expect(essential).toContain("interval=yearly");
 
-    expect(practice).toContain("A$1,190");
-    expect(practice).toContain("per year");
+    const practiceShown = priceLayer(practice, "true");
+    expect(practiceShown).toContain(">A$1,190<");
+    expect(practiceShown).toContain("per year");
+    expect(practiceShown).not.toContain(">A$119<");
     expect(practice).toContain("2 months free");
     expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(practice).not.toContain("A$119");
     expect(practice).not.toContain("A$1,190/year");
     expect(practice).toContain("interval=yearly");
 
     expect((html.match(/2 months free/g) ?? []).length).toBe(2);
-    expect(planCard(html, "group")).not.toContain("/register");
+    const group = planCard(html, "group");
+    expect(group).not.toContain("/register");
+    expect(group).not.toContain("data-active");
+    expect(group).toContain("Custom pricing");
   });
 });
 

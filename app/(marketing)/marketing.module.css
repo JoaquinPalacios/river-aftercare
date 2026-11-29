@@ -3436,6 +3436,50 @@ html[data-theme-mode="dark"] .wordmarkName {
     0 0 0 1px color-mix(in srgb, var(--mk-brand) 28%, transparent);
 }
 
+.planGrid {
+  --plan-card-hover-shadow: light-dark(
+    0 8px 18px rgb(10 13 20 / 5%),
+    0 8px 18px rgb(0 0 0 / 28%)
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planCard {
+    transition:
+      transform var(--plan-motion-micro) var(--plan-motion-ease),
+      border-color var(--plan-motion-micro) var(--plan-motion-ease),
+      box-shadow var(--plan-motion-micro) var(--plan-motion-ease);
+  }
+
+  .planCard:hover {
+    transform: translateY(calc(var(--plan-motion-lift) * -1));
+    border-color: color-mix(in srgb, var(--mk-ink) 16%, var(--mk-card-line));
+    box-shadow: var(--mk-card-shadow), var(--plan-card-hover-shadow);
+  }
+
+  .planCardRecommended:hover {
+    border-color: color-mix(in srgb, var(--mk-brand) 55%, var(--mk-card-line));
+    box-shadow:
+      var(--mk-card-shadow),
+      var(--plan-card-hover-shadow),
+      0 0 0 1px color-mix(in srgb, var(--mk-brand) 28%, transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .planCard:hover {
+    transform: none;
+    box-shadow: var(--mk-card-shadow);
+  }
+
+  .planCardRecommended:hover {
+    transform: none;
+    box-shadow:
+      var(--mk-card-shadow),
+      0 0 0 1px color-mix(in srgb, var(--mk-brand) 28%, transparent);
+  }
+}
+
 .planBadge,
 .planBadgeSpacer {
   margin: 0;
@@ -3470,6 +3514,7 @@ html[data-theme-mode="dark"] .wordmarkName {
   font-size: 1.65rem;
   font-weight: 700;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .planCadence {
@@ -3573,32 +3618,193 @@ html[data-theme-mode="dark"] .wordmarkName {
   font-weight: 650;
 }
 
-.planIntervalOption {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  margin: 0;
-  padding: 0.35rem 0.95rem;
+.planIntervalControl {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  padding: 0.2rem;
   border: 1px solid var(--mk-card-line);
   border-radius: 999px;
-  background: var(--mk-card);
-  color: var(--mk-ink);
+  background: color-mix(in srgb, var(--mk-ink) 4%, var(--mk-card));
+}
+
+.planIntervalIndicator {
+  position: absolute;
+  z-index: 0;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0.2rem;
+  width: calc(50% - 0.2rem);
+  border: 1px solid color-mix(in srgb, var(--mk-brand) 55%, var(--mk-card-line));
+  border-radius: 999px;
+  background: light-dark(
+    color-mix(in srgb, var(--mk-brand) 8%, var(--mk-card)),
+    color-mix(in srgb, var(--mk-brand) 16%, var(--mk-card))
+  );
+  box-shadow: var(--mk-card-shadow);
+  pointer-events: none;
+  transform: translateX(0);
+}
+
+.planIntervalControl[data-interval="yearly"] .planIntervalIndicator {
+  transform: translateX(100%);
+}
+
+.planIntervalOption {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.35rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mk-muted);
   font-weight: 650;
   cursor: pointer;
 }
 
 .planIntervalOption:has(:checked) {
-  border-color: color-mix(in srgb, var(--mk-brand) 55%, var(--mk-card-line));
-  background: light-dark(
-    color-mix(in srgb, var(--mk-brand) 8%, var(--mk-card)),
-    color-mix(in srgb, var(--mk-brand) 16%, var(--mk-card))
-  );
+  color: var(--mk-ink);
 }
 
-.planIntervalOption:focus-within {
+.planIntervalInput {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.planIntervalLabel {
+  pointer-events: none;
+}
+
+.planIntervalOption:has(input:focus-visible) {
   outline: 2px solid var(--mk-focus);
   outline-offset: 2px;
+}
+
+.planPriceFigures {
+  position: relative;
+  display: grid;
+  flex-basis: 100%;
+  align-items: baseline;
+}
+
+.planPriceLayer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--plan-motion-shift));
+}
+
+.planPriceLayer[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.planSavings {
+  min-height: calc(0.92rem * 1.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--plan-motion-shift));
+}
+
+.planSavings[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.planMotion,
+.planGrid {
+  --plan-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --plan-motion-micro: 180ms;
+  --plan-motion-price: 200ms;
+  --plan-motion-reveal: 220ms;
+  --plan-motion-shift: 4px;
+  --plan-motion-lift: 2px;
+}
+
+.planMotion[data-motion="ready"] .planIntervalIndicator {
+  transition: transform var(--plan-motion-reveal) var(--plan-motion-ease);
+}
+
+.planMotion[data-motion="ready"] .planPriceLayer {
+  transition:
+    opacity var(--plan-motion-price) var(--plan-motion-ease),
+    transform var(--plan-motion-price) var(--plan-motion-ease),
+    visibility 0s linear var(--plan-motion-price);
+}
+
+.planMotion[data-motion="ready"] .planPriceLayer[data-active="true"] {
+  transition:
+    opacity var(--plan-motion-price) var(--plan-motion-ease),
+    transform var(--plan-motion-price) var(--plan-motion-ease),
+    visibility 0s linear 0s;
+}
+
+.planMotion[data-motion="ready"] .planSavings {
+  transition:
+    opacity var(--plan-motion-reveal) var(--plan-motion-ease),
+    transform var(--plan-motion-reveal) var(--plan-motion-ease),
+    visibility 0s linear var(--plan-motion-reveal);
+}
+
+.planMotion[data-motion="ready"] .planSavings[data-visible="true"] {
+  transition:
+    opacity var(--plan-motion-reveal) var(--plan-motion-ease),
+    transform var(--plan-motion-reveal) var(--plan-motion-ease),
+    visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planMotion,
+  .planGrid {
+    --plan-motion-micro: 0ms;
+    --plan-motion-price: 0ms;
+    --plan-motion-reveal: 0ms;
+    --plan-motion-shift: 0px;
+    --plan-motion-lift: 0px;
+  }
+}
+
+@media (forced-colors: active) {
+  .planIntervalControl {
+    border-color: CanvasText;
+  }
+
+  .planIntervalIndicator {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .planIntervalOption:has(:checked) {
+    color: HighlightText;
+  }
+
+  .planIntervalOption:has(input:focus-visible) {
+    outline-color: Highlight;
+  }
 }
 
 .planAssistance {
