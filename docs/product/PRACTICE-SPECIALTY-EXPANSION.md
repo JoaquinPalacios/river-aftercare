@@ -135,7 +135,7 @@ Turning a specialty on in public is `publiclyMarketed: true` on that catalogue e
 
 ## Phase 3 — template catalogue
 
-Phase 3 candidates are draft JSON in `content/canonical-templates/`. The inventory is [CLINICAL-TEMPLATE-CANDIDATES.md](CLINICAL-TEMPLATE-CANDIDATES.md). They are not approved instructions. Import still creates a DRAFT and cannot publish. Deploying the repository does not import them. Both release flags stay false.
+Phase 3 candidates are draft JSON in `content/clinical-review-pending/`. `content/canonical-templates/` has no JSON and is the directory a production import may sweep. The inventory is [CLINICAL-TEMPLATE-CANDIDATES.md](CLINICAL-TEMPLATE-CANDIDATES.md). They are not approved instructions. Local import can create a DRAFT. Publish and remote import refuse the eight slugs. Deploying the repository does not import them. Both release flags stay false. The ingrown toenail candidate has no day timeline. The minor eyelid candidate is deferred and incomplete.
 
 Existing section kinds are enough: introduction, immediate care, first day, recovery timeline, what is normal, pain, restrictions, medications, site care, what to avoid, warning signs, contact, and emergency. `HOME_CARE_PLAN` covers repeated home care. No section kind was added. No schema change was made.
 

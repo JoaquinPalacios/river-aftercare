@@ -6,6 +6,7 @@ import path from "node:path";
 import { GuideRevisionStatus } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
+import { publishCanonicalTemplateRevision } from "@/lib/canonical-templates/publish-canonical-template-revision";
 import { importCanonicalTemplateDraft } from "@/lib/canonical-templates/import/import-canonical-template-draft";
 import { listCanonicalGuideTemplates } from "@/lib/clinic-portal/list-canonical-templates";
 import { ensurePrimarySiteForClinic } from "@/lib/clinics/primary-site-location.mjs";
@@ -38,7 +39,7 @@ function payload(file: string) {
     readFileSync(
       path.join(
         path.resolve(__dirname, ".."),
-        "content/canonical-templates",
+        "content/clinical-review-pending",
         file
       ),
       "utf8"
@@ -144,5 +145,27 @@ describeDb("specialty candidate draft import", () => {
     for (const slug of SLUGS) {
       expect(listed.templates.map((item) => item.slug)).not.toContain(slug);
     }
+
+    const held = await prisma.guideTemplate.findUniqueOrThrow({
+      where: { slug: "oral-soft-tissue-biopsy" },
+      select: {
+        id: true,
+        revisions: { select: { id: true, version: true, status: true } },
+      },
+    });
+    await expect(
+      publishCanonicalTemplateRevision({
+        templateId: held.id,
+        revisionId: held.revisions[0].id,
+        actorUserId: OPERATOR_ID,
+        expectedVersion: held.revisions[0].version,
+      })
+    ).rejects.toThrow(/unreviewed specialty-expansion candidate/);
+    const stillDraft = await prisma.guideTemplateRevision.findUniqueOrThrow({
+      where: { id: held.revisions[0].id },
+      select: { status: true, publishedAt: true },
+    });
+    expect(stillDraft.status).toBe(GuideRevisionStatus.DRAFT);
+    expect(stillDraft.publishedAt).toBeNull();
   });
 });

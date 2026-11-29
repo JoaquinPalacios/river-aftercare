@@ -20,7 +20,7 @@ Production import creates drafts only. Publication still happens in Operator Tem
 pnpm canonical-template:import -- fixtures/canonical-template-import/example-physio.json
 pnpm canonical-template:import -- --operator-email operator@example.com fixtures/canonical-template-import/example-physio.json
 pnpm canonical-template:import -- --apply --operator-email operator@example.com fixtures/canonical-template-import/example-physio.json
-pnpm canonical-template:import -- --apply --allow-production --confirm-draft-import --operator-email operator@example.com content/canonical-templates
+pnpm canonical-template:import -- --apply --allow-production --confirm-draft-import --operator-email operator@example.com content/canonical-templates/<reviewed-file>.json
 ```
 
 Requires Node.js 24 or Node.js 26. Both provide built-in TypeScript stripping, so the command does not pass a TypeScript transform flag.
@@ -170,7 +170,7 @@ Import ends at step 4.
 
 ## Synthetic example
 
-`fixtures/canonical-template-import/example-physio.json` is placeholder copy for a Physiotherapy category. It is not clinical guidance. Draft payloads for later review belong in `content/canonical-templates/`.
+`fixtures/canonical-template-import/example-physio.json` is placeholder copy for a Physiotherapy category. It is not clinical guidance. `content/canonical-templates/` is reserved for payloads a production draft import may sweep. It currently has no JSON. A directory argument imports every top-level `.json` in that directory, so an unreviewed file must not be placed there. Phase 3 candidates live in `content/clinical-review-pending/`. Their slugs are on `CLINICAL_REVIEW_HOLD_SLUGS`. Remote apply of those slugs is refused before a write, and publish is refused for the same slugs. Neither refusal is a clinical approval record.
 
 That directory now holds eight Phase 3 candidates. They validate as `create` drafts. They are not approved clinical instructions. Do not apply the directory to production, and do not publish the drafts, until [the candidate inventory](../product/CLINICAL-TEMPLATE-CANDIDATES.md) records clinical review. A normal deploy does not import the directory.
 

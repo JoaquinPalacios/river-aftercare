@@ -21,22 +21,10 @@
         "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner writes the procedure name here, including whether a chemical was used on the nail-forming tissue. Do not assume a phenol dressing plan if that was not your procedure, and do not assume a stitched wound if it was."
       },
       {
-        "key": "first-few-days",
-        "kind": "RECOVERY_TIMELINE",
-        "title": "Keep the leg raised",
-        "body": "You can usually go home after a short while. For the first few days, spend most of the time with your leg raised so the swelling can settle. The day numbers on this stage are a reading of “the first few days”. Your practitioner may change them.",
-        "periodLabel": "First few days",
-        "startDay": 0,
-        "endDay": 3
-      },
-      {
-        "key": "until-two-weeks",
-        "kind": "RECOVERY_TIMELINE",
-        "title": "Activity while the toe recovers",
-        "body": "After the first few days you can usually be a little more active. Do not play sport or do strenuous exercise for 2 weeks. Your practitioner tells you when you can return to normal activities, and that time may be different.",
-        "periodLabel": "Until two weeks",
-        "startDay": 4,
-        "endDay": 14
+        "key": "activity",
+        "kind": "RESTRICTIONS",
+        "title": "Activity",
+        "body": "A public aftercare page lists nail avulsion, wedge excision, nail-bed ablation, and Zadek's procedure, then gives one activity description for that whole page: go home after a short while, keep the leg raised for the first few days, then be a little more active, and avoid sport and strenuous exercise for 2 weeks. It does not give a separate calendar for a chemical nail bed and a stitched wound. This draft therefore has no recovery timeline and no day numbers. Your practitioner sets how long the leg stays raised, when activity increases, and when normal activities resume. Those times may differ from the public page."
       },
       {
         "key": "dressing",

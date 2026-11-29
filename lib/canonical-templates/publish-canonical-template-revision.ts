@@ -10,6 +10,10 @@ import {
   requireCanonicalActor,
   runLockedCanonicalTemplateTransaction,
 } from "@/lib/canonical-templates/context";
+import {
+  clinicalReviewHoldPublishMessage,
+  isClinicalReviewHoldSlug,
+} from "@/lib/canonical-templates/clinical-review-hold";
 import { CanonicalTemplateError } from "@/lib/canonical-templates/errors";
 import { assertPublishableCanonicalSections } from "@/lib/canonical-templates/sections";
 
@@ -30,6 +34,12 @@ export async function assertCanonicalTemplateRevisionPublishable(
 ): Promise<void> {
   await requireCanonicalActor(tx, input.actorUserId);
   const template = await loadCanonicalTemplate(tx, input.templateId);
+  if (isClinicalReviewHoldSlug(template.slug)) {
+    throw new CanonicalTemplateError(
+      clinicalReviewHoldPublishMessage(template.slug),
+      "invalid"
+    );
+  }
   if (!template.isActive) {
     throw new CanonicalTemplateError(
       "Activate this template before publishing.",
@@ -89,8 +99,10 @@ export async function publishCanonicalTemplateRevisionInTransaction(
 /**
  * Publishes one draft. Section and home-care rows are validated and left in
  * place. Publication records the publisher and time. Review metadata is not
- * required. Sample and production drafts use the same publication rules.
- * A published revision is not rewritten.
+ * required for templates outside the specialty-expansion hold. Sample and
+ * production drafts use the same publication rules. A published revision is
+ * not rewritten. Slugs on the clinical review hold are refused here, including
+ * bulk publish, before any status change.
  */
 export async function publishCanonicalTemplateRevision(
   input: CanonicalPublicationInput

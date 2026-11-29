@@ -1,10 +1,10 @@
 # Phase 3 clinical template candidates
 
-Prepared 29 November 2026. These files are draft import payloads in [`content/canonical-templates/`](../../content/canonical-templates/).
+Prepared 29 November 2026. Updated the same day after the publication-safeguard pass. These files are draft import payloads in [`content/clinical-review-pending/`](../../content/clinical-review-pending/). [`content/canonical-templates/`](../../content/canonical-templates/) is the directory a production import may sweep, and it contains no JSON.
 
-They are not approved patient instructions. Technical validation of the JSON is not clinical approval. No reviewer is named here because none has been appointed. Clinical review status is **pending** for every candidate. Publication readiness is **not ready** for every candidate.
+They are not approved patient instructions. Technical validation of the JSON is not clinical approval. No reviewer is named here because none has been appointed. Clinical review status is **pending** for every candidate. Publication readiness is **not ready** for every candidate. Minor eyelid procedure is also **incomplete** and is not a procedure-specific guide.
 
-Import creates a DRAFT only. Deploying this repository does not import or publish the files. Do not point `pnpm canonical-template:import -- --apply` at production for this directory until the product owner and a clinical reviewer have accepted a candidate.
+Publishing any of these eight slugs is refused in `assertCanonicalTemplateRevisionPublishable`, which single publish and bulk publish both use. The refusal stays after placeholder text is removed. Local import can still create a private draft. Remote and production import of these slugs is refused before a write. Removing a slug from `CLINICAL_REVIEW_HOLD_SLUGS` is an engineering change. It is not a clinical approval record. A hand-authored copy under a different slug is outside this hold. Deploying this repository does not import or publish the files.
 
 Both `commerciallySelectable` and `publiclyMarketed` stay false.
 
@@ -18,16 +18,16 @@ Australian emergency wording used here is triple zero (000) and healthdirect 180
 
 ## Catalogue
 
-| Title                             | Slug                        | Specialty       | Scope decision                                                            | Presentation                                                             | Clinical review | Import           | Publish   | Marketing screenshot   |
-| --------------------------------- | --------------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------- | ---------------- | --------- | ---------------------- |
-| Oral soft-tissue biopsy           | `oral-soft-tissue-biopsy`   | `ORAL_SURGERY`  | Narrowed. Not bone, not larynx. Closure and rinses stay placeholders      | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Dental implant surgery            | `dental-implant-surgery`    | `ORAL_SURGERY`  | Practitioner-configurable. No day calendar                                | General sections, plus home care only after healing                      | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Ingrown toenail procedure         | `ingrown-toenail-procedure` | `PODIATRY`      | Procedures named apart. Dressing plan is a placeholder                    | Two timeline stages from the public aftercare wording                    | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Orthotic adaptation and home care | `orthotic-home-care`        | `PODIATRY`      | No wear-in timetable                                                      | Home-care plan. No timeline                                              | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Punch biopsy of a skin lesion     | `punch-biopsy-skin-lesion`  | `DERMATOLOGY`   | Narrowed from “skin biopsy”. Shave and excision are out                   | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Skin lesion excision              | `skin-lesion-excision`      | `DERMATOLOGY`   | Simple excision only. Graft, flap, Mohs, and wide cancer excision are out | General sections. Stitch care only if the practitioner confirms stitches | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Cataract surgery recovery         | `cataract-surgery-recovery` | `OPHTHALMOLOGY` | Practitioner-configurable. No drop chart                                  | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
-| Minor eyelid procedure            | `minor-eyelid-procedure`    | `OPHTHALMOLOGY` | Not narrowed to one operation. Structure only                             | Placeholders. No timeline                                                | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Title                             | Slug                        | Specialty       | Scope decision                                                                 | Presentation                                                             | Clinical review | Import           | Publish   | Marketing screenshot   |
+| --------------------------------- | --------------------------- | --------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------- | ---------------- | --------- | ---------------------- |
+| Oral soft-tissue biopsy           | `oral-soft-tissue-biopsy`   | `ORAL_SURGERY`  | Narrowed. Not bone, not larynx. Closure and rinses stay placeholders           | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Dental implant surgery            | `dental-implant-surgery`    | `ORAL_SURGERY`  | Practitioner-configurable. No day calendar                                     | General sections, plus home care only after healing                      | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Ingrown toenail procedure         | `ingrown-toenail-procedure` | `PODIATRY`      | Procedures named apart. No shared day calendar. Dressing plan is a placeholder | Activity limits as prose. No timeline                                    | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Orthotic adaptation and home care | `orthotic-home-care`        | `PODIATRY`      | No wear-in timetable                                                           | Home-care plan. No timeline                                              | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Punch biopsy of a skin lesion     | `punch-biopsy-skin-lesion`  | `DERMATOLOGY`   | Narrowed from “skin biopsy”. Shave and excision are out                        | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Skin lesion excision              | `skin-lesion-excision`      | `DERMATOLOGY`   | Simple excision only. Graft, flap, Mohs, and wide cancer excision are out      | General sections. Stitch care only if the practitioner confirms stitches | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Cataract surgery recovery         | `cataract-surgery-recovery` | `OPHTHALMOLOGY` | Practitioner-configurable. No drop chart                                       | General sections. No timeline                                            | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
+| Minor eyelid procedure            | `minor-eyelid-procedure`    | `OPHTHALMOLOGY` | Deferred and incomplete. Not one operation                                     | Placeholders only. No timeline                                           | Pending         | Valid draft JSON | Not ready | Deferred. Pathway kept |
 
 Versioning uses the existing canonical lifecycle. Each file is schema version 1, mode `create`, and would open draft version 1. Slug and service category freeze after the first publication, so a later correction of scope needs a new template or a decision before that first publication. There is no second specialty on a template. One `ServiceCategory` remains the model.
 
@@ -69,7 +69,7 @@ Reviewer: oral medicine specialist or oral and maxillofacial surgeon.
 
 Healthdirect describes what a patient might notice and gives examples of instructions a dental professional might give, including mouthwash instead of brushing or flossing for 2 to 3 weeks, soft food, antibiotics if needed, and pain relief if needed. Those are examples, not this patient’s regimen. Private postoperative pages disagree on ice, rinses, and stitches, and were not used.
 
-The home-care rows apply only after the dental professional says the implant has healed. There is no recovery timeline. About three months for bone to grow around the implant is described as a common interval, not a personal date.
+The home-care rows apply only after the dental professional says the implant has healed. There is no recovery timeline. The public page’s “about three months” is quoted as an example from that page. It is not a deadline for healing, for putting pressure on the implant, or for fitting a tooth.
 
 Outstanding questions: one-stage or two-stage surgery, grafting, healing cap, denture pressure, smoking advice, and the medicine chart.
 
@@ -77,7 +77,7 @@ Reviewer: dentist, periodontist, or oral surgeon who places implants.
 
 ### Ingrown toenail procedure
 
-Healthdirect lists four operations on one page and then gives shared aftercare: go home after a short while, keep the leg raised for the first few days, avoid sport and strenuous exercise for 2 weeks, keep the dressing dry, and wait for the doctor to clear normal activities. The timeline uses day 0–3 for “the first few days” and day 4–14 for the two-week limit. Those bounds are a structural reading. A reviewer may change them.
+Healthdirect lists nail avulsion, wedge excision, nail-bed ablation, and Zadek’s procedure on one page and then gives one activity description for that whole page. It does not assign day 0–3 or day 4–14, and it does not put a chemical nail bed and a stitched wound on the same calendar. Private leaflets disagree on elevation and dressing removal. The earlier day ranges were removed. The activity section keeps the public wording as attributed prose and says the practitioner sets the times. This candidate has no `RECOVERY_TIMELINE` section.
 
 The dressing section says to keep the dressing dry unless the practitioner has given a different plan, and then stops. Phenol matricectomy and a stitched wedge are not given one cleaning recipe. RACGP HANDI describes a clinician review at one week for the phenol procedure. That was not written as a patient instruction to debride the toe.
 
@@ -111,7 +111,7 @@ Reviewer: dermatologist or the doctor who performed the excision.
 
 ### Cataract surgery recovery
 
-Healthdirect (February 2024) supports a day procedure, a pad, drops whose schedule the patient must understand, pain relief without a named dose, a lift home, no driving until vision has returned to normal, avoiding rubbing the eye for a few weeks, asking when usual activities resume, separate days for the two eyes, and three warning signs: a red painful eye, fluid from the eye, or worse sight. RANZCO’s 2021 pattern says the surgeon remains responsible for postoperative care and that drop regimens are not identical. The printed next-review date of June 2024 had passed. The PDF was not treated as a current drop protocol.
+Healthdirect (February 2024) supports a day procedure, a pad, drops whose schedule the patient must understand, pain relief without a named dose, a lift home, no driving until vision has returned to normal, avoiding rubbing the eye for a few weeks, asking when usual activities resume, separate days for the two eyes, and three warning signs: a red painful eye, fluid from the eye, or worse sight. RANZCO’s Preferred Practice Patterns PDF still on ranzco.edu prints approval in June 2021 and next review in June 2024. On 29 November 2026 no newer RANZCO PPP file was found, so currency after June 2024 is not established. Optometry Australia’s 2025 Cataract Care clinical practice guide, Part B, says that RANZCO pattern does not comment on the timing or frequency of postoperative care and that review periods vary. That sentence is recorded as a limitation only. The optometry guide’s drop regimens, pressure thresholds, and review protocols were not copied into this template. The PDF was not treated as a current drop protocol.
 
 There is no drop chart and no recovery timeline.
 
@@ -123,7 +123,7 @@ The patient guide does not have a low-vision mode, a specialist ophthalmic theme
 
 ### Minor eyelid procedure
 
-This candidate is an incomplete structure. Chalazion incision, eyelid lesion excision, and operations that change eyelid position or appearance were not given one aftercare set. No government aftercare page for one of those operations was confirmed. The stye page is self-care and was excluded. Every care section is a placeholder.
+This candidate is deferred and incomplete. Chalazion incision, eyelid lesion excision, and operations that change eyelid position or appearance were not combined. No authoritative aftercare page for one narrower eyelid operation was confirmed, so no speculative instructions were written to fill the catalogue. The stye page is self-care and stays excluded. Every care section remains a placeholder.
 
 Outstanding question: which operation this template should become, or whether it should be withdrawn.
 
@@ -131,11 +131,11 @@ Reviewer: ophthalmologist, preferably one who operates on eyelids.
 
 ## Operator workflow when review exists
 
-1. Dry-run one file: `pnpm canonical-template:import -- content/canonical-templates/<file>.json`
-2. On a database you are allowed to write, apply with `--apply` and `--operator-email`. A remote or production database also needs `--allow-production` and `--confirm-draft-import`. That still creates a draft. It does not publish.
-3. Open `/operator/templates`, read the draft, and replace every practitioner review placeholder.
-4. Save. Do not publish while this inventory says clinical review is pending.
-5. Publish only after the product owner has a record of clinical review outside this file. The product’s Publish action does not require that record. The safeguard is operational, not a new status in the database.
+1. Dry-run one file: `pnpm canonical-template:import -- content/clinical-review-pending/<file>.json`
+2. On a local database, apply with `--apply` and `--operator-email`. That creates a private draft. A remote or production apply of these eight slugs is refused before a write, even with `--allow-production` and `--confirm-draft-import`.
+3. Open `/operator/templates`, read the draft, and replace every practitioner review placeholder. Removing the placeholder text does not lift the publication hold.
+4. Save. Publish of these slugs returns an error from the server. A disabled button is not the control.
+5. These slugs stay unpublished until the product owner removes the slug from `CLINICAL_REVIEW_HOLD_SLUGS` after a clinical review that lives outside this repository. That code change is not itself the clinical approval. Templates that are not on the hold still publish without a review record.
 6. A clinic sees the template only when it is active, the latest revision is published, and one of the clinic’s sites stores that service category. A site cannot gain a new specialty through registration, operator Create clinic, or the staff service form while `commerciallySelectable` is false. A direct database write can store the category. That path is for an authorised test or a later backfill, not for onboarding.
 
 ## Marketing
@@ -144,7 +144,11 @@ The four landing pages keep the text pathway panel. A phone screenshot of unrevi
 
 ## Accessibility follow-up
 
-Patient pages allow browser zoom. There is no `maximum-scale` lock. Heading order follows the guide sections. This phase does not add a low-vision theme. Small meta labels in the patient stylesheet, including rules at `0.74rem`, are a separate readability review. They were not changed here because a global type change is wider than these eight drafts.
+Patient pages allow browser zoom. There is no `maximum-scale` lock. Heading order follows the guide sections. This phase does not add a low-vision theme and does not claim specialist low-vision accessibility.
+
+`app/(aftercare)/patient.module.css` uses `0.74rem` on `.kicker`, `.timelinePeriod`, and `.timelineStatus`. Those are uppercase secondary labels (section family and timeline period or status). Clinical instruction text uses the body size. At a 16px root, `0.74rem` computes to about 11.84px. Because the unit is `rem`, 200% browser zoom and an increased browser text size both enlarge it. The labels use the existing brand or muted colour on the clinic theme surface. No clipping of those labels was found in the draft previews. A later global change, if the product owner wants one, is `0.74rem` to `0.8125rem` (13px at a 16px root) on those three patient rules only. Staff CSS has a separate `0.74rem` rule and is outside this patient assessment. The size was not changed in this pass.
+
+The development console warning `useInsertionEffect must not schedule updates` comes from `NavigationProgress`. It subscribes with `useEffect` and patches `history.pushState`. Next calls `pushState` during `useInsertionEffect`, and the navigation machine notifies React state in that same turn. The warning is development-only. The same update still runs in production without the React warning. These files were not part of this change, and the warning was not introduced here. A separate correction would defer the listener notification, for example with `queueMicrotask`. Navigation was not refactored in this pass.
 
 ## Phase 4 launch checklist
 

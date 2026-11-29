@@ -9,11 +9,17 @@ import {
 } from "@/lib/canonical-templates/context";
 import { createCanonicalTemplateInTransaction } from "@/lib/canonical-templates/create-canonical-template";
 import { createCanonicalTemplateDraftInTransaction } from "@/lib/canonical-templates/create-canonical-template-draft";
+import {
+  CLINICAL_REVIEW_HOLD_NOTICE,
+  clinicalReviewHoldRemoteImportMessage,
+  isClinicalReviewHoldSlug,
+} from "@/lib/canonical-templates/clinical-review-hold";
 import { CanonicalTemplateError } from "@/lib/canonical-templates/errors";
 import {
   collectCanonicalImportFiles,
   parseCanonicalImportJson,
 } from "@/lib/canonical-templates/import/files";
+import { classifyCanonicalImportTarget } from "@/lib/canonical-templates/import/database-guard";
 import { CanonicalTemplateImportError } from "@/lib/canonical-templates/import/errors";
 import { lockCanonicalTemplate } from "@/lib/canonical-templates/locks";
 import { IMPORT_SAMPLE_REFUSAL } from "@/lib/canonical-templates/import/messages";
@@ -481,13 +487,31 @@ export async function importCanonicalTemplateDraft(input: {
   const validation = validateCanonicalTemplateImportPayload(input.payload);
   const slug =
     validation.parsed?.template.slug ?? validation.partial.slug ?? null;
+  const reviewNotice =
+    slug && isClinicalReviewHoldSlug(slug) ? CLINICAL_REVIEW_HOLD_NOTICE : null;
+  if (
+    input.apply &&
+    slug &&
+    isClinicalReviewHoldSlug(slug) &&
+    classifyCanonicalImportTarget(process.env.DATABASE_URL).kind === "remote"
+  ) {
+    return reportFromValidation({
+      sourceLabel,
+      validation,
+      target: null,
+      inspected: false,
+      conflicts: [],
+      extraErrors: [clinicalReviewHoldRemoteImportMessage(slug)],
+      reviewNotice,
+      intendedDraftVersion: null,
+    });
+  }
   const slugIsLookupKey = canonicalTemplateSlugSchema.safeParse(slug).success;
   const target = slugIsLookupKey && slug ? await loadImportTarget(slug) : null;
   const inspected = slugIsLookupKey;
   const conflicts = validation.parsed
     ? lifecycleConflicts(validation.parsed, target)
     : [];
-  const reviewNotice = null;
   const nextVersion = validation.parsed
     ? intendedDraftVersion(validation.parsed, target, conflicts)
     : null;
@@ -574,7 +598,6 @@ export async function importCanonicalTemplateDraft(input: {
   return {
     ...reportFromValidation({
       ...baseContext,
-      reviewNotice: null,
       intendedDraftVersion: applied.version,
     }),
     outcome: "applied",

@@ -4,7 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { filterEligibleCanonicalTemplates } from "@/lib/clinic-portal/list-canonical-templates";
+import { importCanonicalTemplateDraft } from "@/lib/canonical-templates/import/import-canonical-template-draft";
 import { validateCanonicalTemplateImportPayload } from "@/lib/canonical-templates/import/schema";
+import {
+  CLINICAL_REVIEW_HOLD_SLUGS,
+  isClinicalReviewHoldSlug,
+} from "@/lib/canonical-templates/clinical-review-hold";
 import {
   ESSENTIAL_COMBINED_GUIDE_LIMIT,
   ESSENTIAL_CUSTOM_GUIDE_LIMIT,
@@ -21,7 +26,8 @@ import { rasterImageSize } from "@/lib/platform-assets/image-size";
 import { OG_IMAGE_TARGET } from "@/lib/seo/og-policy";
 
 const ROOT = path.resolve(__dirname, "..");
-const CANDIDATE_DIR = path.join(ROOT, "content/canonical-templates");
+const CANDIDATE_DIR = path.join(ROOT, "content/clinical-review-pending");
+const PRODUCTION_IMPORT_DIR = path.join(ROOT, "content/canonical-templates");
 
 const CANDIDATES = [
   {
@@ -40,7 +46,7 @@ const CANDIDATES = [
     file: "ingrown-toenail-procedure.json",
     slug: "ingrown-toenail-procedure",
     category: "PODIATRY",
-    timeline: true,
+    timeline: false,
   },
   {
     file: "orthotic-home-care.json",
@@ -157,17 +163,66 @@ describe("specialty clinical template candidates", () => {
     }
   });
 
-  it("keeps the ingrown toenail timeline inside the sourced windows", () => {
+  it("does not give the ingrown toenail candidate a universal day timeline", () => {
     const result = validateCanonicalTemplateImportPayload(
       readCandidate("ingrown-toenail-procedure.json")
     );
     const stages = result.parsed?.sections.filter(
       (section) => section.kind === "RECOVERY_TIMELINE"
     );
-    expect(stages?.map((stage) => [stage.startDay, stage.endDay])).toEqual([
-      [0, 3],
-      [4, 14],
-    ]);
+    expect(stages).toEqual([]);
+    const activity = result.parsed?.sections.find(
+      (section) => section.key === "activity"
+    );
+    expect(activity?.kind).toBe("RESTRICTIONS");
+    expect(activity?.startDay).toBeNull();
+    expect(activity?.body).toContain("no recovery timeline");
+  });
+
+  it("keeps candidate JSON out of the production import directory and public assets", () => {
+    expect(
+      readdirSync(PRODUCTION_IMPORT_DIR).filter((name) =>
+        name.endsWith(".json")
+      )
+    ).toEqual([]);
+    const publicFiles = readdirSync(path.join(ROOT, "public"), {
+      recursive: true,
+    }).map((entry) => String(entry));
+    for (const candidate of CANDIDATES) {
+      expect(publicFiles.some((entry) => entry.endsWith(candidate.file))).toBe(
+        false
+      );
+    }
+  });
+
+  it("holds every candidate slug and refuses a remote apply before any write", async () => {
+    expect(CLINICAL_REVIEW_HOLD_SLUGS).toEqual(
+      CANDIDATES.map((candidate) => candidate.slug)
+    );
+    expect(isClinicalReviewHoldSlug("extraction")).toBe(false);
+    expect(isClinicalReviewHoldSlug("home-exercise-plan")).toBe(false);
+
+    const previous = process.env.DATABASE_URL;
+    process.env.DATABASE_URL =
+      "postgresql://review:review@ep-example.neon.tech/care_guide?sslmode=verify-full";
+    try {
+      const report = await importCanonicalTemplateDraft({
+        payload: readCandidate("cataract-surgery-recovery.json"),
+        apply: true,
+        operatorEmail: "operator@example.test",
+      });
+      expect(report.outcome).toBe("invalid");
+      expect(report.validationErrors.join("\n")).toContain(
+        "Remote import of “cataract-surgery-recovery” is refused"
+      );
+      expect(report.reviewNotice).toContain("Clinical review hold");
+    } finally {
+      if (previous === undefined) {
+        delete process.env.DATABASE_URL;
+      } else {
+        process.env.DATABASE_URL = previous;
+      }
+    }
   });
 
   it("hides a draft from every clinic and hides a published template from the wrong specialty", () => {
