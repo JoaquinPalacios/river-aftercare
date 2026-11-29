@@ -94,7 +94,7 @@ Array order is the only order. Do not send `sortOrder`. The importer assigns `so
 
 Section and instruction keys are required, stable, and unique within their parent. Keys are lowercase URL segments, such as `introduction` or `exercise-frequency`. The importer does not invent keys.
 
-`serviceCategory` is `DENTAL`, `PHYSIOTHERAPY`, `CHIROPRACTIC`, or `COSMETIC_AESTHETIC`.
+`serviceCategory` is any platform `ServiceCategory`: `DENTAL`, `ORAL_SURGERY`, `PHYSIOTHERAPY`, `CHIROPRACTIC`, `PODIATRY`, `COSMETIC_AESTHETIC`, `DERMATOLOGY`, or `OPHTHALMOLOGY`. Import accepts a platform category. It does not make that category commercially selectable or publicly marketed.
 
 `kind` is the canonical guide grammar, not a profession-specific set:
 

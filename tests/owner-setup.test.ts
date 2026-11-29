@@ -202,6 +202,21 @@ describe("owner setup derivation", () => {
     );
   });
 
+  it("names an empty platform specialty without borrowing another specialty's template", () => {
+    const summary = deriveOwnerSetup(
+      input({
+        serviceCategories: ["ORAL_SURGERY", "DENTAL"],
+        templates: [DENTAL_TEMPLATE],
+      })
+    );
+    expect(summary.templateGroups.map((group) => group.label)).toEqual([
+      "Dental",
+      "Oral surgery",
+    ]);
+    expect(summary.templateGroups[1]?.templates).toEqual([]);
+    expect(item(summary, "categories").detail).toBe("Dental, Oral surgery");
+  });
+
   it("offers the custom-guide path when no eligible template exists", () => {
     const summary = deriveOwnerSetup(
       input({

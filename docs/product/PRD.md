@@ -588,18 +588,18 @@ Only enabled **and** published guides are visible. Unpublished or disabled guide
 
 ### 12.1 Terminology (normative)
 
-| Term              | Meaning                                                            |
-| ----------------- | ------------------------------------------------------------------ |
-| Care Guide        | The platform / product                                             |
-| Practice / Clinic | Customer tenant                                                    |
-| Tenant            | Architectural term for a practice account                          |
-| Service category  | Dental, Physiotherapy, Chiropractic, or Cosmetic & Aesthetic       |
-| Guide Template    | Care Guide canonical aftercare content                             |
-| Practice Guide    | A template enabled / configured for one practice                   |
-| Guide             | Patient-facing published aftercare resource, when context is clear |
-| Practice Addition | Practice-specific supplementary content                            |
-| Practice Override | Intentional replacement / customisation of canonical content       |
-| Tenant Hostname   | `<tenant-slug>.<platform-domain>`                                  |
+| Term              | Meaning                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Care Guide        | The platform / product                                                                                                                                                                                                                                                                                                                                   |
+| Practice / Clinic | Customer tenant                                                                                                                                                                                                                                                                                                                                          |
+| Tenant            | Architectural term for a practice account                                                                                                                                                                                                                                                                                                                |
+| Service category  | Platform vertical on a Clinic Site. Commercially offered and publicly marketed: Dental, Physiotherapy, Chiropractic, and Cosmetic & Aesthetic. Platform-supported and not yet offered in onboarding or public marketing: Oral surgery, Podiatry, Dermatology, and Ophthalmology. See [ADR 0030](../adr/0030-practice-specialty-expansion-foundation.md). |
+| Guide Template    | Care Guide canonical aftercare content                                                                                                                                                                                                                                                                                                                   |
+| Practice Guide    | A template enabled / configured for one practice                                                                                                                                                                                                                                                                                                         |
+| Guide             | Patient-facing published aftercare resource, when context is clear                                                                                                                                                                                                                                                                                       |
+| Practice Addition | Practice-specific supplementary content                                                                                                                                                                                                                                                                                                                  |
+| Practice Override | Intentional replacement / customisation of canonical content                                                                                                                                                                                                                                                                                             |
+| Tenant Hostname   | `<tenant-slug>.<platform-domain>`                                                                                                                                                                                                                                                                                                                        |
 
 Do **not** reuse `ProcedureTemplate` terminology for this domain merely because the parked schema already uses that name. Procedure sessions and aftercare guides are distinct concepts.
 

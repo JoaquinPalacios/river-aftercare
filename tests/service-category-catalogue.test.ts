@@ -1,0 +1,252 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
+  PUBLICLY_MARKETED_SERVICE_CATEGORIES,
+  SERVICE_CATEGORIES,
+  SERVICE_CATEGORY_CATALOGUE,
+  SERVICE_CATEGORY_GROUP_LABELS,
+  SERVICE_CATEGORY_LABELS,
+  isCommerciallySelectableServiceCategory,
+  isPubliclyMarketedServiceCategory,
+  isServiceCategory,
+  serviceCategoryDefinition,
+  uniqueServiceCategories,
+} from "@/lib/aftercare/service-category";
+import { filterEligibleCanonicalTemplates } from "@/lib/clinic-portal/list-canonical-templates";
+import { createCustomGuideSchema } from "@/lib/clinic-portal/guide-schemas";
+import {
+  createSiteSchema,
+  siteServiceCategoriesSchema,
+} from "@/lib/clinics/site-location-schemas";
+import { canonicalServiceCategorySchema } from "@/lib/canonical-templates/schemas";
+import {
+  REGISTRATION_CATEGORY_INVALID_MESSAGE,
+  validateRegistrationInput,
+} from "@/lib/auth/registration-intent";
+import {
+  OPERATOR_CLINIC_CATEGORY_INVALID_MESSAGE,
+  createOperatorClinicSchema,
+} from "@/lib/operator/create-operator-clinic";
+import { CLINIC_VERTICAL_PATHS } from "@/lib/marketing/clinic-verticals";
+import { buildMarketingSitemap } from "@/lib/seo/sitemap";
+import { MARKETING_SEO_PATHS } from "@/lib/seo/types";
+
+const ORIGINAL = [
+  "DENTAL",
+  "PHYSIOTHERAPY",
+  "CHIROPRACTIC",
+  "COSMETIC_AESTHETIC",
+] as const;
+
+const ADDED = [
+  "ORAL_SURGERY",
+  "PODIATRY",
+  "DERMATOLOGY",
+  "OPHTHALMOLOGY",
+] as const;
+
+describe("practice specialty catalogue", () => {
+  it("keeps the original identifiers and labels and appends four specialties", () => {
+    expect(SERVICE_CATEGORY_LABELS.DENTAL).toBe("Dental");
+    expect(SERVICE_CATEGORY_LABELS.PHYSIOTHERAPY).toBe("Physiotherapy");
+    expect(SERVICE_CATEGORY_LABELS.CHIROPRACTIC).toBe("Chiropractic");
+    expect(SERVICE_CATEGORY_LABELS.COSMETIC_AESTHETIC).toBe(
+      "Cosmetic & Aesthetic"
+    );
+    expect(SERVICE_CATEGORIES).toEqual([
+      "DENTAL",
+      "ORAL_SURGERY",
+      "PHYSIOTHERAPY",
+      "CHIROPRACTIC",
+      "PODIATRY",
+      "COSMETIC_AESTHETIC",
+      "DERMATOLOGY",
+      "OPHTHALMOLOGY",
+    ]);
+    expect(SERVICE_CATEGORY_CATALOGUE.map((item) => item.id)).toEqual([
+      ...SERVICE_CATEGORIES,
+    ]);
+    for (const category of ADDED) {
+      expect(isServiceCategory(category)).toBe(true);
+      expect(serviceCategoryDefinition(category).label).toBe(
+        SERVICE_CATEGORY_LABELS[category]
+      );
+    }
+  });
+
+  it("groups specialties for navigation without treating the group as a product", () => {
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.filter(
+        (item) => item.group === "DENTAL_AND_ORAL_HEALTH"
+      ).map((item) => item.id)
+    ).toEqual(["DENTAL", "ORAL_SURGERY"]);
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.filter(
+        (item) => item.group === "ALLIED_HEALTH"
+      ).map((item) => item.id)
+    ).toEqual(["PHYSIOTHERAPY", "CHIROPRACTIC", "PODIATRY"]);
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.filter(
+        (item) => item.group === "MEDICAL_AND_AESTHETIC"
+      ).map((item) => item.id)
+    ).toEqual(["COSMETIC_AESTHETIC", "DERMATOLOGY", "OPHTHALMOLOGY"]);
+    expect(SERVICE_CATEGORY_GROUP_LABELS.ALLIED_HEALTH).toBe("Allied health");
+  });
+
+  it("offers only the original four for onboarding and public marketing", () => {
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...ORIGINAL]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...ORIGINAL]);
+    for (const category of ORIGINAL) {
+      expect(isCommerciallySelectableServiceCategory(category)).toBe(true);
+      expect(isPubliclyMarketedServiceCategory(category)).toBe(true);
+      expect(MARKETING_SEO_PATHS).toContain(
+        serviceCategoryDefinition(category).marketingPath
+      );
+      expect(CLINIC_VERTICAL_PATHS).toContain(
+        serviceCategoryDefinition(category).marketingPath
+      );
+    }
+    for (const category of ADDED) {
+      expect(isCommerciallySelectableServiceCategory(category)).toBe(false);
+      expect(isPubliclyMarketedServiceCategory(category)).toBe(false);
+      const path = serviceCategoryDefinition(category).marketingPath;
+      expect(MARKETING_SEO_PATHS).not.toContain(path);
+      expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
+    }
+    const urls = buildMarketingSitemap({
+      origin: "https://riveraftercare.com.au",
+    }).map((entry) => entry.url);
+    expect(urls).toContain("https://riveraftercare.com.au/dental");
+    expect(urls).toContain("https://riveraftercare.com.au/cosmetic-clinics");
+    expect(urls).not.toContain("https://riveraftercare.com.au/oral-surgery");
+    expect(urls).not.toContain("https://riveraftercare.com.au/podiatry");
+    expect(urls).not.toContain("https://riveraftercare.com.au/dermatology");
+    expect(urls).not.toContain("https://riveraftercare.com.au/ophthalmology");
+  });
+
+  it("keeps catalogue order when both old and new categories are present", () => {
+    expect(
+      uniqueServiceCategories(["OPHTHALMOLOGY", "DENTAL", "DENTAL", "PODIATRY"])
+    ).toEqual(["DENTAL", "PODIATRY", "OPHTHALMOLOGY"]);
+  });
+
+  it("rejects an unreleased specialty in registration, clinic creation, and site setup", () => {
+    const registration = validateRegistrationInput({
+      email: "specialty-gate@example.test",
+      password: "registration-secret-1",
+      ownerName: "River Owner",
+      practiceName: "River Practice",
+      slug: "specialty-gate",
+      serviceCategories: ["ORAL_SURGERY"],
+      commercialPlan: "ESSENTIAL",
+      billingInterval: "MONTHLY",
+    });
+    expect(registration).toEqual({
+      ok: false,
+      error: {
+        status: "invalid",
+        field: "serviceCategories",
+        message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
+      },
+    });
+
+    const clinic = createOperatorClinicSchema.safeParse({
+      name: "Harbour Oral Surgery",
+      slug: "harbour-oral",
+      serviceCategories: ["ORAL_SURGERY"],
+    });
+    expect(clinic.success).toBe(false);
+    if (!clinic.success) {
+      expect(clinic.error.issues[0]?.message).toBe(
+        OPERATOR_CLINIC_CATEGORY_INVALID_MESSAGE
+      );
+    }
+
+    expect(
+      siteServiceCategoriesSchema.safeParse({
+        serviceCategories: ["PODIATRY"],
+      }).success
+    ).toBe(false);
+    expect(
+      createSiteSchema.safeParse({
+        siteName: "Foot clinic",
+        siteSlug: "foot-clinic",
+        locationName: "Rooms",
+        serviceCategories: ["DERMATOLOGY"],
+      }).success
+    ).toBe(false);
+    expect(
+      siteServiceCategoriesSchema.safeParse({
+        serviceCategories: ["DENTAL", "PHYSIOTHERAPY"],
+      }).success
+    ).toBe(true);
+  });
+
+  it("accepts a platform specialty on a template and a custom guide", () => {
+    expect(
+      canonicalServiceCategorySchema.safeParse("OPHTHALMOLOGY").success
+    ).toBe(true);
+    expect(canonicalServiceCategorySchema.safeParse("DENTISTRY").success).toBe(
+      false
+    );
+    expect(
+      createCustomGuideSchema.safeParse({
+        title: "After a skin biopsy",
+        publicSlug: "skin-biopsy",
+        serviceCategory: "DERMATOLOGY",
+      }).success
+    ).toBe(true);
+  });
+
+  it("does not offer a dental template to an oral-surgery-only account", () => {
+    const dental = {
+      id: "tpl_dental",
+      slug: "surgical-extraction-care",
+      title: "Surgical extraction care",
+      serviceCategory: "DENTAL" as const,
+      isSample: false,
+      revisions: [
+        { id: "rev_dental", version: 1, status: "PUBLISHED" as const },
+      ],
+    };
+    const oral = {
+      id: "tpl_oral",
+      slug: "oral-biopsy-care",
+      title: "Oral biopsy care",
+      serviceCategory: "ORAL_SURGERY" as const,
+      isSample: false,
+      revisions: [{ id: "rev_oral", version: 1, status: "PUBLISHED" as const }],
+    };
+    expect(
+      filterEligibleCanonicalTemplates({
+        clinicSlug: "harbour-oral",
+        serviceCategories: ["ORAL_SURGERY"],
+        templates: [dental, oral],
+      }).map((template) => template.id)
+    ).toEqual(["tpl_oral"]);
+    expect(
+      filterEligibleCanonicalTemplates({
+        clinicSlug: "harbour-dental",
+        serviceCategories: ["DENTAL"],
+        templates: [dental, oral],
+      }).map((template) => template.id)
+    ).toEqual(["tpl_dental"]);
+  });
+
+  it("does not classify the shared demo with a new specialty", () => {
+    const seed = readFileSync("lib/clinics/primary-site-location.mjs", "utf8");
+    const configure = readFileSync("lib/dev/shared-demo-config.ts", "utf8");
+    for (const source of [seed, configure]) {
+      expect(source).toMatch(
+        /DENTAL",\s*"PHYSIOTHERAPY",\s*"CHIROPRACTIC",\s*"COSMETIC_AESTHETIC/
+      );
+      expect(source).not.toContain("ORAL_SURGERY");
+      expect(source).not.toContain("PODIATRY");
+      expect(source).not.toContain("DERMATOLOGY");
+      expect(source).not.toContain("OPHTHALMOLOGY");
+    }
+  });
+});

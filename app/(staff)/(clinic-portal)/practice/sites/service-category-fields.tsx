@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  SERVICE_CATEGORIES,
+  COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
   SERVICE_CATEGORY_LABELS,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
@@ -31,7 +31,7 @@ export function ServiceCategoryFields({
       <legend className="text-sm font-medium">{legend}</legend>
       <p className="text-sm text-staff-muted">{description}</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        {SERVICE_CATEGORIES.map((category) => (
+        {COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES.map((category) => (
           <label
             key={category}
             className="flex min-h-11 items-center gap-2 text-sm"
