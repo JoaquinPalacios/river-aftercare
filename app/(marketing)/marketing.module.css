@@ -33,10 +33,18 @@
   );
 }
 
-.page[data-vertical] {
-  --vertical-accent: var(--mk-brand);
-  --vertical-accent-secondary: var(--mk-brand-strong);
-  --vertical-accent-text: var(--mk-brand);
+.page[data-vertical],
+.clinicsHubPath[data-vertical],
+.clinicsHubCard[data-vertical],
+.clinicTypeCard[data-vertical],
+.navClinicsLink[data-vertical],
+.navMenuRow[data-vertical],
+.aboutClinicLink[data-vertical] {
+  --vertical-accent-secondary: color-mix(
+    in srgb,
+    var(--vertical-accent) 62%,
+    var(--vertical-accent-text)
+  );
   --vertical-accent-hover: color-mix(
     in srgb,
     var(--vertical-accent-text) 86%,
@@ -47,7 +55,55 @@
     var(--vertical-accent) 14%,
     transparent
   );
-  --vertical-glow: color-mix(in srgb, var(--vertical-accent) 22%, transparent);
+  --vertical-card-tint: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 7%, var(--mk-card)),
+    color-mix(in srgb, var(--vertical-accent) 16%, var(--mk-card))
+  );
+  --vertical-card-border: color-mix(
+    in srgb,
+    var(--vertical-accent) 32%,
+    var(--mk-card-line)
+  );
+}
+
+.page[data-vertical] {
+  --vertical-accent: var(--mk-brand);
+  --vertical-accent-text: var(--mk-brand);
+  --vertical-glow: color-mix(in srgb, var(--vertical-accent) 18%, transparent);
+  --vertical-hero-canvas: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 6%, var(--mk-hero)),
+    color-mix(in srgb, var(--vertical-accent) 14%, var(--mk-hero))
+  );
+  --vertical-hero-bloom: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 16%, transparent),
+    color-mix(in srgb, var(--vertical-accent) 26%, transparent)
+  );
+  --vertical-hero-mist: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 8%, transparent),
+    color-mix(in srgb, var(--vertical-accent) 12%, transparent)
+  );
+  --vertical-surface-soft: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 6%, var(--mk-soft)),
+    color-mix(in srgb, var(--vertical-accent) 12%, var(--mk-hero))
+  );
+  --vertical-surface-emphasis: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 9%, var(--mk-showcase)),
+    color-mix(in srgb, var(--vertical-accent) 16%, var(--mk-showcase))
+  );
+  --vertical-section-glow: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 12%, transparent),
+    color-mix(in srgb, var(--vertical-accent) 22%, transparent)
+  );
+  --vertical-closing-bloom: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 14%, transparent),
+    color-mix(in srgb, var(--vertical-accent) 24%, transparent)
+  );
+  --mk-closing-glow: var(--vertical-closing-bloom);
+  --mk-closing-mist: light-dark(
+    color-mix(in srgb, var(--vertical-accent) 5%, transparent),
+    color-mix(in srgb, var(--vertical-accent) 10%, transparent)
+  );
+  --mk-closing-cobalt: transparent;
 }
 
 .page[data-vertical="dental"],
@@ -57,59 +113,8 @@
 .navClinicsLink[data-vertical="dental"],
 .navMenuRow[data-vertical="dental"],
 .aboutClinicLink[data-vertical="dental"] {
-  --vertical-accent: var(--mk-cobalt-soft);
-  --vertical-accent-secondary: var(--mk-cobalt-deep);
-  --vertical-accent-text: var(--mk-cobalt-soft);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-cobalt-deep) 5%, var(--mk-card)),
-    color-mix(in srgb, #3d58d6 18%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-cobalt) 36%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="dental"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-hero-glow) 90%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--mk-cobalt-deep) 6%, #f3f5fb),
-    color-mix(in srgb, #2c46c4 18%, #05070c)
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, var(--mk-cobalt) 18%, transparent),
-    color-mix(in srgb, #2c46c4 48%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky) 6%, transparent),
-    color-mix(in srgb, var(--mk-sky) 8%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--mk-cobalt-deep) 6%, #f3f5fb),
-    color-mix(in srgb, #2c46c4 16%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--mk-cobalt) 9%, #eef1f8),
-    color-mix(in srgb, #3d58d6 22%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--mk-cobalt) 12%, transparent),
-    color-mix(in srgb, #3d58d6 32%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, var(--mk-cobalt) 16%, transparent),
-    color-mix(in srgb, #2c46c4 40%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky) 5%, transparent),
-    color-mix(in srgb, var(--mk-sky) 10%, transparent)
-  );
-  --mk-closing-cobalt: light-dark(
-    transparent,
-    color-mix(in srgb, #2c46c4 28%, transparent)
-  );
+  --vertical-accent: var(--mk-specialty-dental-accent);
+  --vertical-accent-text: var(--mk-specialty-dental-text);
 }
 
 .page[data-vertical="physiotherapy"],
@@ -119,60 +124,8 @@
 .navClinicsLink[data-vertical="physiotherapy"],
 .navMenuRow[data-vertical="physiotherapy"],
 .aboutClinicLink[data-vertical="physiotherapy"] {
-  --vertical-accent: var(--mk-teal);
-  --vertical-accent-secondary: var(--mk-teal-strong);
-  --vertical-accent-text: var(--mk-teal-text);
-  --vertical-accent-hover: var(--mk-teal-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-teal) 7%, var(--mk-card)),
-    color-mix(in srgb, var(--mk-teal) 12%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-teal) 34%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="physiotherapy"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-teal-glow) 92%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--mk-teal) 8%, #f3fbf9),
-    color-mix(in srgb, #5aaeae 9%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #9ee0dc 26%, transparent),
-    color-mix(in srgb, #5aaeae 26%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-teal) 16%, transparent),
-    color-mix(in srgb, #5aaeae 22%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--mk-teal) 8%, #f3fbf9),
-    color-mix(in srgb, var(--mk-teal) 9%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--mk-teal) 12%, #eef7f6),
-    color-mix(in srgb, #5aaeae 16%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--mk-teal) 14%, transparent),
-    color-mix(in srgb, #5aaeae 24%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #9ee0dc 18%, transparent),
-    color-mix(in srgb, #5aaeae 22%, transparent)
-  );
-  --mk-closing-glow: light-dark(
-    color-mix(in srgb, #cfd6ff 10%, transparent),
-    color-mix(in srgb, #7c8cff 18%, transparent)
-  );
-  --mk-closing-mist: var(--vertical-closing-bloom);
-  --mk-closing-cobalt: light-dark(
-    transparent,
-    color-mix(in srgb, #2c46c4 10%, transparent)
-  );
+  --vertical-accent: var(--mk-specialty-physio-accent);
+  --vertical-accent-text: var(--mk-specialty-physio-text);
 }
 
 .page[data-vertical="chiropractic"],
@@ -182,60 +135,8 @@
 .navClinicsLink[data-vertical="chiropractic"],
 .navMenuRow[data-vertical="chiropractic"],
 .aboutClinicLink[data-vertical="chiropractic"] {
-  --vertical-accent: var(--mk-wave-periwinkle);
-  --vertical-accent-secondary: var(--mk-brand);
-  --vertical-accent-text: var(--mk-periwinkle-text);
-  --vertical-accent-hover: var(--mk-periwinkle-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 7%, var(--mk-card)),
-    color-mix(in srgb, #a6b8ff 16%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-wave-periwinkle) 32%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="chiropractic"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-hero-bloom) 88%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 8%, #faf8ff),
-    color-mix(in srgb, #7c8cff 12%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #b7c2ff 30%, transparent),
-    color-mix(in srgb, #8ea0ff 42%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 10%, transparent),
-    color-mix(in srgb, #a6b8ff 18%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 7%, #faf8ff),
-    color-mix(in srgb, #7c8cff 13%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 11%, #f3f0f8),
-    color-mix(in srgb, #8ea0ff 20%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--mk-wave-periwinkle) 12%, transparent),
-    color-mix(in srgb, #8ea0ff 30%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #cfd6ff 24%, transparent),
-    color-mix(in srgb, #8ea0ff 38%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky) 4%, transparent),
-    color-mix(in srgb, var(--mk-sky) 8%, transparent)
-  );
-  --mk-closing-cobalt: light-dark(
-    transparent,
-    color-mix(in srgb, #2c46c4 16%, transparent)
-  );
+  --vertical-accent: var(--mk-specialty-chiro-accent);
+  --vertical-accent-text: var(--mk-specialty-chiro-text);
 }
 
 .page[data-vertical="cosmetic"],
@@ -245,57 +146,8 @@
 .navClinicsLink[data-vertical="cosmetic"],
 .navMenuRow[data-vertical="cosmetic"],
 .aboutClinicLink[data-vertical="cosmetic"] {
-  --vertical-accent: var(--mk-sky);
-  --vertical-accent-secondary: var(--mk-sky-strong);
-  --vertical-accent-text: var(--mk-sky-text);
-  --vertical-accent-hover: var(--mk-sky-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-sky) 7%, var(--mk-card)),
-    color-mix(in srgb, var(--mk-sky) 12%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-sky) 34%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="cosmetic"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-sky-glow) 92%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--mk-sky) 8%, #f4fbfd),
-    color-mix(in srgb, #5ec8e0 9%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #b5ebf1 28%, transparent),
-    color-mix(in srgb, #5ec8e0 28%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky) 16%, transparent),
-    color-mix(in srgb, #5ec8e0 22%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--mk-sky) 8%, #f4fbfd),
-    color-mix(in srgb, var(--mk-sky) 9%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--mk-sky) 12%, #eef6f8),
-    color-mix(in srgb, #5ec8e0 16%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--mk-sky) 14%, transparent),
-    color-mix(in srgb, #5ec8e0 24%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #b5ebf1 20%, transparent),
-    color-mix(in srgb, #5ec8e0 22%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky) 8%, transparent),
-    color-mix(in srgb, var(--mk-sky) 12%, transparent)
-  );
-  --mk-closing-cobalt: transparent;
+  --vertical-accent: var(--mk-specialty-cosmetic-accent);
+  --vertical-accent-text: var(--mk-specialty-cosmetic-text);
 }
 
 .page[data-vertical="oral-surgery"],
@@ -305,56 +157,8 @@
 .navClinicsLink[data-vertical="oral-surgery"],
 .navMenuRow[data-vertical="oral-surgery"],
 .aboutClinicLink[data-vertical="oral-surgery"] {
-  --vertical-accent: light-dark(var(--river-deep), #b7c4ff);
-  --vertical-accent-secondary: var(--mk-cobalt-deep);
-  --vertical-accent-text: light-dark(var(--river-deep), #c5d0ff);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--river-deep) 7%, var(--mk-card)),
-    color-mix(in srgb, #2c46c4 20%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--river-deep) 34%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="oral-surgery"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-hero-glow) 80%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--river-deep) 7%, #f4f5fb),
-    color-mix(in srgb, #2c46c4 16%, #05070c)
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, var(--river-deep) 16%, transparent),
-    color-mix(in srgb, #2c46c4 40%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-brand) 8%, transparent),
-    color-mix(in srgb, #8ea0ff 12%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--river-deep) 6%, #f4f5fb),
-    color-mix(in srgb, #2c46c4 14%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--river-deep) 9%, #eef0f8),
-    color-mix(in srgb, #3d58d6 18%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--river-deep) 12%, transparent),
-    color-mix(in srgb, #3d58d6 28%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, var(--river-deep) 14%, transparent),
-    color-mix(in srgb, #2c46c4 34%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: transparent;
-  --mk-closing-cobalt: light-dark(
-    transparent,
-    color-mix(in srgb, #2c46c4 24%, transparent)
-  );
+  --vertical-accent: var(--mk-specialty-oral-accent);
+  --vertical-accent-text: var(--mk-specialty-oral-text);
 }
 
 .page[data-vertical="podiatry"],
@@ -364,54 +168,8 @@
 .navClinicsLink[data-vertical="podiatry"],
 .navMenuRow[data-vertical="podiatry"],
 .aboutClinicLink[data-vertical="podiatry"] {
-  --vertical-accent: var(--mk-teal-text);
-  --vertical-accent-secondary: var(--mk-teal-strong);
-  --vertical-accent-text: var(--mk-teal-text);
-  --vertical-accent-hover: var(--mk-teal-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-teal-strong) 8%, var(--mk-card)),
-    color-mix(in srgb, #0e6e72 22%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-teal-strong) 36%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="podiatry"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-teal-glow) 80%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, var(--mk-teal-strong) 8%, #f3faf8),
-    color-mix(in srgb, #0e6e72 16%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #7ec8c4 22%, transparent),
-    color-mix(in srgb, #0e6e72 32%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-teal-text) 12%, transparent),
-    color-mix(in srgb, #5aaeae 16%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, var(--mk-teal-strong) 7%, #f3faf8),
-    color-mix(in srgb, #0e6e72 12%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, var(--mk-teal-strong) 11%, #eef6f4),
-    color-mix(in srgb, #5aaeae 16%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, var(--mk-teal-strong) 12%, transparent),
-    color-mix(in srgb, #0e6e72 26%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #7ec8c4 16%, transparent),
-    color-mix(in srgb, #0e6e72 24%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: transparent;
-  --mk-closing-cobalt: transparent;
+  --vertical-accent: var(--mk-specialty-podiatry-accent);
+  --vertical-accent-text: var(--mk-specialty-podiatry-text);
 }
 
 .page[data-vertical="dermatology"],
@@ -421,50 +179,8 @@
 .navClinicsLink[data-vertical="dermatology"],
 .navMenuRow[data-vertical="dermatology"],
 .aboutClinicLink[data-vertical="dermatology"] {
-  --vertical-accent: var(--mk-periwinkle-text);
-  --vertical-accent-secondary: var(--mk-brand);
-  --vertical-accent-text: var(--mk-periwinkle-text);
-  --vertical-accent-hover: var(--mk-periwinkle-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, #515fd8 7%, var(--mk-card)),
-    color-mix(in srgb, #515fd8 20%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(in srgb, #515fd8 32%, var(--mk-card-line));
-}
-
-.page[data-vertical="dermatology"] {
-  --vertical-glow: color-mix(in srgb, #515fd8 16%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, #515fd8 6%, #f7f7fc),
-    color-mix(in srgb, #515fd8 14%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #9aa4ee 24%, transparent),
-    color-mix(in srgb, #515fd8 34%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, #515fd8 8%, transparent),
-    color-mix(in srgb, #a6b8ff 12%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, #515fd8 6%, #f7f7fc),
-    color-mix(in srgb, #515fd8 12%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, #515fd8 10%, #f1f1f8),
-    color-mix(in srgb, #7c8cff 16%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, #515fd8 12%, transparent),
-    color-mix(in srgb, #515fd8 26%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #9aa4ee 18%, transparent),
-    color-mix(in srgb, #515fd8 28%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: transparent;
-  --mk-closing-cobalt: transparent;
+  --vertical-accent: var(--mk-specialty-derm-accent);
+  --vertical-accent-text: var(--mk-specialty-derm-text);
 }
 
 .page[data-vertical="ophthalmology"],
@@ -474,54 +190,8 @@
 .navClinicsLink[data-vertical="ophthalmology"],
 .navMenuRow[data-vertical="ophthalmology"],
 .aboutClinicLink[data-vertical="ophthalmology"] {
-  --vertical-accent: var(--mk-sky-strong);
-  --vertical-accent-secondary: var(--mk-sky-text);
-  --vertical-accent-text: var(--mk-sky-text);
-  --vertical-accent-hover: var(--mk-sky-hover);
-  --vertical-card-tint: light-dark(
-    color-mix(in srgb, var(--mk-sky-strong) 8%, var(--mk-card)),
-    color-mix(in srgb, #146f88 18%, var(--mk-card))
-  );
-  --vertical-card-border: color-mix(
-    in srgb,
-    var(--mk-sky-strong) 36%,
-    var(--mk-card-line)
-  );
-}
-
-.page[data-vertical="ophthalmology"] {
-  --vertical-glow: color-mix(in srgb, var(--mk-sky-glow) 70%, transparent);
-  --vertical-hero-canvas: light-dark(
-    color-mix(in srgb, #146f88 6%, #f4fafb),
-    color-mix(in srgb, #146f88 14%, var(--mk-hero))
-  );
-  --vertical-hero-bloom: light-dark(
-    color-mix(in srgb, #8ec9d6 22%, transparent),
-    color-mix(in srgb, #146f88 30%, transparent)
-  );
-  --vertical-hero-mist: light-dark(
-    color-mix(in srgb, var(--mk-sky-strong) 10%, transparent),
-    color-mix(in srgb, #5ec8e0 14%, transparent)
-  );
-  --vertical-surface-soft: light-dark(
-    color-mix(in srgb, #146f88 6%, #f4fafb),
-    color-mix(in srgb, #146f88 12%, var(--mk-hero))
-  );
-  --vertical-surface-emphasis: light-dark(
-    color-mix(in srgb, #146f88 10%, #eef5f7),
-    color-mix(in srgb, #5ec8e0 14%, var(--mk-showcase))
-  );
-  --vertical-section-glow: light-dark(
-    color-mix(in srgb, #146f88 12%, transparent),
-    color-mix(in srgb, #146f88 24%, transparent)
-  );
-  --vertical-closing-bloom: light-dark(
-    color-mix(in srgb, #8ec9d6 16%, transparent),
-    color-mix(in srgb, #146f88 22%, transparent)
-  );
-  --mk-closing-glow: var(--vertical-closing-bloom);
-  --mk-closing-mist: transparent;
-  --mk-closing-cobalt: transparent;
+  --vertical-accent: var(--mk-specialty-ophth-accent);
+  --vertical-accent-text: var(--mk-specialty-ophth-text);
 }
 
 .page[data-vertical] .eyebrow {
@@ -974,8 +644,8 @@ html[data-theme-mode="dark"] .wordmarkName {
 .navClinicsLink {
   display: flex;
   align-items: center;
-  min-height: 2.55rem;
-  padding: 0.4rem 0.75rem;
+  min-height: 2.15rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 0.55rem;
   color: var(--mk-muted);
   font-weight: 650;
@@ -1016,8 +686,8 @@ html[data-theme-mode="dark"] .wordmarkName {
 }
 
 .navClinicsOverview {
-  padding-bottom: 0.4rem;
-  margin-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.22rem;
   border-bottom: 1px solid var(--mk-card-line);
 }
 
@@ -1028,11 +698,11 @@ html[data-theme-mode="dark"] .wordmarkName {
 
 .navClinicsGroups {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.08rem;
 }
 
 .navClinicsGroupLabel {
-  margin: 0.45rem 0.75rem 0.1rem;
+  margin: 0.28rem 0.75rem 0.04rem;
   color: var(--mk-brand);
   font-size: 0.62rem;
   font-weight: 700;
@@ -1050,7 +720,7 @@ html[data-theme-mode="dark"] .wordmarkName {
 
   .navClinicsPanel[data-layout="columns"] .navClinicsGroups {
     grid-template-columns: repeat(3, minmax(11.25rem, max-content));
-    gap: 0.2rem 1.15rem;
+    gap: 0.12rem 1.15rem;
     align-items: start;
   }
 }
@@ -1210,11 +880,11 @@ html[data-theme-mode="dark"] .wordmarkName {
   display: grid;
   gap: 0.06rem;
   margin: 0;
-  padding: 0.1rem 0 0.5rem;
+  padding: 0.05rem 0 0.22rem;
 }
 
 .navMenuGroupLabel {
-  margin: 0.3rem 0.85rem 0.2rem;
+  margin: 0.16rem 0.85rem 0.08rem;
   color: var(--mk-brand);
   font-size: 0.62rem;
   font-weight: 700;
@@ -1231,8 +901,8 @@ html[data-theme-mode="dark"] .wordmarkName {
 }
 
 .navMenuOverview {
-  padding-bottom: 0.3rem;
-  margin-bottom: 0.28rem;
+  padding-bottom: 0.18rem;
+  margin-bottom: 0.16rem;
   border-bottom: 1px solid var(--mk-card-line);
 }
 
@@ -1274,9 +944,9 @@ html[data-theme-mode="dark"] .wordmarkName {
   gap: 0.75rem;
   width: 100%;
   box-sizing: border-box;
-  min-height: 3.05rem;
+  min-height: 2.75rem;
   margin: 0;
-  padding: 0.7rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   border: 0;
   border-radius: 0.65rem;
   background: transparent;
@@ -6511,6 +6181,16 @@ html[data-theme-mode="dark"] .wordmarkName {
   .clinicsHubGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
+  }
+
+  .clinicTypeGroups .clinicTypeGrid,
+  .clinicTypeGroups .clinicsHubGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.75rem), 1fr));
+  }
+
+  .clinicTypeGroups .clinicTypeGrid:has(> :only-child),
+  .clinicTypeGroups .clinicsHubGrid:has(> :only-child) {
+    grid-template-columns: minmax(0, 22rem);
   }
 
   .clinicsHubPrinciples {

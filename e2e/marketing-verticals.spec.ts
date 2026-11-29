@@ -498,17 +498,23 @@ test.describe("clinic vertical acquisition pages", () => {
       return page
         .locator('[data-brand-scope="vertical"]')
         .evaluate((element) => {
-          const styles = getComputedStyle(element);
+          function used(name: string) {
+            const probe = document.createElement("span");
+            probe.style.backgroundColor = `var(${name})`;
+            element.append(probe);
+            const color = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return color;
+          }
+
           return {
-            accent: styles.getPropertyValue("--vertical-accent").trim(),
-            canvas: styles.getPropertyValue("--vertical-hero-canvas").trim(),
-            surface: styles.getPropertyValue("--vertical-surface-soft").trim(),
-            emphasis: styles
-              .getPropertyValue("--vertical-surface-emphasis")
-              .trim(),
-            bloom: styles.getPropertyValue("--vertical-hero-bloom").trim(),
-            mist: styles.getPropertyValue("--vertical-hero-mist").trim(),
-            card: styles.getPropertyValue("--vertical-card-tint").trim(),
+            accent: used("--vertical-accent"),
+            canvas: used("--vertical-hero-canvas"),
+            surface: used("--vertical-surface-soft"),
+            emphasis: used("--vertical-surface-emphasis"),
+            bloom: used("--vertical-hero-bloom"),
+            mist: used("--vertical-hero-mist"),
+            card: used("--vertical-card-tint"),
           };
         });
     }

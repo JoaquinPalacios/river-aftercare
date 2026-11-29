@@ -676,11 +676,13 @@ describe("clinic vertical landing pages", () => {
     expect(css).toContain('data-vertical="chiropractic"');
     expect(css).toContain('data-vertical="cosmetic"');
     expect(css).toContain("var(--mk-sky)");
-    expect(css).toContain("var(--mk-sky-text)");
-    expect(css).toContain("var(--mk-cobalt-soft)");
-    expect(css).toContain("var(--mk-teal)");
-    expect(css).toContain("var(--mk-teal-text)");
-    expect(css).toContain("var(--mk-periwinkle-text)");
+    expect(tokens).toContain(
+      "--mk-specialty-dental-accent: var(--mk-cobalt-soft)"
+    );
+    expect(tokens).toContain("--mk-specialty-physio-accent: var(--mk-teal)");
+    expect(tokens).toContain("--mk-specialty-physio-text: var(--mk-teal-text)");
+    expect(css).toContain("var(--mk-specialty-chiro-accent)");
+    expect(css).toContain("var(--mk-specialty-derm-accent)");
     expect(css).not.toContain("var(--mk-lavender)");
     expect(css).toContain(".verticalHero");
     expect(css).toContain(".verticalProblemGrid");
@@ -714,16 +716,16 @@ describe("clinic vertical landing pages", () => {
     expect(landing).not.toContain("VERTICAL_RELATED_LINKS");
     expect(landing).not.toContain("About River Aftercare");
     expect(VERTICAL_ACCENT_FAMILY).toEqual({
-      dental: "cobalt",
+      dental: "indigo",
+      "oral-surgery": "indigo",
       physiotherapy: "teal",
-      chiropractic: "periwinkle",
+      chiropractic: "teal",
+      podiatry: "teal",
       cosmetic: "cyan",
-      "oral-surgery": "deep",
-      podiatry: "lagoon",
-      dermatology: "iris",
-      ophthalmology: "harbor",
+      dermatology: "cyan",
+      ophthalmology: "cyan",
     });
-    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(8);
+    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(3);
   });
 
   it("sizes the hero pathway panel to its content instead of stretching the column", () => {

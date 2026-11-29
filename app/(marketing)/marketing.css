@@ -87,6 +87,27 @@
     color-mix(in srgb, #12757c 86%, #0a0d14 14%),
     color-mix(in srgb, #62b8b4 85%, white 15%)
   );
+  /* Specialty shades. One mapping: three category families, a small
+     step inside each family. Dots use the accent. Titles use the text
+     token so light mode stays WCAG AA on --mk-hero and --mk-card.
+     Dental and physiotherapy keep the existing indigo and teal.
+     The other shades step from --river-blue, --mk-teal, and --mk-sky-text. */
+  --mk-specialty-dental-accent: var(--mk-cobalt-soft);
+  --mk-specialty-dental-text: var(--mk-cobalt-soft);
+  --mk-specialty-oral-accent: light-dark(#5666e4, #b0b6ff);
+  --mk-specialty-oral-text: light-dark(#5666e4, #b0b6ff);
+  --mk-specialty-physio-accent: var(--mk-teal);
+  --mk-specialty-physio-text: var(--mk-teal-text);
+  --mk-specialty-chiro-accent: light-dark(#27888d, #3c9796);
+  --mk-specialty-chiro-text: light-dark(#0e6e72, #3c9796);
+  --mk-specialty-podiatry-accent: light-dark(#6ec3c6, #90d3cf);
+  --mk-specialty-podiatry-text: light-dark(#1e8188, #90d3cf);
+  --mk-specialty-cosmetic-accent: light-dark(#4188b4, #7eb8d4);
+  --mk-specialty-cosmetic-text: light-dark(#146f88, #7eb8d4);
+  --mk-specialty-derm-accent: light-dark(#337ba8, #5e9ec4);
+  --mk-specialty-derm-text: light-dark(#0f5f78, #5e9ec4);
+  --mk-specialty-ophth-accent: light-dark(#5097bf, #96c8de);
+  --mk-specialty-ophth-text: light-dark(#1a7c96, #96c8de);
   --mk-wave-periwinkle: light-dark(var(--river-periwinkle), #a6b8ff);
   --mk-wave-cyan: var(--mk-sky);
   --mk-wave-glow-opacity: light-dark(0.3, 0.52);
@@ -118,8 +139,8 @@
   --mk-header-height: 4rem;
   --mk-nav-duration: 180ms;
   /* Inter-row cadence for clinic-type nav surfaces (hover/focus/current). */
-  --mk-nav-item-gap: 0.35rem;
-  --mk-nav-dropdown-item-gap: 0.2rem;
+  --mk-nav-item-gap: 0.22rem;
+  --mk-nav-dropdown-item-gap: 0.15rem;
   --vertical-accent: var(--mk-brand);
   --vertical-accent-secondary: var(--mk-brand-strong);
   --vertical-accent-text: var(--mk-brand);

@@ -24,15 +24,7 @@ export type VerticalThemeId =
   | "dermatology"
   | "ophthalmology";
 
-export type VerticalAccentFamily =
-  | "cobalt"
-  | "teal"
-  | "periwinkle"
-  | "cyan"
-  | "deep"
-  | "lagoon"
-  | "iris"
-  | "harbor";
+export type VerticalAccentFamily = "indigo" | "teal" | "cyan";
 
 export const RIVER_SPECTRUM_PRIMITIVES = {
   deep: "#2D3BB8",
@@ -41,15 +33,16 @@ export const RIVER_SPECTRUM_PRIMITIVES = {
   cyan: "#67C5D6",
 } as const;
 
+/** Category family for each specialty. Shade steps live in marketing.css. */
 export const VERTICAL_ACCENT_FAMILY = {
-  dental: "cobalt",
+  dental: "indigo",
+  "oral-surgery": "indigo",
   physiotherapy: "teal",
-  chiropractic: "periwinkle",
+  chiropractic: "teal",
+  podiatry: "teal",
   cosmetic: "cyan",
-  "oral-surgery": "deep",
-  podiatry: "lagoon",
-  dermatology: "iris",
-  ophthalmology: "harbor",
+  dermatology: "cyan",
+  ophthalmology: "cyan",
 } as const satisfies Record<VerticalThemeId, VerticalAccentFamily>;
 
 export type VerticalSecondaryCta =

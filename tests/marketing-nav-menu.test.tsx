@@ -84,11 +84,11 @@ describe("marketing mobile navigation", () => {
     expect(html).not.toContain("Start free trial");
   });
 
-  it("uses full-row menu interaction styles with a 48px minimum height", () => {
+  it("uses full-row menu interaction styles with a 44px minimum height", () => {
     const styles = readFileSync("app/(marketing)/marketing.module.css", "utf8");
 
     expect(styles).toContain(".navMenuRow");
-    expect(styles).toContain("min-height: 3.05rem");
+    expect(styles).toContain("min-height: 2.75rem");
     expect(styles).toContain("width: 100%");
     expect(styles).toContain("@media (hover: hover) and (pointer: fine)");
     expect(styles).toContain(".navMenuRow:focus-visible");

@@ -156,8 +156,8 @@ test.describe("premium marketing UX", () => {
       const style = getComputedStyle(element);
       return Number.parseFloat(style.rowGap || style.gap);
     });
-    expect(gap).toBeGreaterThanOrEqual(5);
-    expect(gap).toBeLessThan(10);
+    expect(gap).toBeGreaterThanOrEqual(3);
+    expect(gap).toBeLessThan(8);
 
     const dental = nav.getByRole("link", { name: "Dental", exact: true });
     const physio = nav.getByRole("link", {
@@ -183,8 +183,8 @@ test.describe("premium marketing UX", () => {
     }
 
     const sameGroup = boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height);
-    expect(sameGroup).toBeGreaterThanOrEqual(4);
-    expect(sameGroup).toBeLessThan(12);
+    expect(sameGroup).toBeGreaterThanOrEqual(2);
+    expect(sameGroup).toBeLessThan(10);
 
     const acrossGroups = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
     expect(acrossGroups).toBeGreaterThan(16);
@@ -296,6 +296,8 @@ test.describe("premium marketing UX", () => {
     const chiroBox = await chiro.boundingBox();
     expect(physioBox).not.toBeNull();
     expect(chiroBox).not.toBeNull();
+    expect(physioBox!.height).toBeGreaterThanOrEqual(32);
+    expect(physioBox!.height).toBeLessThanOrEqual(38);
     const space = chiroBox!.y - (physioBox!.y + physioBox!.height);
     expect(space).toBeGreaterThanOrEqual(2);
     expect(space).toBeLessThan(10);
