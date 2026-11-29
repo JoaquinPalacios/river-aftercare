@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  APPENDED_SERVICE_CATEGORIES,
   COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
   PUBLICLY_MARKETED_SERVICE_CATEGORIES,
   SERVICE_CATEGORIES,
@@ -12,6 +13,7 @@ import {
   isCommerciallySelectableServiceCategory,
   isPubliclyMarketedServiceCategory,
   isServiceCategory,
+  mergeSiteServiceCategoryEdit,
   serviceCategoryDefinition,
   uniqueServiceCategories,
 } from "@/lib/aftercare/service-category";
@@ -234,6 +236,41 @@ describe("practice specialty catalogue", () => {
         templates: [dental, oral],
       }).map((template) => template.id)
     ).toEqual(["tpl_dental"]);
+  });
+
+  it("keeps a stored specialty when commercial selection is turned off", () => {
+    expect(APPENDED_SERVICE_CATEGORIES).toEqual([
+      "ORAL_SURGERY",
+      "PODIATRY",
+      "DERMATOLOGY",
+      "OPHTHALMOLOGY",
+    ]);
+    for (const category of APPENDED_SERVICE_CATEGORIES) {
+      expect(isCommerciallySelectableServiceCategory(category)).toBe(false);
+      expect(isPubliclyMarketedServiceCategory(category)).toBe(false);
+    }
+    expect(
+      mergeSiteServiceCategoryEdit(
+        ["PHYSIOTHERAPY"],
+        ["DENTAL", "ORAL_SURGERY", "PODIATRY"]
+      )
+    ).toEqual({
+      ok: true,
+      categories: ["ORAL_SURGERY", "PHYSIOTHERAPY", "PODIATRY"],
+    });
+    expect(
+      mergeSiteServiceCategoryEdit(["DENTAL"], ["DENTAL", "CHIROPRACTIC"])
+    ).toEqual({ ok: true, categories: ["DENTAL"] });
+    expect(mergeSiteServiceCategoryEdit([], ["DERMATOLOGY"])).toEqual({
+      ok: true,
+      categories: ["DERMATOLOGY"],
+    });
+    expect(
+      mergeSiteServiceCategoryEdit(["DENTAL", "ORAL_SURGERY"], ["DENTAL"]).ok
+    ).toBe(false);
+    expect(
+      mergeSiteServiceCategoryEdit(["OPHTHALMOLOGY"], ["OPHTHALMOLOGY"]).ok
+    ).toBe(false);
   });
 
   it("does not classify the shared demo with a new specialty", () => {

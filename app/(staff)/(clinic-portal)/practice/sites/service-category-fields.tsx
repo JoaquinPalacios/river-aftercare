@@ -8,6 +8,7 @@ import {
 
 export function ServiceCategoryFields({
   selected,
+  retained = [],
   disabled = false,
   legend = "Services",
   description = "Choose every service this site provides. A site can offer more than one. Leave this blank until the site is classified.",
@@ -15,6 +16,7 @@ export function ServiceCategoryFields({
   onToggle,
 }: {
   selected: readonly ServiceCategory[];
+  retained?: readonly ServiceCategory[];
   disabled?: boolean;
   legend?: string;
   description?: string;
@@ -31,6 +33,24 @@ export function ServiceCategoryFields({
       <legend className="text-sm font-medium">{legend}</legend>
       <p className="text-sm text-staff-muted">{description}</p>
       <div className="grid gap-2 sm:grid-cols-2">
+        {retained.map((category) => (
+          <label
+            key={category}
+            className="flex min-h-11 items-center gap-2 text-sm text-staff-muted"
+          >
+            <input
+              type="checkbox"
+              checked
+              disabled
+              readOnly
+              onChange={() => undefined}
+              className="size-4"
+              aria-label={`${SERVICE_CATEGORY_LABELS[category]} stays on this site`}
+            />
+            {SERVICE_CATEGORY_LABELS[category]}
+            <span>Retained</span>
+          </label>
+        ))}
         {COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES.map((category) => (
           <label
             key={category}

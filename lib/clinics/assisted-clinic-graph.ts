@@ -4,6 +4,7 @@ import {
   uniqueServiceCategories,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
+import { assertCommerciallySelectableServiceCategories } from "@/lib/clinics/site-service-categories";
 import { ClinicPortalError } from "@/lib/clinic-portal/errors";
 import {
   primaryClinicSiteData,
@@ -29,7 +30,9 @@ export async function insertAssistedClinicGraph(
     serviceCategories: readonly ServiceCategory[];
   }
 ): Promise<{ id: string }> {
-  const serviceCategories = uniqueServiceCategories(values.serviceCategories);
+  const serviceCategories = assertCommerciallySelectableServiceCategories(
+    uniqueServiceCategories(values.serviceCategories)
+  );
   if (serviceCategories.length === 0) {
     throw new ClinicPortalError(
       ASSISTED_CLINIC_CATEGORY_REQUIRED_MESSAGE,

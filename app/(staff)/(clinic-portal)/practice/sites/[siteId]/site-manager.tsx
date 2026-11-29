@@ -18,6 +18,7 @@ import {
 } from "@/app/(staff)/(clinic-portal)/practice/sites/actions";
 import { ServiceCategoryFields } from "@/app/(staff)/(clinic-portal)/practice/sites/service-category-fields";
 import {
+  isCommerciallySelectableServiceCategory,
   serviceCategoryLabel,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
@@ -137,6 +138,9 @@ function ServicesForm({
     initial
   );
   const selected = site.serviceCategories.map((row) => row.serviceCategory);
+  const retained = selected.filter(
+    (category) => !isCommerciallySelectableServiceCategory(category)
+  );
 
   return (
     <form
@@ -146,7 +150,11 @@ function ServicesForm({
     >
       <h2 className="text-base font-semibold">Services</h2>
       <input type="hidden" name="siteId" value={site.id} />
-      <ServiceCategoryFields selected={selected} disabled={!canManage} />
+      <ServiceCategoryFields
+        selected={selected}
+        retained={retained}
+        disabled={!canManage}
+      />
       {state.error ? (
         <p className="text-sm text-red-700" role="alert">
           {state.error}

@@ -15,6 +15,10 @@ Authoritative catalogue: [`lib/aftercare/service-category.ts`](../../lib/afterca
 
 Turning on a specialty for onboarding is `commerciallySelectable: true` on its catalogue entry. Turning on a public page is `publiclyMarketed: true` plus the marketing implementation below. Neither flag publishes clinical content.
 
+`commerciallySelectable` decides whether a specialty can be newly chosen. A site that already stores it keeps it when the flag is later turned off. The settings save reads that association from the database inside the account-structure lock. It does not trust a hidden field. Submitting the identifier anyway is rejected, so the request cannot add a specialty that is not selectable. Published guides and template eligibility follow the categories that remain. `publiclyMarketed` does not change those rows.
+
+Registration, operator Create clinic, and a new staff site still refuse a specialty that is not selectable. Those paths create the association. An account-split copy keeps stored categories, including one that is no longer selectable. There is no settings control that removes a retained specialty. The service form shows it as a disabled Retained checkbox, and that checkbox is not submitted.
+
 ## Identifiers
 
 Display order is the catalogue order. PostgreSQL stores the original four first, then the new four, because enum values can only be appended.
@@ -36,27 +40,43 @@ Groups are not stored on `Clinic`, `ClinicSite`, or `ClinicEntitlement`.
 
 `20261129120000_add_practice_specialty_categories` appends four enum values. It does not rewrite rows.
 
-Production rollout stays the existing schema-gate sequence: merge, the Production build fails while the migration is pending, a human applies it with `pnpm prod:db:migrate --apply` on a trusted machine, verifies, then redeploys the same SHA. This change does not apply it.
+Production rollout stays the existing schema-gate sequence in [PRODUCTION-MIGRATION.md](../launch/PRODUCTION-MIGRATION.md). Merging to `main` starts a Vercel Production build. The schema gate runs `prisma migrate status` and fails while this migration is pending. That failure does not replace the current Production deployment, and Vercel does not run `migrate deploy`. From a trusted machine, on a checkout of the exact merged SHA:
 
-PostgreSQL cannot drop an enum value. Application rollback is safe only while no row stores a new value. Leave the values in place after a code rollback.
+```bash
+pnpm prod:db:status
+pnpm prod:db:migrate --apply
+pnpm prod:db:verify
+```
+
+Those three commands are still the repository commands. `status` and `verify` are read-only. `migrate` without `--apply` prints the action and does not deploy. Apply uses unpooled `DIRECT_URL` from `.env.neon-production`. Then redeploy that same SHA from Vercel. The schema gate passes only when `migrate status` reports the database in sync. This change does not apply the migration and does not deploy.
+
+The migration can be applied before the new application serves. The current Production deployment does not write the new enum values. Applying it first, then redeploying the merged SHA, is the safe order: the failed build leaves the old deployment in place, the migration is applied from that SHA, then the same SHA is redeployed. Do not apply it from a different commit than the one that will serve.
+
+PostgreSQL cannot drop an enum value. Do not add a down migration.
+
+Application rollback is safe only while no row stores `ORAL_SURGERY`, `PODIATRY`, `DERMATOLOGY`, or `OPHTHALMOLOGY`. The previous Prisma client fails when a query materialises one of those values. Release flags do not prevent the write. Operator template create, import, and duplicate accept all eight categories as soon as the new application is serving. The first draft template, site association, practice guide, or registration intent that stores a new value is the point at which returning to the previous SHA is unsafe.
+
+Before that point, the deployment already in Production can keep serving a migrated database. A new Production build of a SHA that does not contain `20261129120000_add_practice_specialty_categories` fails the schema gate, because the migration is recorded in the database and missing from that checkout. Do not bypass the gate. After a new value is stored, the old application cannot read that row.
+
+`countAppendedSpecialtyUsage()` in `lib/aftercare/specialty-release-usage.ts` is the read-only count of those four values on site associations, canonical templates, practice guides, and registration intents. Use it against a disposable or explicitly authorised database. It is not a production script and it was not run against Neon.
 
 ## Impact matrix
 
-| Subsystem                | Files                                                                 | Phase 1 change                                                     | Risk                                                              |
-| ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Catalogue                | `lib/aftercare/service-category.ts`                                   | Eight entries, labels, groups, paths, two release flags            | Low. Existing labels unchanged                                    |
-| Database                 | `prisma/schema.prisma`, new migration                                 | Append-only enum                                                   | Medium until the production migration is applied. No data rewrite |
-| Registration             | `lib/auth/registration-intent.ts`, register form                      | Still the original four. A posted new identifier is invalid        | Low                                                               |
-| Operator clinic creation | `lib/operator/create-operator-clinic.ts`, create-clinic form          | Still the original four                                            | Low                                                               |
-| Staff sites              | `lib/clinics/site-location-schemas.ts`, `service-category-fields.tsx` | Still the original four                                            | Low. A later staff save does not preserve an unreleased category  |
-| Operator templates       | template forms, `lib/canonical-templates/schemas.ts`, import          | Accept and list all eight. No template body is added               | Low. Clinics do not see a template outside their site categories  |
-| Guides                   | `lib/clinic-portal/guide-schemas.ts`, create and editor               | Accept a platform category, then require it on the account’s sites | Low. Existing compatibility rule                                  |
-| Empty libraries          | `owner-setup.ts`, create-guide form, Getting started                  | Already name a category with no template                           | Low                                                               |
-| Shared demo              | `primary-site-location.mjs`, `shared-demo-config.ts`                  | `demodental` stays on the original four                            | Low                                                               |
-| Marketing and SEO        | `lib/seo/*`, `lib/marketing/clinic-verticals.ts`, vertical pages      | Unchanged. New paths are not routes or sitemap entries             | Low                                                               |
-| Patient guides           | Public renderer                                                       | No specialty branch. Labels are not a clinical claim               | Low                                                               |
-| Billing                  | Stripe, entitlements, plans                                           | Unchanged. Specialty is not a price dimension                      | Low                                                               |
-| Tenancy and auth         | Hostname routing, roles                                               | Unchanged                                                          | Low                                                               |
+| Subsystem                | Files                                                                                               | Phase 1 change                                                                                           | Risk                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Catalogue                | `lib/aftercare/service-category.ts`                                                                 | Eight entries, labels, groups, paths, two release flags                                                  | Low. Existing labels unchanged                                    |
+| Database                 | `prisma/schema.prisma`, new migration                                                               | Append-only enum                                                                                         | Medium until the production migration is applied. No data rewrite |
+| Registration             | `lib/auth/registration-intent.ts`, register form                                                    | Still the original four. A posted new identifier is invalid                                              | Low                                                               |
+| Operator clinic creation | `lib/operator/create-operator-clinic.ts`, create-clinic form                                        | Still the original four                                                                                  | Low                                                               |
+| Staff sites              | `lib/clinics/site-service-categories.ts`, `site-location-schemas.ts`, `service-category-fields.tsx` | Selectable categories still edit. A stored category that is not selectable is kept and shown as retained | Low. The save cannot add a specialty that is not selectable       |
+| Operator templates       | template forms, `lib/canonical-templates/schemas.ts`, import                                        | Accept and list all eight. No template body is added                                                     | Low. Clinics do not see a template outside their site categories  |
+| Guides                   | `lib/clinic-portal/guide-schemas.ts`, create and editor                                             | Accept a platform category, then require it on the account’s sites                                       | Low. Existing compatibility rule                                  |
+| Empty libraries          | `owner-setup.ts`, create-guide form, Getting started                                                | Already name a category with no template                                                                 | Low                                                               |
+| Shared demo              | `primary-site-location.mjs`, `shared-demo-config.ts`                                                | `demodental` stays on the original four                                                                  | Low                                                               |
+| Marketing and SEO        | `lib/seo/*`, `lib/marketing/clinic-verticals.ts`, vertical pages                                    | Unchanged. New paths are not routes or sitemap entries                                                   | Low                                                               |
+| Patient guides           | Public renderer                                                                                     | No specialty branch. Labels are not a clinical claim                                                     | Low                                                               |
+| Billing                  | Stripe, entitlements, plans                                                                         | Unchanged. Specialty is not a price dimension                                                            | Low                                                               |
+| Tenancy and auth         | Hostname routing, roles                                                                             | Unchanged                                                                                                | Low                                                               |
 
 ## Phase 2 — marketing and SEO
 
@@ -88,6 +108,13 @@ Do not claim outcomes, accreditation, fewer complications, or regulatory complia
 No clinical instructions are written in the foundation change. Existing section kinds are enough for a first library: introduction, immediate care, first day, recovery timeline, what is normal, pain, restrictions, medications, site care, what to avoid, warning signs, contact, and emergency. `HOME_CARE_PLAN` covers repeated home care. Do not add a section kind for these specialties.
 
 Prefer a short first library. Defer a candidate when the instructions depend on the drug, the device, or the individual operation.
+
+The product owner has approved this first-library scope for later planning. That is not approval of patient-facing wording. Do not write the instructions in the foundation change.
+
+- Oral surgery: oral biopsy, and implant surgery.
+- Podiatry: ingrown toenail care, and orthotic home care.
+- Dermatology: skin biopsy, and skin lesion excision.
+- Ophthalmology: cataract surgery, and minor eyelid care.
 
 ### Oral surgery
 

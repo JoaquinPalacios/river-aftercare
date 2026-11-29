@@ -5,10 +5,13 @@
  * is the display order, the labels, the marketing route names, and the
  * release gates. Marketing groups are not persisted.
  *
- * `commerciallySelectable` controls public registration, operator clinic
- * creation, and staff site classification. `publiclyMarketed` controls a
- * public route, navigation entry, and sitemap path. Neither flag is implied
- * by platform support, and neither one publishes clinical templates.
+ * `commerciallySelectable` controls whether a specialty can be newly selected
+ * in public registration, operator clinic creation, and staff site
+ * classification. It does not remove a specialty already stored on a site,
+ * and it does not change published guides. `publiclyMarketed` controls a
+ * public route, navigation entry, and sitemap path. It is independent of
+ * stored clinic configuration. Neither flag is implied by platform support,
+ * and neither one publishes clinical templates.
  */
 
 export const SERVICE_CATEGORY_GROUPS = [
@@ -110,6 +113,17 @@ export const SERVICE_CATEGORIES = [
 ] as const;
 
 export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
+
+/**
+ * Values appended by migration `20261129120000_add_practice_specialty_categories`.
+ * A Prisma client generated before that migration cannot read a row that stores one.
+ */
+export const APPENDED_SERVICE_CATEGORIES = [
+  "ORAL_SURGERY",
+  "PODIATRY",
+  "DERMATOLOGY",
+  "OPHTHALMOLOGY",
+] as const satisfies readonly ServiceCategory[];
 
 type CatalogueId = ServiceCategoryDefinition["id"];
 type MissingCatalogueId = Exclude<ServiceCategory, CatalogueId>;
@@ -247,4 +261,30 @@ export function uniqueServiceCategories(
   categories: readonly ServiceCategory[]
 ): ServiceCategory[] {
   return SERVICE_CATEGORIES.filter((category) => categories.includes(category));
+}
+
+/**
+ * Site-category edit. `requested` may only name commercially selectable
+ * specialties. Specialties already stored and no longer selectable stay.
+ * Their retention comes from `persisted`, not from `requested`.
+ */
+export function mergeSiteServiceCategoryEdit(
+  requested: readonly ServiceCategory[],
+  persisted: readonly ServiceCategory[]
+): { ok: true; categories: ServiceCategory[] } | { ok: false } {
+  const requestedCategories = uniqueServiceCategories(requested);
+  if (
+    requestedCategories.some(
+      (category) => !isCommerciallySelectableServiceCategory(category)
+    )
+  ) {
+    return { ok: false };
+  }
+  const retained = uniqueServiceCategories(persisted).filter(
+    (category) => !isCommerciallySelectableServiceCategory(category)
+  );
+  return {
+    ok: true,
+    categories: uniqueServiceCategories([...requestedCategories, ...retained]),
+  };
 }

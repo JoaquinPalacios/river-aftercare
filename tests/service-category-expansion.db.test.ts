@@ -9,10 +9,7 @@ import { listCanonicalGuideTemplates } from "@/lib/clinic-portal/list-canonical-
 import { loadPracticeGuideEditor } from "@/lib/clinic-portal/load-practice-guide-editor";
 import { publishPracticeGuide } from "@/lib/clinic-portal/publish-practice-guide";
 import { ensurePrimarySiteForClinic } from "@/lib/clinics/primary-site-location.mjs";
-import {
-  listAccountServiceCategories,
-  replaceClinicSiteServiceCategories,
-} from "@/lib/clinics/site-service-categories";
+import { listAccountServiceCategories } from "@/lib/clinics/site-service-categories";
 import { isLocalDevelopmentDatabase } from "@/lib/dev/database-target";
 import { getPrisma } from "@/lib/prisma";
 
@@ -88,10 +85,12 @@ describeDb("platform specialties in the database", () => {
     const practice = await createAccount("practice", "PRACTICE");
     const group = await createAccount("group", "GROUP");
 
-    await replaceClinicSiteServiceCategories({
-      clinicId: practice.clinicId,
-      siteId: practice.siteId,
-      serviceCategories: ["DENTAL", "ORAL_SURGERY"],
+    await db().clinicSiteServiceCategory.createMany({
+      data: (["DENTAL", "ORAL_SURGERY"] as const).map((serviceCategory) => ({
+        clinicSiteId: practice.siteId,
+        clinicId: practice.clinicId,
+        serviceCategory,
+      })),
     });
     await db().clinicSite.create({
       data: {
@@ -191,10 +190,12 @@ describeDb("platform specialties in the database", () => {
       })
     ).rejects.toBeInstanceOf(ClinicPortalError);
 
-    await replaceClinicSiteServiceCategories({
-      clinicId: group.clinicId,
-      siteId: group.siteId,
-      serviceCategories: ["OPHTHALMOLOGY"],
+    await db().clinicSiteServiceCategory.create({
+      data: {
+        clinicSiteId: group.siteId,
+        clinicId: group.clinicId,
+        serviceCategory: "OPHTHALMOLOGY",
+      },
     });
     await expect(
       listAccountServiceCategories(db(), group.clinicId)

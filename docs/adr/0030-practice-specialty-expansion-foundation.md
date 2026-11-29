@@ -34,6 +34,8 @@ Marketing groups (Dental & oral health, Allied health, Medical & aesthetic) are 
 
 Operator template classification accepts every platform category so a later template can be drafted in the existing editor. Clinic template discovery still follows the account’s site categories. An empty specialty library stays an empty state. This change does not publish clinical instructions.
 
+`commerciallySelectable` gates a new selection. It does not delete a specialty already stored on a site. `replaceClinicSiteServiceCategories` and `assignPrimarySiteServiceCategories` read the site’s rows inside the existing account-structure transaction, keep every stored category that is not commercially selectable, and apply the submitted list only to the selectable categories. A submitted identifier that is not selectable is rejected. The retained set is not taken from the form. Registration, operator clinic creation, and new staff sites still reject a category that is not selectable, because those writes create an association rather than edit one. An account split copies stored categories, including one that is no longer selectable.
+
 `demodental` keeps Dental, Physiotherapy, Chiropractic, and Cosmetic & Aesthetic. New categories are not written onto that account.
 
 Billing, entitlements, Stripe, tenant routing, and authentication are unchanged. Every specialty uses the same plans.
@@ -41,10 +43,21 @@ Billing, entitlements, Stripe, tenant routing, and authentication are unchanged.
 ## Consequences
 
 - Production onboarding cannot select the new specialties until `commerciallySelectable` is turned on for that entry.
-- The new marketing paths (`/oral-surgery`, `/podiatry`, `/dermatology`, `/ophthalmology`) are names in the catalogue only. They are not routes and are not indexed.
-- A staff site save replaces categories with the commercially selectable set. It is not the path for assigning an unreleased specialty.
-- Tests and domain writes can persist an unreleased specialty and then use the existing guide workflow.
+- Turning that flag off later does not remove the specialty from sites that already have it, does not unpublish their guides, and does not hide a template whose category is still on a site.
+- The new marketing paths (`/oral-surgery`, `/podiatry`, `/dermatology`, `/ophthalmology`) are names in the catalogue only. They are not routes and are not indexed. `publiclyMarketed` does not change stored clinic configuration.
+- There is no staff or operator control that removes a stored category while it is not commercially selectable. Removing one is a direct data change, not a settings save.
+- A direct row write can still persist an unreleased specialty for a test or a later authorised backfill. The settings save cannot.
 - Adding another specialty later is a catalogue entry plus an append-only enum value. It is not a new application.
+
+## Rollback
+
+Migration `20261129120000_add_practice_specialty_categories` only appends enum values. PostgreSQL cannot drop them in a normal down migration. Do not write one.
+
+The previous application can keep serving after the migration is applied, for as long as no row stores `ORAL_SURGERY`, `PODIATRY`, `DERMATOLOGY`, or `OPHTHALMOLOGY`. The old Prisma client rejects a read that materialises one of those values. Disabled release flags do not provide that guarantee. Operator canonical template create, import, and duplicate accept every platform category. The first such draft is enough to make a rollback to the previous SHA unsafe. A site association, practice guide, or registration intent that stores one of the four values crosses the same line.
+
+`countAppendedSpecialtyUsage()` counts those rows in `ClinicSiteServiceCategory`, `GuideTemplate`, `PracticeGuide`, and `ClinicRegistrationIntent`. Run it only against a database you are allowed to read. It does not connect to production from this change.
+
+Once the migration is recorded in production, a later Production build of a SHA that does not contain that migration directory fails the schema gate. The deployment already serving production is left in place. After any row stores a new value, redeploying the previous application is unsafe even if a build were forced through.
 
 ## Notes for later implementation
 
