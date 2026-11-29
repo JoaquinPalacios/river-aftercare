@@ -7,21 +7,24 @@ import {
 } from "@/app/(marketing)/components/marketing-experience";
 import { MarketingNumberedSteps } from "@/app/(marketing)/components/marketing-numbered-steps";
 import { MarketingPageHero } from "@/app/(marketing)/components/marketing-page-hero";
+import { MarketingPlanAssistance } from "@/app/(marketing)/components/marketing-plan-assistance";
 import { MarketingPlanComparison } from "@/app/(marketing)/components/marketing-plan-comparison";
-import { MarketingPlanCta } from "@/app/(marketing)/components/marketing-plan-cta";
+import {
+  MarketingPlanCards,
+  MarketingSelfServePlans,
+} from "@/app/(marketing)/components/marketing-plan-cards";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import {
   GUIDE_AVAILABILITY_NOTE,
-  LAUNCH_PLANS,
   ONBOARDING_STEPS,
   PRICING_CURRENCY_LABEL,
   PRICING_NOTES,
-  PRICING_TYPOGRAPHY_FEATURE_LABEL,
   PRICING_TYPOGRAPHY_FOOTNOTE_ID,
   PRICING_TYPOGRAPHY_NOTE,
 } from "@/lib/marketing/plans";
 import { marketingConfiguredPublicLinks } from "@/lib/marketing/configured-public-links";
+import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import {
   generateMarketingMetadata,
@@ -37,6 +40,7 @@ export const generateMetadata = () => generateMarketingMetadata("/pricing");
 export default async function MarketingPricingPage() {
   const { staffHref } = marketingConfiguredPublicLinks();
   const jsonLd = await loadMarketingJsonLd("/pricing");
+  const registration = marketingRegistrationOffer();
 
   return (
     <MarketingShell currentPath="/pricing" staffHref={staffHref}>
@@ -72,95 +76,13 @@ export default async function MarketingPricingPage() {
                   </MarketingRevealItem>
                 </MarketingRevealGroup>
               </div>
-              <div className={`${styles.planGrid} ${styles.headingFollow}`}>
-                {LAUNCH_PLANS.map((plan, index) => (
-                  <MarketingRevealCard
-                    key={plan.id}
-                    index={index}
-                    className={styles.planRevealSlot}
-                  >
-                    <article
-                      className={
-                        plan.recommended
-                          ? `${styles.planCard} ${styles.planCardRecommended}`
-                          : styles.planCard
-                      }
-                      aria-labelledby={`plan-${plan.id}`}
-                      data-plan-card={plan.id}
-                    >
-                      {plan.recommended ? (
-                        <p className={styles.planBadge}>Recommended</p>
-                      ) : (
-                        <p
-                          className={styles.planBadgeSpacer}
-                          aria-hidden="true"
-                        >
-                          &nbsp;
-                        </p>
-                      )}
-                      <h3 id={`plan-${plan.id}`}>{plan.name}</h3>
-                      {plan.monthlyPrice ? (
-                        <p className={styles.planPrice}>
-                          <span className={styles.planAmount}>
-                            {plan.monthlyPrice}
-                          </span>
-                          <span className={styles.planCadence}>
-                            {" "}
-                            {plan.cadence}
-                          </span>
-                          <span className={styles.planAnnual}>
-                            {plan.annualPrice}/year
-                            {plan.annualNote ? ` — ${plan.annualNote}` : null}
-                          </span>
-                          {plan.trialNote ? (
-                            <span className={styles.planAnnual}>
-                              {plan.trialNote}
-                            </span>
-                          ) : null}
-                        </p>
-                      ) : (
-                        <p className={styles.planPrice}>
-                          <span className={styles.planAmount}>
-                            Custom pricing
-                          </span>
-                        </p>
-                      )}
-                      <p className={styles.planPosition}>{plan.position}</p>
-                      <ul className={styles.planFeatures}>
-                        {plan.features.map((feature) => (
-                          <li key={feature}>
-                            {feature}
-                            {feature === PRICING_TYPOGRAPHY_FEATURE_LABEL ? (
-                              <a
-                                className={styles.planFootnoteRef}
-                                href={`#${PRICING_TYPOGRAPHY_FOOTNOTE_ID}`}
-                                aria-describedby={
-                                  PRICING_TYPOGRAPHY_FOOTNOTE_ID
-                                }
-                              >
-                                <sup aria-hidden="true">*</sup>
-                                <span className={styles.srOnly}>
-                                  Typography availability note
-                                </span>
-                              </a>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                      {plan.setupNotes ? (
-                        <div className={styles.planLocations}>
-                          {plan.setupNotes.map((note) => (
-                            <p key={note} className={styles.planLocationsNote}>
-                              {note}
-                            </p>
-                          ))}
-                        </div>
-                      ) : null}
-                      <MarketingPlanCta plan={plan} />
-                    </article>
-                  </MarketingRevealCard>
-                ))}
-              </div>
+              {registration.enabled ? (
+                <MarketingSelfServePlans
+                  registerHref={registration.registerHref}
+                />
+              ) : (
+                <MarketingPlanCards offer={registration} />
+              )}
               <p
                 id={PRICING_TYPOGRAPHY_FOOTNOTE_ID}
                 className={styles.planFootnote}
@@ -169,6 +91,7 @@ export default async function MarketingPricingPage() {
                 {PRICING_TYPOGRAPHY_NOTE}
               </p>
               <MarketingPlanComparison />
+              {registration.enabled ? <MarketingPlanAssistance /> : null}
             </div>
           </section>
 
@@ -239,31 +162,33 @@ export default async function MarketingPricingPage() {
           </section>
         </div>
 
-        <div className={styles.marketingClosing} data-mk-chapter="closing">
-          <section
-            className={styles.ctaBlock}
-            aria-labelledby="pricing-closing"
-          >
-            <MarketingRevealGroup>
-              <div className={`${styles.inner} ${styles.closingCta}`}>
-                <div className={styles.closingCtaCopy}>
-                  <MarketingRevealItem delay={0}>
-                    <p className={styles.eyebrow}>Get started</p>
-                    <h2 id="pricing-closing">Tell us about your practice.</h2>
-                    <p className={styles.copy}>
-                      Tell us how your clinic currently shares aftercare
-                      guidance. We&apos;ll walk through branded {PRODUCT_NAME}{" "}
-                      pages and what launch looks like for your practice.
-                    </p>
+        {registration.enabled ? null : (
+          <div className={styles.marketingClosing} data-mk-chapter="closing">
+            <section
+              className={styles.ctaBlock}
+              aria-labelledby="pricing-closing"
+            >
+              <MarketingRevealGroup>
+                <div className={`${styles.inner} ${styles.closingCta}`}>
+                  <div className={styles.closingCtaCopy}>
+                    <MarketingRevealItem delay={0}>
+                      <p className={styles.eyebrow}>Get started</p>
+                      <h2 id="pricing-closing">Tell us about your practice.</h2>
+                      <p className={styles.copy}>
+                        Tell us how your clinic currently shares aftercare
+                        guidance. We&apos;ll walk through branded {PRODUCT_NAME}{" "}
+                        pages and what launch looks like for your practice.
+                      </p>
+                    </MarketingRevealItem>
+                  </div>
+                  <MarketingRevealItem delay={editorialRevealDelay(1)}>
+                    <MarketingAssistedClose primaryLabel="Request a demo" />
                   </MarketingRevealItem>
                 </div>
-                <MarketingRevealItem delay={editorialRevealDelay(1)}>
-                  <MarketingAssistedClose primaryLabel="Request a demo" />
-                </MarketingRevealItem>
-              </div>
-            </MarketingRevealGroup>
-          </section>
-        </div>
+              </MarketingRevealGroup>
+            </section>
+          </div>
+        )}
       </main>
     </MarketingShell>
   );

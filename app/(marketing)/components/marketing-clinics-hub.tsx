@@ -7,6 +7,11 @@ import {
 } from "@/app/(marketing)/components/marketing-experience";
 import { MarketingAssistedClose } from "@/app/(marketing)/components/marketing-assisted-close";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
+import {
+  EXPLORE_PLANS_LABEL,
+  REQUEST_DEMO_LABEL,
+} from "@/lib/marketing/registration-cta";
+import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
 import {
@@ -26,6 +31,7 @@ export function MarketingClinicsHub({
   jsonLd: JsonLdGraph;
 }) {
   const copy = CLINICS_HUB_COPY;
+  const registration = marketingRegistrationOffer();
 
   return (
     <MarketingShell currentPath="/clinics" staffHref={staffHref}>
@@ -57,16 +63,38 @@ export function MarketingClinicsHub({
                     className={`${styles.actions} ${styles.heroActions}`}
                     data-mk-hero-actions=""
                   >
-                    <MarketingPrimaryLink href="/contact">
-                      {copy.hero.primaryCta}
-                    </MarketingPrimaryLink>
-                    <a
-                      className={`${styles.button} ${styles.secondary}`}
-                      href="#clinic-types"
-                    >
-                      {copy.hero.secondaryCta}
-                    </a>
+                    {registration.enabled ? (
+                      <MarketingPrimaryLink href="/pricing">
+                        {EXPLORE_PLANS_LABEL}
+                      </MarketingPrimaryLink>
+                    ) : (
+                      <MarketingPrimaryLink href="/contact">
+                        {copy.hero.primaryCta}
+                      </MarketingPrimaryLink>
+                    )}
+                    {registration.enabled ? (
+                      <Link
+                        className={`${styles.button} ${styles.secondary}`}
+                        href="/contact"
+                      >
+                        {REQUEST_DEMO_LABEL}
+                      </Link>
+                    ) : (
+                      <a
+                        className={`${styles.button} ${styles.secondary}`}
+                        href="#clinic-types"
+                      >
+                        {copy.hero.secondaryCta}
+                      </a>
+                    )}
                   </div>
+                  {registration.enabled ? (
+                    <p className={styles.heroQuiet}>
+                      <a className={styles.textLink} href="#clinic-types">
+                        {copy.hero.secondaryCta}
+                      </a>
+                    </p>
+                  ) : null}
                 </MarketingRevealItem>
               </div>
               <MarketingRevealItem
@@ -325,6 +353,10 @@ export function MarketingClinicsHub({
                     secondary={{
                       href: "/pricing",
                       label: copy.cta.secondary,
+                    }}
+                    commercial={{
+                      href: "/pricing",
+                      label: EXPLORE_PLANS_LABEL,
                     }}
                   />
                 </MarketingRevealItem>

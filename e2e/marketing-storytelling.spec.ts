@@ -965,7 +965,12 @@ test.describe("Phase 1F.11 story clarity", () => {
         name: "Bring your aftercare online.",
       })
     ).toBeVisible();
-    await expect(section.getByText("Get started")).toBeVisible();
+    await expect(
+      section.locator("p").filter({ hasText: /^Get started$/ })
+    ).toBeVisible();
+    await expect(
+      section.getByRole("link", { name: "Get started" })
+    ).toBeVisible();
     await expect(
       section.getByText(
         "Tell us how your clinic currently shares treatment, recovery or home-care guidance."
@@ -1016,7 +1021,9 @@ test.describe("Phase 1F.11 story clarity", () => {
     const desktopLayout = await section.evaluate((root) => {
       const layout = root.querySelector('[class*="closingCta"]');
       const copy = root.querySelector('[class*="closingCtaCopy"]');
-      const action = root.querySelector('[class*="closingCtaAction"]');
+      const action = root.querySelector(
+        '[class*="closingCtaAction"], [class*="verticalCtaActions"]'
+      );
       if (
         !(layout instanceof HTMLElement) ||
         !(copy instanceof HTMLElement) ||
@@ -1055,7 +1062,9 @@ test.describe("Phase 1F.11 story clarity", () => {
     await waitForSectionReveal(section);
     const mobileLayout = await section.evaluate((root) => {
       const copy = root.querySelector('[class*="closingCtaCopy"]');
-      const action = root.querySelector('[class*="closingCtaAction"]');
+      const action = root.querySelector(
+        '[class*="closingCtaAction"], [class*="verticalCtaActions"]'
+      );
       if (!(copy instanceof HTMLElement) || !(action instanceof HTMLElement)) {
         return null;
       }
@@ -1290,9 +1299,7 @@ test.describe("Phase 1F.11 story clarity", () => {
     expect(footerAfter.centered).toBe(true);
     expect(footerAfter.underline).toBe(footerAfter.color);
 
-    const primary = page
-      .getByRole("link", { name: "View the demo", exact: true })
-      .first();
+    const primary = page.getByRole("link", { name: "View plans" }).first();
     const restPrimary = await primary.evaluate((element) => {
       const styles = getComputedStyle(element);
       return {
@@ -1319,7 +1326,9 @@ test.describe("Phase 1F.11 story clarity", () => {
     ).toBe(true);
     expect(hoverPrimary.background).not.toBe(restPrimary.background);
 
-    const secondary = page.getByRole("link", { name: "See how it works" });
+    const secondary = page
+      .getByRole("link", { name: "Request a demo" })
+      .first();
     const restSecondary = await secondary.evaluate(
       (element) => getComputedStyle(element).backgroundColor
     );
@@ -1391,7 +1400,9 @@ test.describe("Phase 1F.11 story clarity", () => {
     await showStaticScheme(page, "light");
     await waitForHeroReveal(page);
 
-    const secondary = page.getByRole("link", { name: "See how it works" });
+    const secondary = page
+      .getByRole("link", { name: "Request a demo" })
+      .first();
     const reduced = await secondary.evaluate((element) => {
       const styles = getComputedStyle(element);
       return {

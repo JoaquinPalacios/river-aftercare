@@ -6,6 +6,7 @@ import { MarketingSiteHeader } from "@/app/(marketing)/components/marketing-site
 import { ProductMark } from "@/lib/branding/product-mark";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import { clinicDirectoryNavItems } from "@/lib/marketing/clinic-verticals";
+import { PRICING_PAGE_PATH } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import type { VerticalThemeId } from "@/lib/marketing/vertical-landing";
 import type { MarketingSeoPath } from "@/lib/seo/types";
@@ -101,7 +102,7 @@ export function MarketingShell({
   }));
   const clinicItems = clinicDirectoryNavItems(currentPath);
   const registration = marketingRegistrationOffer();
-  const registrationHref = registration.enabled ? registration.href : null;
+  const commercialHref = registration.enabled ? PRICING_PAGE_PATH : null;
 
   const footerGroups = [
     FOOTER_GROUPS[0],
@@ -121,7 +122,7 @@ export function MarketingShell({
       <MarketingSiteHeader
         currentPath={currentPath}
         staffHref={staffHref}
-        registrationHref={registrationHref}
+        commercialHref={commercialHref}
         menuItems={menuItems}
         clinicItems={clinicItems}
       />

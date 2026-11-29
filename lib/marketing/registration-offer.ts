@@ -3,7 +3,6 @@ import "server-only";
 import { isRegistrationEnabled } from "@/lib/auth/registration-flag";
 import {
   REGISTRATION_PAGE_PATH,
-  START_FREE_TRIAL_LABEL,
   type MarketingRegistrationOffer,
 } from "@/lib/marketing/registration-cta";
 import { staffAppOrigin } from "@/lib/tenancy/staff-app-origin";
@@ -23,7 +22,6 @@ export function marketingRegistrationOffer(
 
   return {
     enabled: true,
-    href: `${staffAppOrigin(env)}${REGISTRATION_PAGE_PATH}`,
-    label: START_FREE_TRIAL_LABEL,
+    registerHref: `${staffAppOrigin(env)}${REGISTRATION_PAGE_PATH}`,
   };
 }

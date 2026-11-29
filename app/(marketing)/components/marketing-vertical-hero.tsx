@@ -14,12 +14,18 @@ import styles from "../marketing.module.css";
 
 export function MarketingVerticalHero({
   content,
+  primaryHref = "/contact",
+  primaryLabel,
   secondary,
   extra,
+  note,
 }: {
   content: VerticalLandingContent;
+  primaryHref?: string;
+  primaryLabel?: string;
   secondary: ReactNode;
   extra?: ReactNode;
+  note?: ReactNode;
 }) {
   const titleId = `${content.themeId}-hero`;
 
@@ -50,12 +56,13 @@ export function MarketingVerticalHero({
                 className={`${styles.actions} ${styles.heroActions}`}
                 data-mk-hero-actions=""
               >
-                <MarketingPrimaryLink href="/contact">
-                  {content.hero.primaryCtaLabel}
+                <MarketingPrimaryLink href={primaryHref}>
+                  {primaryLabel ?? content.hero.primaryCtaLabel}
                 </MarketingPrimaryLink>
                 {secondary}
                 {extra}
               </div>
+              {note}
             </MarketingRevealItem>
           </div>
           <MarketingRevealItem

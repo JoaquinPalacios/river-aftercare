@@ -1,20 +1,34 @@
 /**
  * Public copy and pure link decisions for self-service registration.
- * This module must not import `server-only`: the marketing header imports the label.
+ * This module must not import `server-only`: the marketing header imports the labels.
  * The flag itself is read in `registration-offer.ts`.
  */
 
-export const START_FREE_TRIAL_LABEL = "Start free trial";
+import {
+  registrationPlanHref,
+  type RegistrationIntervalQuery,
+  type RegistrationPlanQuery,
+} from "@/lib/marketing/registration-selection";
+
+export const GET_STARTED_LABEL = "Get started";
+export const VIEW_PLANS_LABEL = "View plans";
+export const EXPLORE_PLANS_LABEL = "Explore plans";
+export const SELECT_PLAN_LABEL = "Select plan";
+export const REQUEST_DEMO_LABEL = "Request a demo";
+export const CREATE_ACCOUNT_LABEL = "Create account";
+export const PRICING_PAGE_PATH = "/pricing";
 export const REGISTRATION_PAGE_PATH = "/register";
 
-const SELF_SERVE_PLAN_IDS = new Set(["essential", "practice"]);
+const SELF_SERVE_PLAN_IDS = new Set<RegistrationPlanQuery>([
+  "essential",
+  "practice",
+]);
 
 export type MarketingRegistrationOffer =
   | { enabled: false }
   | {
       enabled: true;
-      href: string;
-      label: typeof START_FREE_TRIAL_LABEL;
+      registerHref: string;
     };
 
 export type CataloguePlanLink = {
@@ -26,20 +40,24 @@ export type CataloguePlanLink = {
 export type CataloguePlanCta = {
   label: string;
   href: string;
-  assisted: { label: string; href: string } | null;
+  assisted: null;
 };
 
+function isSelfServePlan(id: string): id is RegistrationPlanQuery {
+  return SELF_SERVE_PLAN_IDS.has(id as RegistrationPlanQuery);
+}
+
 /**
- * Essential and Practice can point at the existing registration form.
- * Group, and every plan while registration is off, keep the plan's own link.
- * The href is the form itself. The register page does not accept a plan or
- * interval, and this helper does not add one. Prices stay on the server.
+ * Essential and Practice can point at registration with the selected plan and
+ * billing interval. Group, and every plan while registration is off, keep the
+ * plan's own assisted link. The href carries no price.
  */
 export function cataloguePlanCta(
   plan: CataloguePlanLink,
-  offer: MarketingRegistrationOffer
+  offer: MarketingRegistrationOffer,
+  interval: RegistrationIntervalQuery = "monthly"
 ): CataloguePlanCta {
-  if (!offer.enabled || !SELF_SERVE_PLAN_IDS.has(plan.id)) {
+  if (!offer.enabled || !isSelfServePlan(plan.id)) {
     return {
       label: plan.ctaLabel,
       href: plan.ctaHref,
@@ -48,11 +66,8 @@ export function cataloguePlanCta(
   }
 
   return {
-    label: offer.label,
-    href: offer.href,
-    assisted: {
-      label: plan.ctaLabel,
-      href: plan.ctaHref,
-    },
+    label: SELECT_PLAN_LABEL,
+    href: registrationPlanHref(offer.registerHref, plan.id, interval),
+    assisted: null,
   };
 }

@@ -668,7 +668,7 @@ html[data-theme-mode="dark"] .wordmarkName {
 }
 
 .navStaff,
-.navTrial {
+.navCommercial {
   white-space: nowrap;
 }
 
@@ -1352,6 +1352,19 @@ html[data-theme-mode="dark"] .wordmarkName {
 
 .heroActions {
   justify-content: center;
+}
+
+.heroQuiet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.15rem;
+  margin: 0.9rem 0 0;
+}
+
+.clinicsHubCopy .heroQuiet,
+.verticalHeroCopy .heroQuiet {
+  justify-content: flex-start;
 }
 
 .problemGrid {
@@ -3542,6 +3555,64 @@ html[data-theme-mode="dark"] .wordmarkName {
   width: 100%;
 }
 
+.planInterval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin: 0 0 1.35rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.planInterval legend {
+  margin-right: 0.2rem;
+  color: var(--mk-muted);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.planIntervalOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--mk-card-line);
+  border-radius: 999px;
+  background: var(--mk-card);
+  color: var(--mk-ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.planIntervalOption:has(:checked) {
+  border-color: color-mix(in srgb, var(--mk-brand) 55%, var(--mk-card-line));
+  background: light-dark(
+    color-mix(in srgb, var(--mk-brand) 8%, var(--mk-card)),
+    color-mix(in srgb, var(--mk-brand) 16%, var(--mk-card))
+  );
+}
+
+.planIntervalOption:focus-within {
+  outline: 2px solid var(--mk-focus);
+  outline-offset: 2px;
+}
+
+.planAssistance {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  margin-top: 2.75rem;
+  max-width: 38rem;
+}
+
+.planAssistance .sectionTitle {
+  margin: 0;
+}
+
 .planCtaStack {
   display: flex;
   flex-direction: column;
@@ -5539,6 +5610,18 @@ html[data-theme-mode="dark"] .wordmarkName {
   }
 }
 
+/* Just above the site menu, keep the commercial link on one header row. */
+@media (min-width: 48rem) and (max-width: 56rem) {
+  .nav {
+    gap: 0.2rem 0.8rem;
+  }
+
+  .nav > a,
+  .navClinicsTrigger {
+    font-size: 0.92rem;
+  }
+}
+
 /* Mobile max-width: 767px */
 @media (max-width: 47.99rem) {
   .topInner {
@@ -5569,7 +5652,7 @@ html[data-theme-mode="dark"] .wordmarkName {
 
   .nav a.navRoute,
   .nav a.navStaff,
-  .nav a.navTrial,
+  .nav a.navCommercial,
   .navTheme,
   .navClinics {
     display: none;

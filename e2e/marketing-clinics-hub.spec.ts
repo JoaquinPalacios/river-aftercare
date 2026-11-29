@@ -111,7 +111,9 @@ test.describe("clinics overview hub", () => {
       page.getByRole("link", { name: "Request a demo" }).first()
     ).toHaveAttribute("href", "/contact");
     await expect(
-      page.getByRole("link", { name: "View pricing" })
+      page
+        .locator('[aria-labelledby="clinics-cta"]')
+        .getByRole("link", { name: "Explore plans" })
     ).toHaveAttribute("href", "/pricing");
 
     const jsonLd = await page

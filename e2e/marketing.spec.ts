@@ -501,7 +501,9 @@ test.describe("marketing homepage", () => {
         name: "Bring your aftercare online.",
       })
     ).toBeVisible();
-    await expect(page.getByText("Get started")).toBeVisible();
+    await expect(
+      page.locator("#see-it").getByRole("link", { name: "Get started" })
+    ).toBeVisible();
     await expect(page.getByText("Early access")).toHaveCount(0);
 
     const overflow = await page.evaluate(() => {
@@ -549,9 +551,7 @@ test.describe("marketing homepage", () => {
 
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
     await page.reload({ waitUntil: "load" });
-    const primary = page
-      .getByRole("link", { name: "View the demo", exact: true })
-      .first();
+    const primary = page.getByRole("link", { name: "View plans" }).first();
     await primary.hover();
     const reducedHover = await primary.evaluate(
       (element) => getComputedStyle(element).transform
@@ -567,11 +567,9 @@ test.describe("marketing homepage", () => {
     await showMarketingScheme(page, "light");
     await waitForHeroReveal(page);
 
-    const primary = page
-      .getByRole("link", { name: "View the demo", exact: true })
-      .first();
+    const primary = page.getByRole("link", { name: "View plans" }).first();
     const secondary = page
-      .getByRole("link", { name: "See how it works" })
+      .getByRole("link", { name: "Request a demo" })
       .first();
     const theme = page.getByRole("button", { name: /Change colour theme/ });
     const pricing = page
@@ -640,7 +638,7 @@ test.describe("marketing homepage", () => {
 
     const focusedNames: string[] = [];
     await page.locator("body").click({ position: { x: 8, y: 8 } });
-    for (let index = 0; index < 12; index += 1) {
+    for (let index = 0; index < 16; index += 1) {
       await page.keyboard.press("Tab");
       const label = await page.evaluate(() => {
         const active = document.activeElement;
@@ -676,8 +674,9 @@ test.describe("marketing homepage", () => {
     }
 
     expect(focusedNames.join(" ")).toMatch(/Pricing/);
-    expect(focusedNames.join(" ")).toMatch(/View the demo/);
-    expect(focusedNames.join(" ")).toMatch(/See how it works|Change colour/);
+    expect(focusedNames.join(" ")).toMatch(/Get started/);
+    expect(focusedNames.join(" ")).toMatch(/View plans/);
+    expect(focusedNames.join(" ")).toMatch(/Request a demo|See how it works/);
 
     await primary.focus();
     await page.keyboard.press("Shift+Tab");

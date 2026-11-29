@@ -5,8 +5,8 @@ import { OnboardingAssistance } from "@/app/(staff)/components/onboarding-assist
 import { StaffAuthShell } from "@/app/(staff)/components/staff-auth-shell";
 import { RegisterForm } from "@/app/(staff)/register/register-form";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
-import { CATALOGUE_TRIAL_DISCLOSURE } from "@/lib/billing/trial";
 import { isRegistrationEnabled } from "@/lib/auth/registration-flag";
+import { registrationSelectionFromSearch } from "@/lib/marketing/registration-selection";
 import { getTurnstileSiteKey } from "@/lib/marketing/contact-config";
 import {
   marketingContactHref,
@@ -26,28 +26,37 @@ function documentHref(homeHref: string, path: "terms" | "privacy"): string {
   return new URL(path, home).href;
 }
 
-export default async function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    plan?: string | string[];
+    interval?: string | string[];
+  }>;
+}) {
   if (!isRegistrationEnabled()) {
     notFound();
   }
 
+  const selection = registrationSelectionFromSearch(await searchParams);
   const links = await marketingPublicLinks();
   const contactHref = marketingContactHref(links);
 
   return (
     <StaffAuthShell
-      width="wide"
-      title="Register your practice"
-      description="Create the owner account for your clinic. We'll email a confirmation link. Opening that link creates the clinic. Payment is the next step and is not taken here."
+      width="subscription"
+      title="Get started with River Aftercare"
+      description="Create your clinic workspace and deliver better patient aftercare."
       backHref="/login"
       backLabel="Back to sign in"
     >
       <RegisterForm
         turnstileSiteKey={getTurnstileSiteKey()}
-        trialDisclosure={CATALOGUE_TRIAL_DISCLOSURE}
         termsHref={documentHref(links.homeHref, "terms")}
         privacyHref={documentHref(links.homeHref, "privacy")}
         slugHost={getRootDomain()}
+        initialPlan={selection.plan}
+        initialInterval={selection.interval}
       />
       <OnboardingAssistance stage="registration" contactHref={contactHref} />
     </StaffAuthShell>

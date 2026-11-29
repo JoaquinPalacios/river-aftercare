@@ -2,11 +2,6 @@ import Link from "next/link";
 
 import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-primary-anchor";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
-import {
-  cataloguePlanCta,
-  type CataloguePlanLink,
-} from "@/lib/marketing/registration-cta";
-import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 
 import styles from "../marketing.module.css";
 
@@ -14,22 +9,43 @@ function isStaffHref(href: string): boolean {
   return href.startsWith("http://") || href.startsWith("https://");
 }
 
-function PlanButton({
+export function MarketingPlanCta({
   href,
   label,
   recommended,
+  planId,
+  interval,
+  onSelect,
 }: {
   href: string;
   label: string;
   recommended: boolean;
+  planId?: string;
+  interval?: string;
+  onSelect?: () => void;
 }) {
+  const selection =
+    planId && interval
+      ? { "data-plan-selection": planId, "data-billing-interval": interval }
+      : {};
+
   if (recommended) {
     return isStaffHref(href) ? (
-      <MarketingPrimaryAnchor className={styles.planCta} href={href}>
+      <MarketingPrimaryAnchor
+        className={styles.planCta}
+        href={href}
+        onClick={onSelect}
+        {...selection}
+      >
         {label}
       </MarketingPrimaryAnchor>
     ) : (
-      <MarketingPrimaryLink className={styles.planCta} href={href}>
+      <MarketingPrimaryLink
+        className={styles.planCta}
+        href={href}
+        onClick={onSelect}
+        {...selection}
+      >
         {label}
       </MarketingPrimaryLink>
     );
@@ -37,48 +53,12 @@ function PlanButton({
 
   const className = `${styles.button} ${styles.secondary} ${styles.planCta}`;
   return isStaffHref(href) ? (
-    <a className={className} href={href}>
+    <a className={className} href={href} onClick={onSelect} {...selection}>
       {label}
     </a>
   ) : (
-    <Link className={className} href={href}>
+    <Link className={className} href={href} onClick={onSelect} {...selection}>
       {label}
     </Link>
-  );
-}
-
-export function MarketingPlanCta({
-  plan,
-}: {
-  plan: CataloguePlanLink & { recommended: boolean };
-}) {
-  const offer = marketingRegistrationOffer();
-  const cta = cataloguePlanCta(plan, offer);
-  const button = (
-    <PlanButton
-      href={cta.href}
-      label={cta.label}
-      recommended={plan.recommended}
-    />
-  );
-
-  if (!offer.enabled) {
-    return button;
-  }
-
-  return (
-    <div className={styles.planCtaStack}>
-      {button}
-      {cta.assisted ? (
-        <Link
-          className={`${styles.textLink} ${styles.verticalCtaSecondary} ${styles.planCtaAssist}`}
-          href={cta.assisted.href}
-        >
-          {cta.assisted.label}
-        </Link>
-      ) : (
-        <span className={styles.planCtaAssist} aria-hidden="true" />
-      )}
-    </div>
   );
 }
