@@ -22,6 +22,7 @@ import {
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
+import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 import type { JsonLdGraph } from "@/lib/seo/json-ld";
 
@@ -83,12 +84,14 @@ export function MarketingVerticalLanding({
   demoHref,
   exampleHref = null,
   jsonLd,
+  releaseView = "public",
 }: {
   content: VerticalLandingContent;
   staffHref: string;
   demoHref: string;
   exampleHref?: string | null;
   jsonLd: JsonLdGraph;
+  releaseView?: SpecialtyReleaseView;
 }) {
   const id = content.themeId;
   const example = content.extras.find((extra) => extra.kind === "example");
@@ -128,6 +131,7 @@ export function MarketingVerticalLanding({
       currentPath={content.path}
       staffHref={staffHref}
       verticalId={content.themeId}
+      releaseView={releaseView}
     >
       <JsonLd data={jsonLd} />
       <main>

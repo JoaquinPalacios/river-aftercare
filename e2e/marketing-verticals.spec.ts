@@ -387,6 +387,55 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(page).toHaveURL(marketingUrl("/chiropractic"));
   });
 
+  test("unreleased specialty routes stay out of navigation, sitemap, and the public site", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/oral-surgery",
+      "/podiatry",
+      "/dermatology",
+      "/ophthalmology",
+    ]) {
+      const response = await page.goto(marketingUrl(path), {
+        waitUntil: "domcontentloaded",
+      });
+      expect(response?.status()).toBe(404);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(marketingUrl("/"), { waitUntil: "load" });
+    const header = page.getByRole("navigation", { name: "Marketing" });
+    await header.getByRole("button", { name: "For clinics" }).click();
+    const panel = header.locator("[data-layout]");
+    await expect(panel.getByText("Dental & oral health")).toBeVisible();
+    await expect(panel.getByText("Allied health")).toBeVisible();
+    await expect(panel.getByText("Medical & aesthetic")).toBeVisible();
+    await expect(
+      header.getByRole("link", { name: "Oral surgery" })
+    ).toHaveCount(0);
+    await expect(header.getByRole("link", { name: "Podiatry" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Dermatology" })).toHaveCount(
+      0
+    );
+    const footer = page.getByRole("contentinfo");
+    await expect(
+      footer.getByRole("link", { name: "Ophthalmology" })
+    ).toHaveCount(0);
+
+    const sitemap = await page.goto(marketingUrl("/sitemap.xml"));
+    const sitemapBody = (await sitemap?.text()) ?? "";
+    expect(sitemapBody).not.toContain("/oral-surgery");
+    expect(sitemapBody).not.toContain("/podiatry");
+    expect(sitemapBody).not.toContain("/dermatology");
+    expect(sitemapBody).not.toContain("/ophthalmology");
+
+    const llms = await page.goto(marketingUrl("/llms.txt"));
+    const llmsBody = (await llms?.text()) ?? "";
+    expect(llmsBody).not.toContain("/oral-surgery");
+    expect(llmsBody).not.toContain("/podiatry");
+    expect(llmsBody).toContain("/dental");
+  });
+
   test("sitemap lists each clinic page once and tenants stay unpublished", async ({
     page,
   }) => {

@@ -8,6 +8,7 @@ import * as m from "motion/react-m";
 import { MarketingClinicsNav } from "@/app/(marketing)/components/marketing-clinics-nav";
 import { MarketingNavMenu } from "@/app/(marketing)/components/marketing-nav-menu";
 import type { MarketingMenuItem } from "@/app/(marketing)/components/marketing-nav-menu";
+import type { SpecialtyDirectory } from "@/lib/marketing/specialty-directory";
 import { MarketingThemeControl } from "@/app/(marketing)/components/marketing-theme-control";
 import { ProductLogo } from "@/lib/branding/product-logo";
 import { ProductMark } from "@/lib/branding/product-mark";
@@ -28,12 +29,14 @@ export function MarketingSiteHeader({
   commercialHref = null,
   menuItems,
   clinicItems,
+  clinicDirectory,
 }: {
   currentPath: MarketingSeoPath;
   staffHref: string;
   commercialHref?: string | null;
   menuItems: MarketingMenuItem[];
   clinicItems: MarketingMenuItem[];
+  clinicDirectory?: SpecialtyDirectory;
 }) {
   const reducedMotion = useReducedMotion();
   const [clientReady, setClientReady] = useState(false);
@@ -150,6 +153,7 @@ export function MarketingSiteHeader({
         <nav className={styles.nav} aria-label="Marketing">
           <MarketingClinicsNav
             currentPath={currentPath}
+            directory={clinicDirectory}
             onOpenChange={onClinicsOpenChange}
           />
           {menuItems.map((item) => (
@@ -183,6 +187,7 @@ export function MarketingSiteHeader({
           <MarketingNavMenu
             items={menuItems}
             clinicItems={clinicItems}
+            clinicDirectory={clinicDirectory}
             staffHref={staffHref}
             commercialHref={commercialHref}
             onOpenChange={onMobileOpenChange}

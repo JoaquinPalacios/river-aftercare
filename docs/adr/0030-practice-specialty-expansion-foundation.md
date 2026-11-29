@@ -44,7 +44,7 @@ Billing, entitlements, Stripe, tenant routing, and authentication are unchanged.
 
 - Production onboarding cannot select the new specialties until `commerciallySelectable` is turned on for that entry.
 - Turning that flag off later does not remove the specialty from sites that already have it, does not unpublish their guides, and does not hide a template whose category is still on a site.
-- The new marketing paths (`/oral-surgery`, `/podiatry`, `/dermatology`, `/ophthalmology`) are names in the catalogue only. They are not routes and are not indexed. `publiclyMarketed` does not change stored clinic configuration.
+- The new marketing paths (`/oral-surgery`, `/podiatry`, `/dermatology`, `/ophthalmology`) are routes. While `publiclyMarketed` is false they return 404, stay out of public navigation, the sitemap, `llms.txt`, and acquisition structured data. Operator SEO rows may store metadata for them. An indexing override cannot publish one. `publiclyMarketed` does not change stored clinic configuration.
 - There is no staff or operator control that removes a stored category while it is not commercially selectable. Removing one is a direct data change, not a settings save.
 - A direct row write can still persist an unreleased specialty for a test or a later authorised backfill. The settings save cannot.
 - Adding another specialty later is a catalogue entry plus an append-only enum value. It is not a new application.
@@ -61,6 +61,6 @@ Once the migration is recorded in production, a later Production build of a SHA 
 
 ## Notes for later implementation
 
-Public pages, grouped navigation, and operator SEO rows for the new paths are a separate change. They must use the existing marketing SEO resolver and sitemap rules, and they stay unpublished while `publiclyMarketed` is false.
+Public pages, grouped navigation, and operator SEO rows for the new paths are implemented and stay unpublished while `publiclyMarketed` is false. The release gate is `isPubliclyServedMarketingPath()`, applied before resolved indexing. See [PRACTICE-SPECIALTY-EXPANSION.md](../product/PRACTICE-SPECIALTY-EXPANSION.md).
 
 Clinical templates are a separate change. Do not copy Dental or Cosmetic instructions into another specialty. Oral surgery may later reference a Dental template only with its clinical context intact. Do not assign templates to existing clinics automatically.

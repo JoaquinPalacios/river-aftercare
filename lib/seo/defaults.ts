@@ -165,6 +165,54 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     follow: true,
     lastModified: "2026-11-25",
   },
+  "/oral-surgery": {
+    seoTitle: "Oral Surgery Aftercare Software | River Aftercare",
+    metaDescription:
+      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+    ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
+    ogDescription:
+      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+    ogImagePath: null,
+    index: true,
+    follow: true,
+    lastModified: "2026-11-29",
+  },
+  "/podiatry": {
+    seoTitle: "Podiatry Patient Aftercare Software | River Aftercare",
+    metaDescription:
+      "Digital aftercare for podiatry practices. Share clinic-branded post-treatment and home-care guidance patients can revisit between appointments.",
+    ogTitle: "Podiatry Patient Aftercare Software | River Aftercare",
+    ogDescription:
+      "Digital aftercare for podiatry practices. Share clinic-branded post-treatment and home-care guidance patients can revisit between appointments.",
+    ogImagePath: null,
+    index: true,
+    follow: true,
+    lastModified: "2026-11-29",
+  },
+  "/dermatology": {
+    seoTitle: "Dermatology Aftercare Software | River Aftercare",
+    metaDescription:
+      "Digital aftercare for dermatology practices. Share clinic-approved guidance after skin procedures that patients can reopen by link or QR code.",
+    ogTitle: "Dermatology Aftercare Software | River Aftercare",
+    ogDescription:
+      "Digital aftercare for dermatology practices. Share clinic-approved guidance after skin procedures that patients can reopen by link or QR code.",
+    ogImagePath: null,
+    index: true,
+    follow: true,
+    lastModified: "2026-11-29",
+  },
+  "/ophthalmology": {
+    seoTitle: "Ophthalmology Patient Aftercare Software | River Aftercare",
+    metaDescription:
+      "Digital aftercare for ophthalmology practices. Share clinician-approved recovery guidance patients and carers can reopen by link or QR code.",
+    ogTitle: "Ophthalmology Patient Aftercare Software | River Aftercare",
+    ogDescription:
+      "Digital aftercare for ophthalmology practices. Share clinician-approved recovery guidance patients and carers can reopen by link or QR code.",
+    ogImagePath: null,
+    index: true,
+    follow: true,
+    lastModified: "2026-11-29",
+  },
 };
 
 export function marketingPageSeoFields(
@@ -184,9 +232,13 @@ export const MARKETING_PAGE_LABELS: Record<MarketingSeoPath, string> = {
   "/terms": "Terms & Conditions",
   "/clinics": "Clinics",
   "/dental": "Dental",
+  "/oral-surgery": "Oral surgery",
   "/physiotherapy": "Physiotherapy",
   "/chiropractic": "Chiropractic",
+  "/podiatry": "Podiatry",
   "/cosmetic-clinics": "Cosmetic & aesthetic",
+  "/dermatology": "Dermatology",
+  "/ophthalmology": "Ophthalmology",
 };
 
 export const TITLE_GUIDE_LENGTH = 60;

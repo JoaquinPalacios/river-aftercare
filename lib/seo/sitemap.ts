@@ -1,3 +1,4 @@
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { DEFAULT_MARKETING_PAGE_SEO } from "@/lib/seo/defaults";
 import {
   marketingCanonicalUrl,
@@ -48,6 +49,9 @@ export function buildMarketingSitemap(input: {
 }): MarketingSitemapEntry[] {
   const pagesByPath = new Map(input.pages?.map((page) => [page.path, page]));
   const paths = (input.paths ?? MARKETING_SEO_PATHS).filter((path) => {
+    if (!isPubliclyServedMarketingPath(path)) {
+      return false;
+    }
     const page = pagesByPath.get(path);
     return resolveMarketingSeo(page ? { path, page } : { path }).robots.index;
   });

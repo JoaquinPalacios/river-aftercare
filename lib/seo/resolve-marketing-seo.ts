@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { marketingSiteOrigin } from "@/lib/marketing/site";
 import {
   DEFAULT_MARKETING_PAGE_SEO,
@@ -154,7 +155,7 @@ export function resolveMarketingSeo(input: {
     description,
     canonicalUrl: marketingCanonicalUrl(input.path, input.origin),
     robots: {
-      index: page.index,
+      index: isPubliclyServedMarketingPath(input.path) && page.index,
       follow: page.follow,
     },
     social,

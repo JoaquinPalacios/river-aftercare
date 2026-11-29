@@ -718,8 +718,12 @@ describe("clinic vertical landing pages", () => {
       physiotherapy: "teal",
       chiropractic: "periwinkle",
       cosmetic: "cyan",
+      "oral-surgery": "deep",
+      podiatry: "lagoon",
+      dermatology: "iris",
+      ophthalmology: "harbor",
     });
-    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(4);
+    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(8);
   });
 
   it("sizes the hero pathway panel to its content instead of stretching the column", () => {

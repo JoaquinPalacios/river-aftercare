@@ -14,10 +14,12 @@ import {
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
+import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
 import {
   CLINICS_HUB_CARDS,
   CLINICS_HUB_COPY,
 } from "@/lib/marketing/clinics-hub";
+import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { JsonLdGraph } from "@/lib/seo/json-ld";
 
@@ -26,15 +28,34 @@ import styles from "../marketing.module.css";
 export function MarketingClinicsHub({
   staffHref,
   jsonLd,
+  releaseView = "public",
 }: {
   staffHref: string;
   jsonLd: JsonLdGraph;
+  releaseView?: SpecialtyReleaseView;
 }) {
   const copy = CLINICS_HUB_COPY;
   const registration = marketingRegistrationOffer();
+  const directory = clinicDirectory("/clinics", releaseView);
+  const grouped = directory.items.length > 4;
+  const heroBody = grouped
+    ? "River Aftercare helps treatment-based clinics deliver consistent, branded patient instructions beyond the appointment."
+    : copy.hero.body;
+  const otherEyebrow = grouped ? "Other practices" : copy.other.eyebrow;
+  const visualPaths = grouped
+    ? directory.groups.map((group) => ({
+        themeId: group.items[0]?.themeId ?? "dental",
+        label: group.label,
+        detail: group.items.map((item) => item.visualLabel).join(" · "),
+      }))
+    : copy.visual.paths;
 
   return (
-    <MarketingShell currentPath="/clinics" staffHref={staffHref}>
+    <MarketingShell
+      currentPath="/clinics"
+      staffHref={staffHref}
+      releaseView={releaseView}
+    >
       <JsonLd data={jsonLd} />
       <main>
         <section
@@ -55,7 +76,7 @@ export function MarketingClinicsHub({
                 </MarketingRevealItem>
                 <MarketingRevealItem delay={editorialRevealDelay(2)}>
                   <p className={`${styles.copy} ${styles.clinicsHubLede}`}>
-                    {copy.hero.body}
+                    {heroBody}
                   </p>
                 </MarketingRevealItem>
                 <MarketingRevealItem delay={editorialRevealDelay(3)}>
@@ -103,10 +124,14 @@ export function MarketingClinicsHub({
               >
                 <figure
                   className={styles.clinicsHubVisual}
-                  aria-label={copy.visual.label}
+                  aria-label={
+                    grouped
+                      ? "Clinic workflows sharing one branded patient-aftercare foundation"
+                      : copy.visual.label
+                  }
                 >
                   <ul className={styles.clinicsHubPaths}>
-                    {copy.visual.paths.map((path) => (
+                    {visualPaths.map((path) => (
                       <li
                         key={path.themeId}
                         className={styles.clinicsHubPath}
@@ -181,53 +206,117 @@ export function MarketingClinicsHub({
                   </MarketingRevealItem>
                 </MarketingRevealGroup>
               </div>
-              <div
-                className={`${styles.clinicsHubGrid} ${styles.headingFollow}`}
-              >
-                {CLINICS_HUB_CARDS.map((card, index) => (
-                  <MarketingRevealCard
-                    key={card.path}
-                    index={index}
-                    className={styles.clinicsHubCardSlot}
-                  >
-                    <Link
-                      className={styles.clinicsHubCard}
-                      href={card.path}
-                      data-vertical={card.themeId}
+              {grouped ? (
+                <div
+                  className={`${styles.clinicTypeGroups} ${styles.headingFollow}`}
+                >
+                  {directory.groups.map((group) => (
+                    <section
+                      key={group.id}
+                      aria-labelledby={`clinics-group-${group.id}`}
                     >
-                      <span
-                        className={styles.clinicsHubCardRail}
-                        aria-hidden="true"
-                      />
-                      <h3>{card.label}</h3>
-                      <p>{card.body}</p>
-                      <span className={styles.clinicsHubCardCta}>
-                        {card.cta}
-                        <span
-                          className={styles.clinicsHubCardArrow}
-                          data-mk-card-arrow=""
-                          aria-hidden="true"
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            width="14"
-                            height="14"
-                            focusable="false"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                      <h3
+                        id={`clinics-group-${group.id}`}
+                        className={styles.clinicTypeGroupLabel}
+                      >
+                        {group.label}
+                      </h3>
+                      <div className={styles.clinicsHubGrid}>
+                        {group.items.map((item) => (
+                          <Link
+                            key={item.href}
+                            className={styles.clinicsHubCard}
+                            href={item.href}
+                            data-vertical={item.themeId}
                           >
-                            <path d="M3 8h9.5" />
-                            <path d="M8.75 4.25 13 8l-4.25 3.75" />
-                          </svg>
+                            <span
+                              className={styles.clinicsHubCardRail}
+                              aria-hidden="true"
+                            />
+                            <h3 className={styles.clinicsHubCardTitle}>
+                              {item.cardTitle}
+                            </h3>
+                            <p className={styles.clinicsHubCardBody}>
+                              {item.cardCopy}
+                            </p>
+                            <span className={styles.clinicsHubCardCta}>
+                              {item.hubCta}
+                              <span
+                                className={styles.clinicsHubCardArrow}
+                                data-mk-card-arrow=""
+                                aria-hidden="true"
+                              >
+                                <svg
+                                  viewBox="0 0 16 16"
+                                  width="14"
+                                  height="14"
+                                  focusable="false"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="M3 8h9.5" />
+                                  <path d="M8.75 4.25 13 8l-4.25 3.75" />
+                                </svg>
+                              </span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`${styles.clinicsHubGrid} ${styles.headingFollow}`}
+                >
+                  {CLINICS_HUB_CARDS.map((card, index) => (
+                    <MarketingRevealCard
+                      key={card.path}
+                      index={index}
+                      className={styles.clinicsHubCardSlot}
+                    >
+                      <Link
+                        className={styles.clinicsHubCard}
+                        href={card.path}
+                        data-vertical={card.themeId}
+                      >
+                        <span
+                          className={styles.clinicsHubCardRail}
+                          aria-hidden="true"
+                        />
+                        <h3>{card.label}</h3>
+                        <p>{card.body}</p>
+                        <span className={styles.clinicsHubCardCta}>
+                          {card.cta}
+                          <span
+                            className={styles.clinicsHubCardArrow}
+                            data-mk-card-arrow=""
+                            aria-hidden="true"
+                          >
+                            <svg
+                              viewBox="0 0 16 16"
+                              width="14"
+                              height="14"
+                              focusable="false"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M3 8h9.5" />
+                              <path d="M8.75 4.25 13 8l-4.25 3.75" />
+                            </svg>
+                          </span>
                         </span>
-                      </span>
-                    </Link>
-                  </MarketingRevealCard>
-                ))}
-              </div>
+                      </Link>
+                    </MarketingRevealCard>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -287,7 +376,7 @@ export function MarketingClinicsHub({
                   >
                     <MarketingRevealItem delay={0}>
                       <p className={`${styles.eyebrow} ${styles.eyebrowFlow}`}>
-                        {copy.other.eyebrow}
+                        {otherEyebrow}
                       </p>
                     </MarketingRevealItem>
                     <MarketingRevealItem delay={editorialRevealDelay(1)}>

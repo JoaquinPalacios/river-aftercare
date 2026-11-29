@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { PendingSubmitButton } from "@/app/(staff)/components/pending-submit-button";
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { DefaultOgImageField } from "@/app/(staff)/(operator)/operator/seo/og-image-field";
 import {
   savePlatformSeoAction,
@@ -309,6 +310,9 @@ export function SeoDiscoveryForm({
                         <span>{MARKETING_PAGE_LABELS[path]}</span>
                         <span className="text-xs font-normal text-staff-muted">
                           {path}
+                          {isPubliclyServedMarketingPath(path)
+                            ? ""
+                            : " · Not publicly available"}
                         </span>
                       </span>
                     </button>
@@ -379,6 +383,13 @@ export function SeoDiscoveryForm({
                   className="flex flex-col gap-4 rounded-xl border border-staff-line bg-staff-panel p-5"
                 >
                   <SerpPreview title={title} description={description} />
+                  {isPubliclyServedMarketingPath(path) ? null : (
+                    <p className="text-sm text-staff-muted">
+                      This specialty is not publicly available. Saving these
+                      fields, including Allow indexing, does not publish the
+                      page, add it to the sitemap, or list it in llms.txt.
+                    </p>
+                  )}
                   <TextField
                     id={`${key}SeoTitle`}
                     name={`${key}SeoTitle`}

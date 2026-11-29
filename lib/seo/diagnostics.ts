@@ -1,3 +1,4 @@
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { MARKETING_PAGE_LABELS } from "@/lib/seo/defaults";
 import { isDedicatedOgImageConfigured } from "@/lib/seo/og-policy";
 import { MARKETING_SEO_PATHS } from "@/lib/seo/types";
@@ -98,8 +99,9 @@ export function buildSeoDiagnostics(input: {
         label: `${MARKETING_PAGE_LABELS[path]} metadata`,
         status:
           page?.seoTitle && page.metaDescription ? "complete" : "attention",
-        detail:
-          page?.seoTitle && page.metaDescription
+        detail: !isPubliclyServedMarketingPath(path)
+          ? "Not publicly available. Saved metadata, including Allow indexing, does not publish this page or add it to the sitemap."
+          : page?.seoTitle && page.metaDescription
             ? "Title and description are set."
             : "Using product fallbacks until this page is saved.",
       } satisfies SeoDiagnostic;

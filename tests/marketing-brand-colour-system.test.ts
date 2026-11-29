@@ -110,9 +110,13 @@ describe("marketing brand colour hierarchy", () => {
       physiotherapy: "teal",
       chiropractic: "periwinkle",
       cosmetic: "cyan",
+      "oral-surgery": "deep",
+      podiatry: "lagoon",
+      dermatology: "iris",
+      ophthalmology: "harbor",
     } satisfies Record<VerticalThemeId, string>);
 
-    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(4);
+    expect(new Set(Object.values(VERTICAL_ACCENT_FAMILY)).size).toBe(8);
 
     expect(CLINIC_VERTICAL_NAV.map((item) => item.themeId)).toEqual([
       "dental",

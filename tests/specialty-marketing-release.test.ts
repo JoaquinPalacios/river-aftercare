@@ -1,0 +1,227 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
+  PUBLICLY_MARKETED_SERVICE_CATEGORIES,
+  SERVICE_CATEGORY_CATALOGUE,
+} from "@/lib/aftercare/service-category";
+import {
+  REGISTRATION_CATEGORY_INVALID_MESSAGE,
+  validateRegistrationInput,
+} from "@/lib/auth/registration-intent";
+import {
+  CLINIC_VERTICAL_NAV,
+  CLINIC_VERTICAL_PATHS,
+} from "@/lib/marketing/clinic-verticals";
+import { specialtyDirectory } from "@/lib/marketing/specialty-directory";
+import { marketingSpecialtyPreviewEnabled } from "@/lib/marketing/specialty-release";
+import { VERTICAL_LANDINGS } from "@/lib/marketing/vertical-landing";
+import {
+  DEFAULT_PLATFORM_SEO,
+  marketingPageSeoFields,
+} from "@/lib/seo/defaults";
+import { buildLlmsTxt } from "@/lib/seo/llms-txt";
+import { resolveMarketingSeo } from "@/lib/seo/resolve-marketing-seo";
+import { buildMarketingSitemap } from "@/lib/seo/sitemap";
+
+const UNRELEASED = [
+  "/oral-surgery",
+  "/podiatry",
+  "/dermatology",
+  "/ophthalmology",
+] as const;
+
+describe("specialty marketing release gate", () => {
+  it("keeps both release flags off for the four new specialties", () => {
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([
+      "DENTAL",
+      "PHYSIOTHERAPY",
+      "CHIROPRACTIC",
+      "COSMETIC_AESTHETIC",
+    ]);
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([
+      "DENTAL",
+      "PHYSIOTHERAPY",
+      "CHIROPRACTIC",
+      "COSMETIC_AESTHETIC",
+    ]);
+    for (const path of UNRELEASED) {
+      expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
+      expect(VERTICAL_LANDINGS[path].hero.h1.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("groups the public menu without empty columns or unreleased links", () => {
+    const directory = specialtyDirectory("/dental");
+    expect(directory.layout).toBe("stack");
+    expect(directory.groups.map((group) => group.label)).toEqual([
+      "Dental & oral health",
+      "Allied health",
+      "Medical & aesthetic",
+    ]);
+    expect(
+      directory.groups.map((group) => group.items.map((item) => item.label))
+    ).toEqual([
+      ["Dental"],
+      ["Physiotherapy", "Chiropractic"],
+      ["Cosmetic & aesthetic"],
+    ]);
+    expect(directory.items.map((item) => item.href)).toEqual([
+      ...CLINIC_VERTICAL_PATHS,
+    ]);
+    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).not.toContain(
+      "Oral surgery"
+    );
+  });
+
+  it("shows every specialty in catalogue order when the platform view is used", () => {
+    const directory = specialtyDirectory("/", "platform");
+    expect(directory.layout).toBe("columns");
+    expect(directory.items.map((item) => item.href)).toEqual([
+      "/dental",
+      "/oral-surgery",
+      "/physiotherapy",
+      "/chiropractic",
+      "/podiatry",
+      "/cosmetic-clinics",
+      "/dermatology",
+      "/ophthalmology",
+    ]);
+    expect(directory.groups).toHaveLength(3);
+    expect(directory.groups[0]?.items.map((item) => item.label)).toEqual([
+      "Dental",
+      "Oral surgery",
+    ]);
+    expect(directory.groups[2]?.items.map((item) => item.label)).toEqual([
+      "Cosmetic & aesthetic",
+      "Dermatology",
+      "Ophthalmology",
+    ]);
+  });
+
+  it("omits a group that has no marketed specialty", () => {
+    const dentalOnly = SERVICE_CATEGORY_CATALOGUE.map((item) => ({
+      ...item,
+      publiclyMarketed: item.id === "DENTAL",
+    }));
+    const directory = specialtyDirectory("/", "public", dentalOnly);
+    expect(directory.groups.map((group) => group.id)).toEqual([
+      "DENTAL_AND_ORAL_HEALTH",
+    ]);
+    expect(directory.layout).toBe("stack");
+    expect(directory.items.map((item) => item.href)).toEqual(["/dental"]);
+  });
+
+  it("lets a marketed specialty appear without making it commercially selectable", () => {
+    const marketedOralSurgery = SERVICE_CATEGORY_CATALOGUE.map((item) =>
+      item.id === "ORAL_SURGERY"
+        ? { ...item, publiclyMarketed: true, commerciallySelectable: false }
+        : item
+    );
+    const directory = specialtyDirectory("/", "public", marketedOralSurgery);
+    expect(directory.items.map((item) => item.href)).toContain("/oral-surgery");
+    const registration = validateRegistrationInput({
+      email: "oral-surgery-gate@example.test",
+      password: "registration-secret-1",
+      ownerName: "River Owner",
+      practiceName: "Harbour Oral Surgery",
+      slug: "harbour-oral",
+      serviceCategories: ["ORAL_SURGERY"],
+      commercialPlan: "ESSENTIAL",
+      billingInterval: "MONTHLY",
+    });
+    expect(registration).toEqual({
+      ok: false,
+      error: {
+        status: "invalid",
+        field: "serviceCategories",
+        message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
+      },
+    });
+  });
+
+  it("keeps an indexing override from publishing an unreleased specialty", () => {
+    const resolved = resolveMarketingSeo({
+      path: "/oral-surgery",
+      origin: "https://riveraftercare.com.au",
+      page: {
+        path: "/oral-surgery",
+        ...marketingPageSeoFields("/oral-surgery"),
+        index: true,
+        follow: true,
+        updatedAt: null,
+      },
+    });
+    expect(resolved.robots.index).toBe(false);
+    expect(resolved.canonicalUrl).toBe(
+      "https://riveraftercare.com.au/oral-surgery"
+    );
+    expect(resolved.title).toBe(
+      "Oral Surgery Aftercare Software | River Aftercare"
+    );
+
+    const urls = buildMarketingSitemap({
+      origin: "https://riveraftercare.com.au",
+      paths: ["/", "/oral-surgery", "/dental"],
+      pages: [
+        {
+          path: "/oral-surgery",
+          ...marketingPageSeoFields("/oral-surgery"),
+          index: true,
+          follow: true,
+          updatedAt: null,
+        },
+      ],
+    }).map((entry) => entry.url);
+    expect(urls).toEqual([
+      "https://riveraftercare.com.au/",
+      "https://riveraftercare.com.au/dental",
+    ]);
+
+    const llms = buildLlmsTxt({
+      identity: DEFAULT_PLATFORM_SEO,
+      origin: "https://riveraftercare.com.au",
+      publishedPaths: ["/", "/dental", "/oral-surgery", "/podiatry"],
+    });
+    expect(llms).toContain("/dental");
+    expect(llms).not.toContain("/oral-surgery");
+    expect(llms).not.toContain("/podiatry");
+  });
+
+  it("removes a noindex marketed page from the sitemap", () => {
+    const urls = buildMarketingSitemap({
+      origin: "https://riveraftercare.com.au",
+      paths: ["/dental", "/physiotherapy"],
+      pages: [
+        {
+          path: "/dental",
+          ...marketingPageSeoFields("/dental"),
+          index: false,
+          follow: true,
+          updatedAt: null,
+        },
+      ],
+    }).map((entry) => entry.url);
+    expect(urls).toEqual(["https://riveraftercare.com.au/physiotherapy"]);
+  });
+
+  it("does not enable the local preview unless the non-production switch is set", () => {
+    const previous = process.env.RIVER_MARKETING_SPECIALTY_PREVIEW;
+    try {
+      delete process.env.RIVER_MARKETING_SPECIALTY_PREVIEW;
+      expect(marketingSpecialtyPreviewEnabled()).toBe(false);
+      process.env.RIVER_MARKETING_SPECIALTY_PREVIEW = "1";
+      if (process.env.NODE_ENV === "production") {
+        expect(marketingSpecialtyPreviewEnabled()).toBe(false);
+      } else {
+        expect(marketingSpecialtyPreviewEnabled()).toBe(true);
+      }
+    } finally {
+      if (previous === undefined) {
+        delete process.env.RIVER_MARKETING_SPECIALTY_PREVIEW;
+      } else {
+        process.env.RIVER_MARKETING_SPECIALTY_PREVIEW = previous;
+      }
+    }
+  });
+});

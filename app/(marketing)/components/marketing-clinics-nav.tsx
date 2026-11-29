@@ -4,18 +4,21 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import {
-  clinicDirectoryNavItems,
+  clinicDirectory,
   isClinicAcquisitionPath,
 } from "@/lib/marketing/clinic-verticals";
+import type { SpecialtyDirectory } from "@/lib/marketing/specialty-directory";
 import type { MarketingSeoPath } from "@/lib/seo/types";
 
 import styles from "../marketing.module.css";
 
 export function MarketingClinicsNav({
   currentPath,
+  directory,
   onOpenChange,
 }: {
   currentPath: MarketingSeoPath;
+  directory?: SpecialtyDirectory;
   onOpenChange?: (open: boolean) => void;
 }) {
   const reactId = useId().replace(/:/g, "");
@@ -28,7 +31,7 @@ export function MarketingClinicsNav({
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
-  const items = clinicDirectoryNavItems(currentPath);
+  const resolvedDirectory = directory ?? clinicDirectory(currentPath);
 
   useEffect(() => {
     if (!open) {
@@ -72,30 +75,56 @@ export function MarketingClinicsNav({
       >
         For clinics
       </button>
-      <div className={styles.navClinicsPanel} id={menuId} hidden={!open}>
+      <div
+        className={styles.navClinicsPanel}
+        id={menuId}
+        hidden={!open}
+        data-layout={resolvedDirectory.layout}
+      >
         <p className={styles.navClinicsKicker} aria-hidden="true">
           For clinics
         </p>
         <ul className={styles.navClinicsList}>
-          {items.map((item, index) => (
-            <li
-              key={item.href}
-              className={
-                index === 0 ? styles.navClinicsOverview : styles.navClinicsItem
+          <li className={styles.navClinicsOverview}>
+            <Link
+              className={styles.navClinicsLink}
+              href={resolvedDirectory.overview.href}
+              aria-current={
+                resolvedDirectory.overview.current ? "page" : undefined
               }
+              onClick={() => setOpen(false)}
             >
-              <Link
-                className={styles.navClinicsLink}
-                href={item.href}
-                aria-current={item.current ? "page" : undefined}
-                data-vertical={item.themeId}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
+              {resolvedDirectory.overview.label}
+            </Link>
+          </li>
         </ul>
+        <div className={styles.navClinicsGroups}>
+          {resolvedDirectory.groups.map((group) => {
+            const labelId = `${menuId}-${group.id}`;
+            return (
+              <div key={group.id} className={styles.navClinicsGroup}>
+                <p className={styles.navClinicsGroupLabel} id={labelId}>
+                  {group.label}
+                </p>
+                <ul className={styles.navClinicsList} aria-labelledby={labelId}>
+                  {group.items.map((item) => (
+                    <li key={item.href} className={styles.navClinicsItem}>
+                      <Link
+                        className={styles.navClinicsLink}
+                        href={item.href}
+                        aria-current={item.current ? "page" : undefined}
+                        data-vertical={item.themeId}
+                        onClick={() => setOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

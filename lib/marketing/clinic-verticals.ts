@@ -1,17 +1,27 @@
+import { SERVICE_CATEGORY_CATALOGUE } from "@/lib/aftercare/service-category";
+import {
+  specialtyDirectory,
+  specialtyMarketingProfile,
+  type SpecialtyDirectory,
+  type SpecialtyDirectoryItem,
+  type SpecialtyReleaseView,
+} from "@/lib/marketing/specialty-directory";
 import type { VerticalThemeId } from "@/lib/marketing/vertical-landing";
-import type { MarketingSeoPath } from "@/lib/seo/types";
 
 export const CLINIC_HUB_PATH = "/clinics";
 export const CLINIC_HUB_NAV_LABEL = "Overview";
 
-export const CLINIC_VERTICAL_PATHS = [
-  "/dental",
-  "/physiotherapy",
-  "/chiropractic",
-  "/cosmetic-clinics",
-] as const;
+export const ALL_CLINIC_VERTICAL_PATHS = SERVICE_CATEGORY_CATALOGUE.map(
+  (item) => item.marketingPath
+);
 
-export type ClinicVerticalPath = (typeof CLINIC_VERTICAL_PATHS)[number];
+export type ClinicVerticalPath = (typeof ALL_CLINIC_VERTICAL_PATHS)[number];
+
+export const CLINIC_VERTICAL_PATHS = ALL_CLINIC_VERTICAL_PATHS.filter((path) =>
+  SERVICE_CATEGORY_CATALOGUE.some(
+    (item) => item.marketingPath === path && item.publiclyMarketed
+  )
+);
 
 export interface ClinicVerticalNavItem {
   path: ClinicVerticalPath;
@@ -21,42 +31,27 @@ export interface ClinicVerticalNavItem {
   cardCopy: string;
 }
 
-export const CLINIC_VERTICAL_NAV: readonly ClinicVerticalNavItem[] = [
-  {
-    path: "/dental",
-    themeId: "dental",
-    navLabel: "Dental",
-    cardTitle: "Dental practices",
-    cardCopy:
-      "Clear, branded post-treatment instructions patients can return to after dental care.",
-  },
-  {
-    path: "/physiotherapy",
-    themeId: "physiotherapy",
-    navLabel: "Physiotherapy",
-    cardTitle: "Physiotherapy clinics",
-    cardCopy:
-      "Recovery and home-care guidance patients can revisit between appointments.",
-  },
-  {
-    path: "/chiropractic",
-    themeId: "chiropractic",
-    navLabel: "Chiropractic",
-    cardTitle: "Chiropractic practices",
-    cardCopy:
-      "Clinic-approved home-care and post-appointment guidance in one branded place.",
-  },
-  {
-    path: "/cosmetic-clinics",
-    themeId: "cosmetic",
-    navLabel: "Cosmetic & aesthetic",
-    cardTitle: "Cosmetic & aesthetic clinics",
-    cardCopy:
-      "Post-treatment aftercare that remains part of the clinic experience.",
-  },
-] as const;
+function toNavItem(item: SpecialtyDirectoryItem): ClinicVerticalNavItem {
+  return {
+    path: item.href,
+    themeId: item.themeId,
+    navLabel: item.label,
+    cardTitle: item.cardTitle,
+    cardCopy: item.cardCopy,
+  };
+}
+
+/** Public specialty links, in catalogue order. Unpublished specialties are omitted. */
+export const CLINIC_VERTICAL_NAV: readonly ClinicVerticalNavItem[] =
+  specialtyDirectory("").items.map(toNavItem);
 
 export function isClinicVerticalPath(path: string): path is ClinicVerticalPath {
+  return (ALL_CLINIC_VERTICAL_PATHS as readonly string[]).includes(path);
+}
+
+export function isPublicClinicVerticalPath(
+  path: string
+): path is ClinicVerticalPath {
   return (CLINIC_VERTICAL_PATHS as readonly string[]).includes(path);
 }
 
@@ -65,13 +60,20 @@ export function isClinicHubPath(path: string): path is typeof CLINIC_HUB_PATH {
 }
 
 export function isClinicAcquisitionPath(path: string): boolean {
-  return isClinicHubPath(path) || isClinicVerticalPath(path);
+  return isClinicHubPath(path) || isPublicClinicVerticalPath(path);
 }
 
 export function isClinicVerticalSeoPath(
-  path: MarketingSeoPath
+  path: string
 ): path is ClinicVerticalPath {
   return isClinicVerticalPath(path);
+}
+
+export function clinicDirectory(
+  currentPath: string,
+  view: SpecialtyReleaseView = "public"
+): SpecialtyDirectory {
+  return specialtyDirectory(currentPath, view);
 }
 
 export function clinicDirectoryNavItems(currentPath: string): {
@@ -80,17 +82,28 @@ export function clinicDirectoryNavItems(currentPath: string): {
   current: boolean;
   themeId?: VerticalThemeId;
 }[] {
+  const directory = clinicDirectory(currentPath, "public");
   return [
     {
-      href: CLINIC_HUB_PATH,
-      label: CLINIC_HUB_NAV_LABEL,
-      current: currentPath === CLINIC_HUB_PATH,
+      href: directory.overview.href,
+      label: directory.overview.label,
+      current: directory.overview.current,
     },
-    ...CLINIC_VERTICAL_NAV.map((item) => ({
-      href: item.path,
-      label: item.navLabel,
-      current: currentPath === item.path,
+    ...directory.items.map((item) => ({
+      href: item.href,
+      label: item.label,
+      current: item.current,
       themeId: item.themeId,
     })),
   ];
+}
+
+export function specialtyLlmsBlurb(path: ClinicVerticalPath): string {
+  const category = SERVICE_CATEGORY_CATALOGUE.find(
+    (item) => item.marketingPath === path
+  );
+  if (!category) {
+    return "";
+  }
+  return specialtyMarketingProfile(category.id).llmsBlurb;
 }

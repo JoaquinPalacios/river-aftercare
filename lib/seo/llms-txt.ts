@@ -2,7 +2,9 @@ import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import {
   CLINIC_HUB_PATH,
   CLINIC_VERTICAL_NAV,
+  specialtyLlmsBlurb,
 } from "@/lib/marketing/clinic-verticals";
+import { isPubliclyServedMarketingPath } from "@/lib/marketing/specialty-release";
 import { MARKETING_PAGE_LABELS } from "@/lib/seo/defaults";
 import { MARKETING_SEO_PATHS, type PlatformSeoIdentity } from "@/lib/seo/types";
 import { marketingCanonicalUrl } from "@/lib/seo/resolve-marketing-seo";
@@ -12,24 +14,15 @@ export const LLMS_TXT_PATH = "/llms.txt";
 const HUB_LLMS_BLURB =
   "Overview of River Aftercare for treatment-based clinics and practices.";
 
-const VERTICAL_LLMS_BLURBS: Record<string, string> = {
-  "/dental":
-    "Dental practices: branded dental post-treatment instructions patients can revisit by link or QR code.",
-  "/physiotherapy":
-    "Physiotherapy clinics: recovery, home-care and written exercise guidance between appointments. Not an exercise-tracking app.",
-  "/chiropractic":
-    "Chiropractic practices: clinic-approved home-care and post-appointment guidance patients can revisit between visits by link or QR code.",
-  "/cosmetic-clinics":
-    "Cosmetic and aesthetic clinics: branded post-treatment aftercare patients or clients can revisit by link or QR code, with no app or login.",
-};
-
 export function buildLlmsTxt(input: {
   identity: PlatformSeoIdentity;
   origin: string;
   publishedPaths?: readonly string[];
 }): string {
   const siteName = input.identity.siteName || PRODUCT_NAME;
-  const paths = input.publishedPaths ?? MARKETING_SEO_PATHS;
+  const paths = (input.publishedPaths ?? MARKETING_SEO_PATHS).filter((path) =>
+    isPubliclyServedMarketingPath(path)
+  );
   const resources = paths
     .map((path) => {
       const label =
@@ -47,9 +40,8 @@ export function buildLlmsTxt(input: {
   const verticals = [
     `- [Clinics overview](${hubUrl}) — ${HUB_LLMS_BLURB}`,
     ...CLINIC_VERTICAL_NAV.map((item) => {
-      const blurb = VERTICAL_LLMS_BLURBS[item.path];
       const url = marketingCanonicalUrl(item.path, input.origin);
-      return `- [${item.cardTitle}](${url}) — ${blurb}`;
+      return `- [${item.cardTitle}](${url}) — ${specialtyLlmsBlurb(item.path)}`;
     }),
   ].join("\n");
 
