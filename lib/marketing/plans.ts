@@ -199,10 +199,6 @@ export const PRICING_NOTES = [
     body: `Essential and Practice include a 14-day free trial for eligible new clinics. A valid payment method is required. Unless you cancel before the trial ends, the subscription converts to the selected paid plan and the first charge is that plan's price. ${PUBLIC_TRIAL_CANCELLATION_NOTE} Group is arranged with River Aftercare and does not include this trial.`,
   },
   {
-    title: "Annual billing",
-    body: "Annual plans include 12 months for the price of 10.",
-  },
-  {
     title: "Assisted onboarding",
     body: "Practice includes assisted setup for branding, guidance and patient-facing launch. Group includes custom onboarding.",
   },

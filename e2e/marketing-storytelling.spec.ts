@@ -973,12 +973,15 @@ test.describe("Phase 1F.11 story clarity", () => {
     ).toBeVisible();
     await expect(
       section.getByText(
-        "Tell us how your clinic currently shares treatment, recovery or home-care guidance."
+        "Create your clinic's branded aftercare experience. Choose the plan that fits your practice and start sharing clear, accessible guidance with your patients."
       )
     ).toBeVisible();
     await expect(
+      section.getByRole("link", { name: "Get started" })
+    ).toHaveAttribute("href", "/pricing");
+    await expect(
       section.getByRole("link", { name: "Request a demo" })
-    ).toHaveAttribute("href", "/contact");
+    ).toHaveCount(0);
     await waitForSectionReveal(section);
     await expect(page.getByText("Early access")).toHaveCount(0);
     await expect(page.getByText("Design partner")).toHaveCount(0);
@@ -1327,7 +1330,7 @@ test.describe("Phase 1F.11 story clarity", () => {
     expect(hoverPrimary.background).not.toBe(restPrimary.background);
 
     const secondary = page
-      .getByRole("link", { name: "Request a demo" })
+      .getByRole("link", { name: "See how it works", exact: true })
       .first();
     const restSecondary = await secondary.evaluate(
       (element) => getComputedStyle(element).backgroundColor
@@ -1401,7 +1404,7 @@ test.describe("Phase 1F.11 story clarity", () => {
     await waitForHeroReveal(page);
 
     const secondary = page
-      .getByRole("link", { name: "Request a demo" })
+      .getByRole("link", { name: "See how it works", exact: true })
       .first();
     const reduced = await secondary.evaluate((element) => {
       const styles = getComputedStyle(element);
@@ -1448,8 +1451,17 @@ test.describe("Phase 1F.11 story clarity", () => {
 
     const hero = page.locator('[data-mk-chapter="hero"]');
     await expect(
-      hero.getByRole("link", { name: "View the demo", exact: true })
+      hero.getByRole("link", { name: "View plans", exact: true })
     ).toBeVisible();
+    await expect(
+      hero.getByRole("link", { name: "See how it works", exact: true })
+    ).toBeVisible();
+    await expect(
+      hero.getByRole("link", { name: "View the demo", exact: true })
+    ).toHaveCount(0);
+    await expect(
+      hero.getByRole("link", { name: "Request a demo", exact: true })
+    ).toHaveCount(0);
     await expect(hero.getByText("Tooth Extraction")).toBeVisible();
     await expect(
       hero.getByText("Today", { exact: true }).first()

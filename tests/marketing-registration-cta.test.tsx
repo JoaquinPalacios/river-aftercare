@@ -178,6 +178,12 @@ describe("self-service registration CTAs", () => {
     expect(home).toContain("See how it works");
     expect(home).toContain("Request a demo");
     expect(home).toContain(">Bring your aftercare online.<");
+    expect(home).toContain(
+      "Create your clinic&#x27;s branded aftercare experience. Choose the plan that fits your practice and start sharing clear, accessible guidance with your patients."
+    );
+    expect(home).not.toContain(
+      "Tell us how your clinic currently shares treatment"
+    );
 
     expect(pricing).toContain(
       "Professional aftercare, built around your practice."
@@ -215,12 +221,18 @@ describe("self-service registration CTAs", () => {
     const about = renderToStaticMarkup(await MarketingAboutPage());
 
     const homeHero = between(home, "<main", 'data-mk-chapter="closing"');
-    expect(homeHero).toContain(VIEW_PLANS_LABEL);
-    expect(homeHero).toContain('href="/pricing"');
-    expect(homeHero).toContain("Request a demo");
-    expect(homeHero).toContain('href="/contact"');
-    expect(homeHero).toContain("View the demo");
-    expect(homeHero).toContain("See how it works");
+    const heroActions = between(homeHero, 'data-mk-hero-actions=""', "</div>");
+    expect(heroActions).toContain(VIEW_PLANS_LABEL);
+    expect(heroActions).toContain('href="/pricing"');
+    expect(heroActions).toContain("See how it works");
+    expect(heroActions).toContain('href="#how-it-works"');
+    expect(heroActions).toContain("secondary");
+    expect((heroActions.match(/<a\b/g) ?? []).length).toBe(2);
+    expect(heroActions).not.toContain("Request a demo");
+    expect(heroActions).not.toContain("View the demo");
+    expect(heroActions).not.toContain("textLink");
+    expect(homeHero).not.toContain("heroQuiet");
+    expect(homeHero).not.toContain("Request a demo");
     expect(homeHero).not.toContain("/register");
     expect(home).toContain(
       "Digital patient aftercare for clinics and practices"
@@ -231,8 +243,13 @@ describe("self-service registration CTAs", () => {
     const homeClose = between(home, 'data-mk-chapter="closing"', "<footer");
     expect(homeClose).toContain(GET_STARTED);
     expect(homeClose).toContain('href="/pricing"');
-    expect(homeClose).toContain("Request a demo");
-    expect(homeClose).toContain('href="/contact"');
+    expect(homeClose).toContain("closingCtaAction");
+    expect(homeClose).toContain(
+      "Create your clinic&#x27;s branded aftercare experience. Choose the plan that fits your practice and start sharing clear, accessible guidance with your patients."
+    );
+    expect(homeClose).not.toContain("Request a demo");
+    expect(homeClose).not.toContain('href="/contact"');
+    expect(homeClose).not.toContain("verticalCtaActions");
     expect(homeClose).not.toContain("/register");
     expect(home.slice(home.lastIndexOf("<footer"))).not.toContain(
       ">Get started</a>"

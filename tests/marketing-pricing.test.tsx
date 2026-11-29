@@ -11,6 +11,7 @@ vi.mock("next/headers", () => ({
 }));
 
 import MarketingPricingPage from "@/app/(marketing)/%5Fmarketing/pricing/page";
+import { MarketingPlanCards } from "@/app/(marketing)/components/marketing-plan-cards";
 import {
   annualSavingFraction,
   formatAudInclGst,
@@ -21,6 +22,7 @@ import {
   PLAN_COMPARISON_SUPPORT_FEATURE,
   PLAN_PRICES,
   PRICING_NOTES,
+  PUBLIC_TRIAL_SELECTION_NOTE,
   PRICING_PRIORITY_SUPPORT_LABEL,
   PRICING_SHARING_FEATURE_LABEL,
   PRICING_STANDARD_SUPPORT_LABEL,
@@ -84,8 +86,10 @@ describe("marketing pricing page", () => {
     expect(html).toContain("headingBlock");
     expect(html).toContain("headingFollow");
     expect(html).toContain("noteCard");
-    expect(html).toContain("Clear pricing");
-    expect(html).not.toContain("Clear pricing, assisted setup");
+    expect((html.match(/noteCard/g) ?? []).length).toBe(3);
+    expect(html).toContain("Subscription benefits");
+    expect(html).not.toContain("Clear pricing");
+    expect(html).not.toContain("Annual billing");
     expect(html).toContain("What these prices include");
     expect(html).not.toContain("pricingNotesBand");
     expect(html).not.toContain("laterList");
@@ -111,6 +115,15 @@ describe("marketing pricing page", () => {
     expect(noteGridRule).toContain(
       "grid-template-columns: repeat(3, minmax(0, 1fr))"
     );
+    const intervalRule = styles.slice(
+      styles.indexOf(".planInterval {"),
+      styles.indexOf(".planInterval legend")
+    );
+    expect(intervalRule).toContain(
+      "margin: var(--mk-heading-content-gap) 0 1.35rem"
+    );
+    expect(intervalRule).toContain("align-items: center");
+    expect(intervalRule).toContain("gap: 0.45rem 0.65rem");
     expect(styles).toContain(".planFootnote");
     expect(styles).toContain(".planCompare");
     expect(styles).toContain(".planCompareTrigger");
@@ -159,13 +172,14 @@ describe("marketing pricing page", () => {
     expect(html).toContain(
       formatAudInclGst(PLAN_PRICES.essential.monthlyAudInclGst)
     );
-    expect(html).toContain(
+    expect(html).toContain("per month");
+    expect(html).not.toContain(
       formatAudInclGst(PLAN_PRICES.essential.annualAudInclGst)
     );
     expect(html).toContain(
       formatAudInclGst(PLAN_PRICES.practice.monthlyAudInclGst)
     );
-    expect(html).toContain(
+    expect(html).not.toContain(
       formatAudInclGst(PLAN_PRICES.practice.annualAudInclGst)
     );
     expect(html).not.toContain("Second location:");
@@ -188,10 +202,11 @@ describe("marketing pricing page", () => {
     expect(html).not.toContain("includes GST");
     expect(html).not.toContain("plus GST");
     expect(html).not.toMatch(/\bGST\b/);
-    expect(html).toContain("2 months free");
-    expect(html).toContain("A$490/year");
-    expect(html).toContain("A$1,190/year");
-    expect(html).toContain("12 months for the price of 10");
+    expect(html).not.toContain("2 months free");
+    expect(html).not.toContain("A$490/year");
+    expect(html).not.toContain("A$1,190/year");
+    expect(html).not.toContain("12 months for the price of 10");
+    expect(html).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
     expect(html).not.toContain("billed annually");
     expect(html).not.toContain("16.7%");
     expect(html).not.toContain("Additional site");
@@ -483,6 +498,75 @@ describe("marketing pricing page", () => {
   });
 });
 
+describe("billing interval price presentation", () => {
+  const offer = {
+    enabled: true as const,
+    registerHref: "https://app.example.com/register",
+  };
+
+  function cards(interval: "monthly" | "yearly"): string {
+    return renderToStaticMarkup(
+      <MarketingPlanCards offer={offer} interval={interval} />
+    );
+  }
+
+  function planCard(html: string, id: string): string {
+    const start = html.indexOf(`data-plan-card="${id}"`);
+    const end = html.indexOf("</article>", start);
+    return html.slice(start, end);
+  }
+
+  it("shows the monthly catalogue price without the annual saving", () => {
+    const html = cards("monthly");
+    const essential = planCard(html, "essential");
+    const practice = planCard(html, "practice");
+
+    expect(essential).toContain("A$49");
+    expect(essential).toContain("per month");
+    expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(essential).not.toContain("A$490");
+    expect(essential).not.toContain("2 months free");
+    expect(essential).not.toContain("/year");
+    expect(essential).toContain("interval=monthly");
+
+    expect(practice).toContain("A$119");
+    expect(practice).toContain("per month");
+    expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(practice).not.toContain("A$1,190");
+    expect(practice).not.toContain("2 months free");
+    expect(practice).toContain("interval=monthly");
+
+    expect(planCard(html, "group")).toContain("Custom pricing");
+    expect(html).not.toContain("2 months free");
+  });
+
+  it("shows the annual catalogue price and the 2 months free benefit", () => {
+    const html = cards("yearly");
+    const essential = planCard(html, "essential");
+    const practice = planCard(html, "practice");
+
+    expect(essential).toContain("A$490");
+    expect(essential).toContain("per year");
+    expect(essential).toContain("2 months free");
+    expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(essential).not.toMatch(/A\$49(?!\d)/);
+    expect(essential).not.toContain("A$490/year");
+    expect(essential).not.toContain("per month");
+    expect(essential).toContain("interval=yearly");
+
+    expect(practice).toContain("A$1,190");
+    expect(practice).toContain("per year");
+    expect(practice).toContain("2 months free");
+    expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(practice).not.toContain("A$119");
+    expect(practice).not.toContain("A$1,190/year");
+    expect(practice).toContain("interval=yearly");
+
+    expect((html.match(/2 months free/g) ?? []).length).toBe(2);
+    expect(planCard(html, "group")).not.toContain("/register");
+  });
+});
+
 describe("canonical plan prices", () => {
   it("keeps advertised production amounts in one source", () => {
     expect(PLAN_PRICES.essential.monthlyAudInclGst).toBe(49);
@@ -511,12 +595,15 @@ describe("canonical plan prices", () => {
     expect(JSON.stringify(PLAN_PRICES)).not.toContain("298");
     expect(PRICING_NOTES.map((note) => note.title)).toEqual([
       "14-day free trial",
-      "Annual billing",
       "Assisted onboarding",
       "Current product scope",
     ]);
     expect(PRICING_NOTES[1]?.body).toBe(
-      "Annual plans include 12 months for the price of 10."
+      "Practice includes assisted setup for branding, guidance and patient-facing launch. Group includes custom onboarding."
+    );
+    expect(JSON.stringify(PRICING_NOTES)).not.toContain("Annual billing");
+    expect(JSON.stringify(PRICING_NOTES)).not.toContain(
+      "12 months for the price of 10"
     );
     expect(JSON.stringify(PRICING_NOTES)).not.toMatch(/GST/i);
   });

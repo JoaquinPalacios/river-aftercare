@@ -19,7 +19,6 @@ import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import {
   GET_STARTED_LABEL,
-  REQUEST_DEMO_LABEL,
   VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
@@ -116,33 +115,20 @@ export default async function MarketingHomePage() {
                     </MarketingReveal.Item>
                     <MarketingReveal.Item>
                       {registration.enabled ? (
-                        <>
-                          <div
-                            className={`${styles.actions} ${styles.heroActions}`}
-                            data-mk-hero-actions=""
+                        <div
+                          className={`${styles.actions} ${styles.heroActions}`}
+                          data-mk-hero-actions=""
+                        >
+                          <MarketingPrimaryLink href="/pricing">
+                            {VIEW_PLANS_LABEL}
+                          </MarketingPrimaryLink>
+                          <Link
+                            className={`${styles.button} ${styles.secondary}`}
+                            href="#how-it-works"
                           >
-                            <MarketingPrimaryLink href="/pricing">
-                              {VIEW_PLANS_LABEL}
-                            </MarketingPrimaryLink>
-                            <Link
-                              className={`${styles.button} ${styles.secondary}`}
-                              href="/contact"
-                            >
-                              {REQUEST_DEMO_LABEL}
-                            </Link>
-                          </div>
-                          <p className={styles.heroQuiet}>
-                            <a className={styles.textLink} href={demoHref}>
-                              View the demo
-                            </a>
-                            <Link
-                              className={styles.textLink}
-                              href="#how-it-works"
-                            >
-                              See how it works
-                            </Link>
-                          </p>
-                        </>
+                            See how it works
+                          </Link>
+                        </div>
                       ) : (
                         <div
                           className={`${styles.actions} ${styles.heroActions}`}
@@ -384,18 +370,22 @@ export default async function MarketingHomePage() {
                     <p className={styles.eyebrow}>Get started</p>
                     <h2 id="closing-heading">Bring your aftercare online.</h2>
                     <p className={styles.copy}>
-                      Tell us how your clinic currently shares treatment,
-                      recovery or home-care guidance. We&apos;ll show you how{" "}
-                      {PRODUCT_NAME} can bring it online under your
-                      clinic&apos;s brand.
+                      Create your clinic&apos;s branded aftercare experience.
+                      Choose the plan that fits your practice and start sharing
+                      clear, accessible guidance with your patients.
                     </p>
                   </MarketingReveal.Item>
                 </div>
                 <MarketingReveal.Item delay={editorialRevealDelay(1)}>
-                  <MarketingAssistedClose
-                    primaryLabel="Request a demo"
-                    commercial={{ href: "/pricing", label: GET_STARTED_LABEL }}
-                  />
+                  {registration.enabled ? (
+                    <div className={styles.closingCtaAction}>
+                      <MarketingPrimaryLink href="/pricing">
+                        {GET_STARTED_LABEL}
+                      </MarketingPrimaryLink>
+                    </div>
+                  ) : (
+                    <MarketingAssistedClose primaryLabel="Request a demo" />
+                  )}
                 </MarketingReveal.Item>
               </div>
             </MarketingReveal.Group>

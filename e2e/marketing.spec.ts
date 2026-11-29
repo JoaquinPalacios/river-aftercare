@@ -5,7 +5,7 @@ import {
   expectNoHorizontalOverflow,
   relativeLuminance,
 } from "./helpers/layout";
-import { DEMO_TENANT_SLUG, marketingUrl, tenantUrl } from "./helpers/origins";
+import { marketingUrl } from "./helpers/origins";
 
 async function waitForPhoneFrame(page: Page): Promise<void> {
   const frame = page.locator('[class*="phoneFrame"]');
@@ -78,8 +78,14 @@ test.describe("marketing homepage", () => {
         .first()
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "View the demo", exact: true }).first()
+      page.getByRole("link", { name: "View plans", exact: true }).first()
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "See how it works", exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "View the demo", exact: true })
+    ).toHaveCount(0);
     await expect(page.getByText("Tooth Extraction").first()).toBeVisible();
     await expect(
       page
@@ -100,8 +106,11 @@ test.describe("marketing homepage", () => {
       page.getByRole("heading", { name: "Prepare the right guidance" })
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "View the demo", exact: true }).first()
-    ).toHaveAttribute("href", tenantUrl(DEMO_TENANT_SLUG, "/"));
+      page.getByRole("link", { name: "View plans", exact: true }).first()
+    ).toHaveAttribute("href", "/pricing");
+    await expect(
+      page.getByRole("link", { name: "See how it works", exact: true })
+    ).toHaveAttribute("href", "#how-it-works");
     await expect(
       page.getByRole("heading", { name: "Internal staff workspace" })
     ).toHaveCount(0);
@@ -282,7 +291,7 @@ test.describe("marketing homepage", () => {
       ).toHaveCount(0);
 
       const primary = page
-        .getByRole("link", { name: "View the demo", exact: true })
+        .getByRole("link", { name: "View plans", exact: true })
         .first();
       const primaryBg = await primary.evaluate(
         (element) => getComputedStyle(element).backgroundColor
@@ -569,7 +578,7 @@ test.describe("marketing homepage", () => {
 
     const primary = page.getByRole("link", { name: "View plans" }).first();
     const secondary = page
-      .getByRole("link", { name: "Request a demo" })
+      .getByRole("link", { name: "See how it works", exact: true })
       .first();
     const theme = page.getByRole("button", { name: /Change colour theme/ });
     const pricing = page
