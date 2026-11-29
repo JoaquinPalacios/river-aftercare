@@ -3424,6 +3424,7 @@ html[data-theme-mode="dark"] .wordmarkName {
   display: grid;
   gap: 0.45rem;
   align-content: start;
+  min-width: 0;
 }
 
 .footerNavLabel {
@@ -3445,8 +3446,8 @@ html[data-theme-mode="dark"] .wordmarkName {
 
 @media (min-width: 64rem) {
   .footerNavList[data-dense="true"] {
-    grid-template-columns: repeat(2, max-content);
-    column-gap: 1.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
   }
 }
 
@@ -6620,6 +6621,13 @@ html[data-theme-mode="dark"] .wordmarkName {
   .footerNav {
     grid-template-columns: repeat(3, minmax(7.5rem, 1fr));
     justify-self: stretch;
+  }
+
+  .footerNav[data-dense="true"] {
+    grid-template-columns: minmax(18rem, 1.55fr) minmax(7rem, 0.75fr) minmax(
+        6.5rem,
+        0.6fr
+      );
   }
 
   .planGrid {

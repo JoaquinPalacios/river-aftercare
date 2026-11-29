@@ -156,7 +156,11 @@ export function MarketingShell({
                 Branded patient aftercare for clinics and practices.
               </p>
             </div>
-            <nav className={styles.footerNav} aria-label="Footer">
+            <nav
+              className={styles.footerNav}
+              aria-label="Footer"
+              data-dense={directory.items.length > 5 ? "true" : undefined}
+            >
               {footerGroups.map((group) => (
                 <div key={group.id} className={styles.footerNavGroup}>
                   <p

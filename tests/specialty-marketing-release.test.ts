@@ -13,6 +13,7 @@ import {
   CLINIC_VERTICAL_NAV,
   CLINIC_VERTICAL_PATHS,
 } from "@/lib/marketing/clinic-verticals";
+import { usesClassicClinicsHubCopy } from "@/lib/marketing/clinics-hub";
 import { specialtyDirectory } from "@/lib/marketing/specialty-directory";
 import { marketingSpecialtyPreviewEnabled } from "@/lib/marketing/specialty-release";
 import { VERTICAL_LANDINGS } from "@/lib/marketing/vertical-landing";
@@ -49,6 +50,12 @@ describe("specialty marketing release gate", () => {
       expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
       expect(VERTICAL_LANDINGS[path].hero.h1.length).toBeGreaterThan(10);
     }
+    expect(
+      new Set(UNRELEASED.map((path) => VERTICAL_LANDINGS[path].hero.h1)).size
+    ).toBe(4);
+    expect(VERTICAL_LANDINGS["/oral-surgery"].hero.h1).toBe(
+      "Postoperative instructions patients can reopen after they leave."
+    );
   });
 
   it("groups the public menu without empty columns or unreleased links", () => {
@@ -223,5 +230,100 @@ describe("specialty marketing release gate", () => {
         process.env.RIVER_MARKETING_SPECIALTY_PREVIEW = previous;
       }
     }
+  });
+});
+
+function catalogueMarketed(ids: readonly string[]) {
+  return SERVICE_CATEGORY_CATALOGUE.map((item) => ({
+    ...item,
+    publiclyMarketed: ids.includes(item.id),
+    commerciallySelectable: item.commerciallySelectable,
+  }));
+}
+
+describe("partial specialty release", () => {
+  it("keeps hub wording accurate for one, three, four, five, six, and eight", () => {
+    const cases = [
+      {
+        ids: ["DENTAL"],
+        groups: ["DENTAL_AND_ORAL_HEALTH"],
+        layout: "stack" as const,
+        classic: false,
+      },
+      {
+        ids: ["DENTAL", "PHYSIOTHERAPY", "CHIROPRACTIC"],
+        groups: ["DENTAL_AND_ORAL_HEALTH", "ALLIED_HEALTH"],
+        layout: "stack" as const,
+        classic: false,
+      },
+      {
+        ids: ["DENTAL", "PHYSIOTHERAPY", "CHIROPRACTIC", "COSMETIC_AESTHETIC"],
+        groups: [
+          "DENTAL_AND_ORAL_HEALTH",
+          "ALLIED_HEALTH",
+          "MEDICAL_AND_AESTHETIC",
+        ],
+        layout: "stack" as const,
+        classic: true,
+      },
+      {
+        ids: [
+          "DENTAL",
+          "ORAL_SURGERY",
+          "PHYSIOTHERAPY",
+          "CHIROPRACTIC",
+          "COSMETIC_AESTHETIC",
+        ],
+        groups: [
+          "DENTAL_AND_ORAL_HEALTH",
+          "ALLIED_HEALTH",
+          "MEDICAL_AND_AESTHETIC",
+        ],
+        layout: "stack" as const,
+        classic: false,
+      },
+      {
+        ids: [
+          "DENTAL",
+          "ORAL_SURGERY",
+          "PHYSIOTHERAPY",
+          "CHIROPRACTIC",
+          "PODIATRY",
+          "COSMETIC_AESTHETIC",
+        ],
+        groups: [
+          "DENTAL_AND_ORAL_HEALTH",
+          "ALLIED_HEALTH",
+          "MEDICAL_AND_AESTHETIC",
+        ],
+        layout: "columns" as const,
+        classic: false,
+      },
+    ];
+
+    for (const item of cases) {
+      const directory = specialtyDirectory(
+        "/",
+        "public",
+        catalogueMarketed(item.ids)
+      );
+      expect(directory.groups.map((group) => group.id)).toEqual(item.groups);
+      expect(directory.layout).toBe(item.layout);
+      expect(directory.items).toHaveLength(item.ids.length);
+      expect(
+        usesClassicClinicsHubCopy(directory.items.map((entry) => entry.href))
+      ).toBe(item.classic);
+      expect(directory.groups.every((group) => group.items.length > 0)).toBe(
+        true
+      );
+    }
+
+    const eight = specialtyDirectory("/", "platform");
+    expect(eight.items).toHaveLength(8);
+    expect(eight.layout).toBe("columns");
+    expect(eight.groups).toHaveLength(3);
+    expect(
+      usesClassicClinicsHubCopy(eight.items.map((entry) => entry.href))
+    ).toBe(false);
   });
 });

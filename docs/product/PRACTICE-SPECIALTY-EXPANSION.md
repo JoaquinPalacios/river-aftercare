@@ -92,7 +92,7 @@ A direct request returns the existing static 404 while `publiclyMarketed` is fal
 
 `specialtyDirectory()` reads group membership and display order from `SERVICE_CATEGORY_CATALOGUE`. The public view keeps only `publiclyMarketed` entries and drops a group that would be empty. The header still has one Clinics control. Overview stays the first link, then the groups. With the current four specialties the panel stacks. Three columns appear only when all three groups have a visible specialty and at least six specialties are visible, and only from the 64rem breakpoint. The mobile menu uses the same groups as labels, then the specialty links, so a specialty is one tap from the open menu.
 
-The homepage and Clinics hub keep the existing four-card layout while four or fewer specialties are visible. A later release that makes more than four visible switches those surfaces to the grouped sections. The footer stays a flat Overview plus specialty list. It uses two columns only when more than five specialties are visible. The four-state footer is unchanged.
+The homepage lists the specialties that are actually marketed. Four or fewer stay in the existing card grid. More than four use the grouped sections. The Clinics hub keeps its current hero, the “Beyond these four” line, and the four named cards only when the visible paths are exactly `/dental`, `/physiotherapy`, `/chiropractic`, and `/cosmetic-clinics`. Any other count uses count-independent copy and the catalogue itself, and it omits an empty group. A single specialty, or three, stays a flat card grid. Five stays stacked because three columns start only at six visible specialties with every group populated. The footer stays a flat Overview plus specialty list. It uses two columns only when more than five specialties are visible, and those two columns stay inside the clinics group so they do not run into Product or Legal.
 
 ### SEO precedence
 
@@ -109,15 +109,27 @@ Defaults for the four new pages use `index: true` and `lastModified: 2026-11-29`
 
 ### Preview
 
-`RIVER_MARKETING_SPECIALTY_PREVIEW=1` with `NODE_ENV` other than `production` serves `/specialty-preview`, `/specialty-preview/home`, `/specialty-preview/clinics`, and `/specialty-preview/<slug>` for all eight specialties. The shell on those routes uses the platform view, so navigation, the homepage, and the hub show the eight-specialty layout. Production builds keep `NODE_ENV=production`, so those routes 404 even if the variable is set. There is no public query parameter. Do not link the preview from a public page.
+`RIVER_MARKETING_SPECIALTY_PREVIEW=1` with `NODE_ENV` other than `production` serves `/specialty-preview`, `/specialty-preview/home`, `/specialty-preview/clinics`, and `/specialty-preview/<slug>` for all eight specialties. The shell on those routes uses the platform view, so navigation, the homepage, and the hub show the eight-specialty layout. That view is not the production route. The public paths still 404 while `publiclyMarketed` is false.
+
+Production builds inline `NODE_ENV=production`. `next start`, and a Vercel production-mode deployment, return HTTP 404 for `/specialty-preview` and for each unpublished specialty path even when `RIVER_MARKETING_SPECIALTY_PREVIEW=1` is set in the process environment. There is no query parameter, cookie, or request header that turns the preview on. Do not link the preview from a public page.
+
+A later release is verified by a production build of the real routes with `publiclyMarketed` temporarily true in a disposable checkout, then restored before commit. Partial counts are covered by catalogue fixtures passed to `specialtyDirectory()`. Those fixtures are not a second catalogue.
 
 ### Analytics and conversion
 
-Specialty visits are the existing Vercel Web Analytics page views, one path per page. Primary calls to action go to `/contact` or `/pricing`. A click is not a submitted enquiry. Successful demo enquiries stay the contact form's own success state. Registration events stay Plan selection and Registration, with plan and interval only, and only for a commercially selectable specialty. No enquiry text, email, patient information, or clinical content is sent. Canonicals and internal links have no tracking parameters. The contact page stays static and does not read a specialty query.
+Specialty visits are the existing Vercel Web Analytics page views, one path per page. Primary calls to action go to `/contact` or `/pricing`. A click is not a submitted enquiry. Successful demo enquiries stay the contact form's own success state. The contact form does not record which specialty page started the enquiry, so specialty-level attribution of a completed demo request is not available from this change. A later commercial launch can add a static hidden field or a first-party path note that never leaves the contact mail, without a new analytics provider and without making `/contact` dynamic. Registration events stay Plan selection and Registration, with plan and interval only, and only for a commercially selectable specialty. No enquiry text, email, patient information, or clinical content is sent. Canonicals and internal links have no tracking parameters. The owner `va-disable` opt-out is unchanged. The contact page stays static and does not read a specialty query.
 
 ### Visual assets and launch
 
-The new pages use the existing text pathway panel. They do not reuse the dental or physiotherapy demonstration screenshots. Specialty-specific phone previews and Open Graph images are a pre-launch dependency if a later review wants them. The pages currently use the platform Open Graph image.
+The new pages use the existing text pathway panel. They do not reuse the dental or physiotherapy demonstration screenshots. They keep the shared platform Open Graph image. These specialty-specific assets are a pre-launch requirement once Phase 3 has reviewed demonstration templates:
+
+- Oral surgery product preview.
+- Podiatry product preview.
+- Dermatology product preview.
+- Ophthalmology product preview.
+- Dedicated Open Graph images for those pages, where a shared image is no longer enough.
+
+Do not add stock photography, a new illustration library, or another dependency for them.
 
 Turning a specialty on in public is `publiclyMarketed: true` on that catalogue entry, then a deployment. Turning it on for registration, operator clinic creation, and staff site selection is a separate `commerciallySelectable: true`. Do not flip either flag in the marketing change. Phase 3 still owns the clinical template library. The approved candidates are not published and are not described as available templates.
 

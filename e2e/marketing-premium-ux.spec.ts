@@ -182,12 +182,13 @@ test.describe("premium marketing UX", () => {
       boxes.push(box!);
     }
 
-    for (let index = 0; index < boxes.length - 1; index += 1) {
-      const space =
-        boxes[index + 1]!.y - (boxes[index]!.y + boxes[index]!.height);
-      expect(space).toBeGreaterThanOrEqual(4);
-      expect(space).toBeLessThan(12);
-    }
+    const sameGroup = boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height);
+    expect(sameGroup).toBeGreaterThanOrEqual(4);
+    expect(sameGroup).toBeLessThan(12);
+
+    const acrossGroups = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
+    expect(acrossGroups).toBeGreaterThan(16);
+    expect(acrossGroups).toBeLessThan(48);
 
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -272,7 +273,8 @@ test.describe("premium marketing UX", () => {
     expect(panelBox).not.toBeNull();
     expect(panelBox!.height).toBeLessThan(360);
 
-    const listGap = await panel.locator("ul").evaluate((element) => {
+    const allied = panel.getByRole("list", { name: "Allied health" });
+    const listGap = await allied.evaluate((element) => {
       const style = getComputedStyle(element);
       return Number.parseFloat(style.rowGap || style.gap);
     });
@@ -284,13 +286,17 @@ test.describe("premium marketing UX", () => {
       name: "Physiotherapy",
       exact: true,
     });
+    const chiro = header.getByRole("link", {
+      name: "Chiropractic",
+      exact: true,
+    });
     await expect(physio).toHaveAttribute("aria-current", "page");
 
-    const dentalBox = await dental.boundingBox();
     const physioBox = await physio.boundingBox();
-    expect(dentalBox).not.toBeNull();
+    const chiroBox = await chiro.boundingBox();
     expect(physioBox).not.toBeNull();
-    const space = physioBox!.y - (dentalBox!.y + dentalBox!.height);
+    expect(chiroBox).not.toBeNull();
+    const space = chiroBox!.y - (physioBox!.y + physioBox!.height);
     expect(space).toBeGreaterThanOrEqual(2);
     expect(space).toBeLessThan(10);
 

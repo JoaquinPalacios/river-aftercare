@@ -7,7 +7,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   themeId: "oral-surgery",
   hero: {
     eyebrow: `${PRODUCT_NAME} for oral surgery practices`,
-    h1: "Clear digital aftercare for oral surgery practices",
+    h1: "Postoperative instructions patients can reopen after they leave.",
     body: "Share clinic-branded postoperative instructions that patients can reopen after they leave, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {
@@ -179,7 +179,7 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
   themeId: "podiatry",
   hero: {
     eyebrow: `${PRODUCT_NAME} for podiatry practices`,
-    h1: "Clear digital aftercare for podiatry practices",
+    h1: "Home-care guidance that stays available between appointments.",
     body: "Share clinic-branded post-treatment, foot-care and home-care guidance that patients can revisit between appointments, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {
@@ -352,7 +352,7 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
   themeId: "dermatology",
   hero: {
     eyebrow: `${PRODUCT_NAME} for dermatology practices`,
-    h1: "Clear digital aftercare for dermatology practices",
+    h1: "Clear guidance after skin procedures, in the practice's own brand.",
     body: "Share clinic-approved instructions after skin procedures and skin treatment, so patients can revisit them when they need to, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {
@@ -525,7 +525,7 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
   themeId: "ophthalmology",
   hero: {
     eyebrow: `${PRODUCT_NAME} for ophthalmology practices`,
-    h1: "Clear digital aftercare for ophthalmology practices",
+    h1: "Recovery guidance patients and carers can reopen.",
     body: "Share clinician-approved recovery and post-procedure instructions that patients and their carers can revisit, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {

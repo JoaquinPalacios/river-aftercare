@@ -18,6 +18,9 @@ import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
 import {
   CLINICS_HUB_CARDS,
   CLINICS_HUB_COPY,
+  CLINICS_HUB_OTHER_COUNTS_BODY,
+  CLINICS_HUB_OTHER_COUNTS_EYEBROW,
+  usesClassicClinicsHubCopy,
 } from "@/lib/marketing/clinics-hub";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
@@ -37,18 +40,27 @@ export function MarketingClinicsHub({
   const copy = CLINICS_HUB_COPY;
   const registration = marketingRegistrationOffer();
   const directory = clinicDirectory("/clinics", releaseView);
+  const classic = usesClassicClinicsHubCopy(
+    directory.items.map((item) => item.href)
+  );
   const grouped = directory.items.length > 4;
-  const heroBody = grouped
-    ? "River Aftercare helps treatment-based clinics deliver consistent, branded patient instructions beyond the appointment."
-    : copy.hero.body;
-  const otherEyebrow = grouped ? "Other practices" : copy.other.eyebrow;
-  const visualPaths = grouped
-    ? directory.groups.map((group) => ({
-        themeId: group.items[0]?.themeId ?? "dental",
-        label: group.label,
-        detail: group.items.map((item) => item.visualLabel).join(" · "),
-      }))
-    : copy.visual.paths;
+  const heroBody = classic ? copy.hero.body : CLINICS_HUB_OTHER_COUNTS_BODY;
+  const otherEyebrow = classic
+    ? copy.other.eyebrow
+    : CLINICS_HUB_OTHER_COUNTS_EYEBROW;
+  const visualPaths = classic
+    ? copy.visual.paths
+    : grouped
+      ? directory.groups.map((group) => ({
+          themeId: group.items[0]?.themeId ?? "dental",
+          label: group.label,
+          detail: group.items.map((item) => item.visualLabel).join(" · "),
+        }))
+      : directory.items.map((item) => ({
+          themeId: item.themeId,
+          label: item.visualLabel,
+          detail: item.visualDetail,
+        }));
 
   return (
     <MarketingShell
@@ -125,9 +137,9 @@ export function MarketingClinicsHub({
                 <figure
                   className={styles.clinicsHubVisual}
                   aria-label={
-                    grouped
-                      ? "Clinic workflows sharing one branded patient-aftercare foundation"
-                      : copy.visual.label
+                    classic
+                      ? copy.visual.label
+                      : "Clinic workflows sharing one branded patient-aftercare foundation"
                   }
                 >
                   <ul className={styles.clinicsHubPaths}>
@@ -268,7 +280,7 @@ export function MarketingClinicsHub({
                     </section>
                   ))}
                 </div>
-              ) : (
+              ) : classic ? (
                 <div
                   className={`${styles.clinicsHubGrid} ${styles.headingFollow}`}
                 >
@@ -291,6 +303,54 @@ export function MarketingClinicsHub({
                         <p>{card.body}</p>
                         <span className={styles.clinicsHubCardCta}>
                           {card.cta}
+                          <span
+                            className={styles.clinicsHubCardArrow}
+                            data-mk-card-arrow=""
+                            aria-hidden="true"
+                          >
+                            <svg
+                              viewBox="0 0 16 16"
+                              width="14"
+                              height="14"
+                              focusable="false"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M3 8h9.5" />
+                              <path d="M8.75 4.25 13 8l-4.25 3.75" />
+                            </svg>
+                          </span>
+                        </span>
+                      </Link>
+                    </MarketingRevealCard>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`${styles.clinicsHubGrid} ${styles.headingFollow}`}
+                >
+                  {directory.items.map((item, index) => (
+                    <MarketingRevealCard
+                      key={item.href}
+                      index={index}
+                      className={styles.clinicsHubCardSlot}
+                    >
+                      <Link
+                        className={styles.clinicsHubCard}
+                        href={item.href}
+                        data-vertical={item.themeId}
+                      >
+                        <span
+                          className={styles.clinicsHubCardRail}
+                          aria-hidden="true"
+                        />
+                        <h3>{item.cardTitle}</h3>
+                        <p>{item.cardCopy}</p>
+                        <span className={styles.clinicsHubCardCta}>
+                          {item.hubCta}
                           <span
                             className={styles.clinicsHubCardArrow}
                             data-mk-card-arrow=""
