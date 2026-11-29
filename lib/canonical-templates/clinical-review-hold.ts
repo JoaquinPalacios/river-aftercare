@@ -9,7 +9,17 @@
  * Existing templates are absent from this list, so their publication rules
  * stay as they are. Duplicate copies only the latest published revision, and
  * these slugs cannot be published, so they cannot be duplicated into a new
- * slug through that action.
+ * slug through that action. Draft save and canonical import update the
+ * revision body. They do not change the stored slug. Operator metadata
+ * refuses a rename while the current slug is on this list.
+ *
+ * Lifting a slug requires completed clinical content, no unresolved
+ * practitioner placeholders, a documented review by an appropriately
+ * qualified clinician, the exact content version that was reviewed, and
+ * explicit product-owner authorisation. The engineering change that removes
+ * the slug is reviewed separately. Technical validation is not that approval.
+ * An operator can still create a different template under a new slug. That
+ * new identifier is outside this interim hold.
  */
 export const CLINICAL_REVIEW_HOLD_SLUGS = [
   "oral-soft-tissue-biopsy",

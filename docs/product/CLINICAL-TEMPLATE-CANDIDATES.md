@@ -135,20 +135,35 @@ Reviewer: ophthalmologist, preferably one who operates on eyelids.
 2. On a local database, apply with `--apply` and `--operator-email`. That creates a private draft. A remote or production apply of these eight slugs is refused before a write, even with `--allow-production` and `--confirm-draft-import`.
 3. Open `/operator/templates`, read the draft, and replace every practitioner review placeholder. Removing the placeholder text does not lift the publication hold.
 4. Save. Publish of these slugs returns an error from the server. A disabled button is not the control.
-5. These slugs stay unpublished until the product owner removes the slug from `CLINICAL_REVIEW_HOLD_SLUGS` after a clinical review that lives outside this repository. That code change is not itself the clinical approval. Templates that are not on the hold still publish without a review record.
+5. These slugs stay unpublished until the product owner removes the slug from `CLINICAL_REVIEW_HOLD_SLUGS`. Lifting one slug requires all of the following. Technical validation is not one of them, and it never constitutes clinical approval.
+   - Completed clinical content.
+   - Removal of unresolved practitioner placeholders.
+   - A documented review by an appropriately qualified clinician.
+   - Identification of the exact content version that was reviewed.
+   - Explicit product-owner authorisation.
+   - A separately reviewed engineering change that removes that slug from the list.
+     The engineering change is not itself the clinical approval. Saving a draft, importing `update-draft` or `create-revision`, and editing revision sections do not change the stored slug. Operator template details refuse a rename while the current slug is on the hold, so an ordinary edit cannot take an existing candidate off the list. Creating a different template under a new slug remains possible for an authorised operator. That new identifier is outside this interim hold. Templates that are not on the hold still publish without a review record.
 6. A clinic sees the template only when it is active, the latest revision is published, and one of the clinic’s sites stores that service category. A site cannot gain a new specialty through registration, operator Create clinic, or the staff service form while `commerciallySelectable` is false. A direct database write can store the category. That path is for an authorised test or a later backfill, not for onboarding.
 
 ## Marketing
 
 The four landing pages keep the text pathway panel. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. The pages still return 404 while `publiclyMarketed` is false, so those images are not the public share cards until a later release. An operator SEO override can still replace the image path.
 
-## Accessibility follow-up
+## Maintenance after this pull request
 
-Patient pages allow browser zoom. There is no `maximum-scale` lock. Heading order follows the guide sections. This phase does not add a low-vision theme and does not claim specialist low-vision accessibility.
+These three items are approved for a separate maintenance pull request after this one merges. They are not part of this change.
 
-`app/(aftercare)/patient.module.css` uses `0.74rem` on `.kicker`, `.timelinePeriod`, and `.timelineStatus`. Those are uppercase secondary labels (section family and timeline period or status). Clinical instruction text uses the body size. At a 16px root, `0.74rem` computes to about 11.84px. Because the unit is `rem`, 200% browser zoom and an increased browser text size both enlarge it. The labels use the existing brand or muted colour on the clinic theme surface. No clipping of those labels was found in the draft previews. A later global change, if the product owner wants one, is `0.74rem` to `0.8125rem` (13px at a 16px root) on those three patient rules only. Staff CSS has a separate `0.74rem` rule and is outside this patient assessment. The size was not changed in this pass.
+### Patient guide readability
 
-The development console warning `useInsertionEffect must not schedule updates` comes from `NavigationProgress`. It subscribes with `useEffect` and patches `history.pushState`. Next calls `pushState` during `useInsertionEffect`, and the navigation machine notifies React state in that same turn. The warning is development-only. The same update still runs in production without the React warning. These files were not part of this change, and the warning was not introduced here. A separate correction would defer the listener notification, for example with `queueMicrotask`. Navigation was not refactored in this pass.
+Evaluate increasing `.kicker`, `.timelinePeriod`, and `.timelineStatus` in `app/(aftercare)/patient.module.css` from `0.74rem` to `0.8125rem`. That is a global patient readability change for uppercase secondary labels. Clinical body text stays on the body size. Staff CSS has a separate `0.74rem` rule and is outside this patient change. At a 16px root, `0.74rem` is about 11.84px and `0.8125rem` is 13px. The unit is `rem`, so browser zoom and a larger default text size already enlarge it. This pull request does not change the size.
+
+### NavigationProgress warning
+
+`useInsertionEffect must not schedule updates` comes from `NavigationProgress`. It subscribes with `useEffect` and patches `history.pushState`. Next calls `pushState` during `useInsertionEffect`, and the navigation machine notifies listeners synchronously. The warning is development-only. The same update still runs in production without the warning. These files were not introduced here. The maintenance change should evaluate deferring the listener notification with `queueMicrotask`, and it should preserve navigation behaviour, event ordering, cancellation, rapid navigation, and cleanup. Do not refactor the navigation architecture in that pass beyond the listener timing.
+
+### Marketing navigation test stability
+
+`e2e/marketing-premium-ux.spec.ts` asserts that the gap between the Physiotherapy and Chiropractic rows in the desktop For clinics menu is at least 2px. One full Playwright run measured 1.57px. The same test passed when it was run again on its own. The maintenance investigation should decide whether that is a real visual regression, browser measurement variability, or a test synchronisation issue. Do not lower the 2px threshold to hide the result.
 
 ## Phase 4 launch checklist
 

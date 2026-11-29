@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isSampleClassification } from "@/lib/canonical-templates/classification";
+import { isClinicalReviewHoldSlug } from "@/lib/canonical-templates/clinical-review-hold";
 import {
   countPublishedCanonicalRevisions,
   loadCanonicalTemplate,
@@ -45,6 +46,17 @@ export async function updateCanonicalTemplateMetadata(input: {
             ? template.isSample
             : isSampleClassification(values.classification);
         const nextCategory = values.serviceCategory ?? template.serviceCategory;
+
+        if (
+          isClinicalReviewHoldSlug(template.slug) &&
+          values.slug !== undefined &&
+          values.slug !== template.slug
+        ) {
+          throw new CanonicalTemplateError(
+            `The slug for “${template.slug}” stays in place while clinical review is pending. Renaming it does not lift the publication hold.`,
+            "immutable"
+          );
+        }
 
         const published = await countPublishedCanonicalRevisions(
           tx,

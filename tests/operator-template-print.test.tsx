@@ -198,6 +198,7 @@ describe("operator template preview printing", () => {
     expect(cardRule).not.toContain("break-after: avoid");
     expect(printBlock).toMatch(/\.disclaimer,[\s\S]*?break-after:\s*avoid/);
     expect(printBlock).toMatch(/\.footer\s*\{[\s\S]*?break-before:\s*avoid/);
+    expect(printBlock).toMatch(/\.main\s*\{[^}]*display:\s*contents/);
 
     const toolbar = readFileSync(
       "app/(staff)/(guide-preview)/guides/[guideId]/preview/staff-preview-toolbar.tsx",

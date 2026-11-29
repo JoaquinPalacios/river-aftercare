@@ -7,6 +7,7 @@ import { GuideRevisionStatus } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { publishCanonicalTemplateRevision } from "@/lib/canonical-templates/publish-canonical-template-revision";
+import { updateCanonicalTemplateMetadata } from "@/lib/canonical-templates/update-canonical-template-metadata";
 import { importCanonicalTemplateDraft } from "@/lib/canonical-templates/import/import-canonical-template-draft";
 import { listCanonicalGuideTemplates } from "@/lib/clinic-portal/list-canonical-templates";
 import { ensurePrimarySiteForClinic } from "@/lib/clinics/primary-site-location.mjs";
@@ -153,6 +154,25 @@ describeDb("specialty candidate draft import", () => {
         revisions: { select: { id: true, version: true, status: true } },
       },
     });
+    await expect(
+      updateCanonicalTemplateMetadata({
+        actorUserId: OPERATOR_ID,
+        templateId: held.id,
+        slug: "oral-soft-tissue-biopsy-renamed",
+      })
+    ).rejects.toThrow(/stays in place while clinical review is pending/);
+    await updateCanonicalTemplateMetadata({
+      actorUserId: OPERATOR_ID,
+      templateId: held.id,
+      title: "Oral soft-tissue biopsy draft",
+    });
+    const renamed = await prisma.guideTemplate.findUniqueOrThrow({
+      where: { id: held.id },
+      select: { slug: true, title: true },
+    });
+    expect(renamed.slug).toBe("oral-soft-tissue-biopsy");
+    expect(renamed.title).toBe("Oral soft-tissue biopsy draft");
+
     await expect(
       publishCanonicalTemplateRevision({
         templateId: held.id,

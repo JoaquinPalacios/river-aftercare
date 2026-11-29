@@ -895,9 +895,15 @@
   }
 
   .main {
-    flex: none;
-    padding-top: 0.85rem;
-    padding-bottom: 0;
+    /* The guide body, disclaimer, and practice contact become siblings of
+       the attribution. The footer can then stay with that short closing
+       block. Leaving `.main` as one box makes the footer follow a
+       multi-page container, and Chromium parks the attribution alone. */
+    display: contents;
+  }
+
+  .header {
+    margin-bottom: 0.85rem;
   }
 
   .hero {
