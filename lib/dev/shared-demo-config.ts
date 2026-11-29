@@ -1,13 +1,21 @@
 import type { Prisma, PrismaClient, ServiceCategory } from "@prisma/client";
 
 import { DEMO_AFTERCARE_TENANT_SLUG } from "../aftercare/demo-tenant.ts";
-import { SERVICE_CATEGORIES } from "../aftercare/service-category.ts";
 import {
   SHARED_DEMO_DISPLAY_NAME,
   SHARED_DEMO_EMERGENCY_INSTRUCTIONS,
 } from "./shared-demo-brand.ts";
 
-const SHARED_DEMO_CATEGORIES: readonly ServiceCategory[] = SERVICE_CATEGORIES;
+/**
+ * Categories written onto the existing demodental site.
+ * Later platform specialties stay off this account until a demo is approved.
+ */
+const SHARED_DEMO_CATEGORIES = [
+  "DENTAL",
+  "PHYSIOTHERAPY",
+  "CHIROPRACTIC",
+  "COSMETIC_AESTHETIC",
+] as const satisfies readonly ServiceCategory[];
 
 /**
  * Visual brand stored on the profile and the primary site.

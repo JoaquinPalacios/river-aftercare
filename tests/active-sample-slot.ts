@@ -1,6 +1,7 @@
 import { Client } from "pg";
 import type { ServiceCategory } from "@prisma/client";
 
+import { isCommerciallySelectableServiceCategory } from "@/lib/aftercare/service-category";
 import { getPrisma } from "@/lib/prisma";
 import {
   assignPrimarySiteServiceCategories,
@@ -59,16 +60,28 @@ export async function withTemporaryClinicCategory<T>(
       "test-clinic-service-categories",
     ]);
     const previous = await listAccountServiceCategories(getPrisma(), clinicId);
-    const expanded = previous.includes(category)
-      ? previous
-      : [...previous, category];
+    const selectablePrevious = previous.filter((item) =>
+      isCommerciallySelectableServiceCategory(item)
+    );
+    if (!isCommerciallySelectableServiceCategory(category)) {
+      throw new Error(
+        "withTemporaryClinicCategory only adds a commercially selectable category. A retained category stays on the site without being submitted."
+      );
+    }
     if (!previous.includes(category)) {
-      await assignPrimarySiteServiceCategories(getPrisma(), clinicId, expanded);
+      await assignPrimarySiteServiceCategories(getPrisma(), clinicId, [
+        ...selectablePrevious,
+        category,
+      ]);
     }
     try {
       return await fn();
     } finally {
-      await assignPrimarySiteServiceCategories(getPrisma(), clinicId, previous);
+      await assignPrimarySiteServiceCategories(
+        getPrisma(),
+        clinicId,
+        selectablePrevious
+      );
       await client.query("SELECT pg_advisory_unlock(hashtext($1))", [
         "test-clinic-service-categories",
       ]);

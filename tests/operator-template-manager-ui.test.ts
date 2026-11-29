@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { SERVICE_CATEGORY_LABELS } from "@/lib/aftercare/service-category";
 import {
   filterOperatorTemplates,
   operatorTemplateHref,
@@ -178,11 +179,16 @@ describe("operator template manager UI contract", () => {
     );
     expect(draftPage).not.toContain("stay outside the production");
     expect(create).toContain("SERVICE_CATEGORY_LABELS");
-    const labels = readFileSync("lib/aftercare/service-category.ts", "utf8");
-    expect(labels).toContain('DENTAL: "Dental"');
-    expect(labels).toContain('PHYSIOTHERAPY: "Physiotherapy"');
-    expect(labels).toContain('CHIROPRACTIC: "Chiropractic"');
-    expect(labels).toContain('COSMETIC_AESTHETIC: "Cosmetic & Aesthetic"');
+    expect(SERVICE_CATEGORY_LABELS.DENTAL).toBe("Dental");
+    expect(SERVICE_CATEGORY_LABELS.PHYSIOTHERAPY).toBe("Physiotherapy");
+    expect(SERVICE_CATEGORY_LABELS.CHIROPRACTIC).toBe("Chiropractic");
+    expect(SERVICE_CATEGORY_LABELS.COSMETIC_AESTHETIC).toBe(
+      "Cosmetic & Aesthetic"
+    );
+    expect(SERVICE_CATEGORY_LABELS.ORAL_SURGERY).toBe("Oral surgery");
+    expect(SERVICE_CATEGORY_LABELS.PODIATRY).toBe("Podiatry");
+    expect(SERVICE_CATEGORY_LABELS.DERMATOLOGY).toBe("Dermatology");
+    expect(SERVICE_CATEGORY_LABELS.OPHTHALMOLOGY).toBe("Ophthalmology");
     expect(detail).not.toContain("Record review");
     expect(detail).not.toContain("Not reviewed");
     expect(detail).not.toContain("Review recorded");

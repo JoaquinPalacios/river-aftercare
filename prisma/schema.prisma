@@ -13,11 +13,17 @@ enum ClinicMembershipRole {
 
 /// Product service vertical. Owned by a ClinicSite, not by the Clinic account.
 /// One site may provide more than one category.
+/// Append new values. PostgreSQL enum order is not the catalogue display order.
+/// Release gates live in lib/aftercare/service-category.ts.
 enum ServiceCategory {
   DENTAL
   PHYSIOTHERAPY
   CHIROPRACTIC
   COSMETIC_AESTHETIC
+  ORAL_SURGERY
+  PODIATRY
+  DERMATOLOGY
+  OPHTHALMOLOGY
 }
 
 enum GuideRevisionStatus {

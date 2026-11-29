@@ -12,7 +12,7 @@ import {
 import { disposableRegistrationEmailMessage } from "@/lib/auth/registration-email-policy";
 import { newPasswordPolicyError } from "@/lib/auth/password-policy";
 import {
-  SERVICE_CATEGORIES,
+  isCommerciallySelectableServiceCategory,
   uniqueServiceCategories,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
@@ -180,8 +180,11 @@ function categoriesError(
   if (categories.length === 0) {
     return { message: REGISTRATION_CATEGORY_REQUIRED_MESSAGE };
   }
-  const allowed = new Set<string>(SERVICE_CATEGORIES);
-  if (categories.some((category) => !allowed.has(category))) {
+  if (
+    categories.some(
+      (category) => !isCommerciallySelectableServiceCategory(category)
+    )
+  ) {
     return { message: REGISTRATION_CATEGORY_INVALID_MESSAGE };
   }
   const unique = uniqueServiceCategories(categories as ServiceCategory[]);

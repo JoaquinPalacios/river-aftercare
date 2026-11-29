@@ -1,12 +1,19 @@
 import "server-only";
 
-import type { Prisma, ServiceCategory } from "@prisma/client";
+import type { Prisma, PrismaClient, ServiceCategory } from "@prisma/client";
 
-import { uniqueServiceCategories } from "@/lib/aftercare/service-category";
+import {
+  isCommerciallySelectableServiceCategory,
+  mergeSiteServiceCategoryEdit,
+  uniqueServiceCategories,
+} from "@/lib/aftercare/service-category";
 import { guideServiceMismatchMessage } from "@/lib/aftercare/service-compatibility";
 import { ClinicPortalError } from "@/lib/clinic-portal/errors";
 import { lockClinicAccountStructure } from "@/lib/entitlements/locks";
 import { getPrisma } from "@/lib/prisma";
+
+export const SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE =
+  "Choose only supported service categories.";
 
 type CategoryDb = Prisma.TransactionClient | ReturnType<typeof getPrisma>;
 
@@ -90,34 +97,102 @@ async function assertEnabledPlacementsRemainCompatible(
   }
 }
 
+function assertNewAssociationsAreSelectable(
+  serviceCategories: readonly ServiceCategory[]
+): ServiceCategory[] {
+  const categories = uniqueServiceCategories(serviceCategories);
+  if (
+    categories.some(
+      (category) => !isCommerciallySelectableServiceCategory(category)
+    )
+  ) {
+    throw new ClinicPortalError(
+      SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE,
+      "invalid"
+    );
+  }
+  return categories;
+}
+
+/** New clinic and site writes. This does not retain an existing association. */
+export function assertCommerciallySelectableServiceCategories(
+  serviceCategories: readonly ServiceCategory[]
+): ServiceCategory[] {
+  return assertNewAssociationsAreSelectable(serviceCategories);
+}
+
+async function persistedSiteCategories(
+  db: CategoryDb,
+  clinicId: string,
+  siteId: string
+): Promise<ServiceCategory[]> {
+  const rows = await db.clinicSiteServiceCategory.findMany({
+    where: { clinicSiteId: siteId, clinicId },
+    select: { serviceCategory: true, clinicId: true },
+  });
+  return rows
+    .filter((row) => row.clinicId === clinicId)
+    .map((row) => row.serviceCategory);
+}
+
+/**
+ * Replaces the commercially selectable categories on one owned site.
+ * Categories already stored and not commercially selectable are read inside
+ * this transaction and kept. The submitted list cannot add one.
+ */
+async function replaceOwnedSiteServiceCategories(
+  tx: Prisma.TransactionClient,
+  input: {
+    clinicId: string;
+    siteId: string;
+    serviceCategories: readonly ServiceCategory[];
+  }
+): Promise<void> {
+  await lockClinicAccountStructure(tx, input.clinicId);
+  const site = await requireOwnedSite(tx, input.clinicId, input.siteId);
+  const persisted = await persistedSiteCategories(tx, input.clinicId, site.id);
+  const merged = mergeSiteServiceCategoryEdit(
+    input.serviceCategories,
+    persisted
+  );
+  if (!merged.ok) {
+    throw new ClinicPortalError(
+      SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE,
+      "invalid"
+    );
+  }
+  await assertEnabledPlacementsRemainCompatible(tx, {
+    clinicId: input.clinicId,
+    clinicSiteId: site.id,
+    serviceCategories: merged.categories,
+  });
+  await tx.clinicSiteServiceCategory.deleteMany({
+    where: { clinicSiteId: site.id, clinicId: input.clinicId },
+  });
+  if (merged.categories.length === 0) {
+    return;
+  }
+  await tx.clinicSiteServiceCategory.createMany({
+    data: merged.categories.map((serviceCategory) => ({
+      clinicSiteId: site.id,
+      clinicId: input.clinicId,
+      serviceCategory,
+    })),
+  });
+}
+
+function isPrismaClient(db: CategoryDb): db is PrismaClient {
+  return "$transaction" in db && typeof db.$transaction === "function";
+}
+
 export async function replaceClinicSiteServiceCategories(input: {
   clinicId: string;
   siteId: string;
   serviceCategories: ServiceCategory[];
 }): Promise<void> {
-  const categories = uniqueServiceCategories(input.serviceCategories);
-  await getPrisma().$transaction(async (tx) => {
-    await lockClinicAccountStructure(tx, input.clinicId);
-    const site = await requireOwnedSite(tx, input.clinicId, input.siteId);
-    await assertEnabledPlacementsRemainCompatible(tx, {
-      clinicId: input.clinicId,
-      clinicSiteId: site.id,
-      serviceCategories: categories,
-    });
-    await tx.clinicSiteServiceCategory.deleteMany({
-      where: { clinicSiteId: site.id, clinicId: input.clinicId },
-    });
-    if (categories.length === 0) {
-      return;
-    }
-    await tx.clinicSiteServiceCategory.createMany({
-      data: categories.map((serviceCategory) => ({
-        clinicSiteId: site.id,
-        clinicId: input.clinicId,
-        serviceCategory,
-      })),
-    });
-  });
+  await getPrisma().$transaction((tx) =>
+    replaceOwnedSiteServiceCategories(tx, input)
+  );
 }
 
 /** Copies a site's categories onto another site in the destination account. */
@@ -163,35 +238,43 @@ export async function copyClinicSiteServiceCategories(
   });
 }
 
-export async function assignPrimarySiteServiceCategories(
-  db: CategoryDb,
+async function assignPrimarySiteServiceCategoriesInTransaction(
+  tx: Prisma.TransactionClient,
   clinicId: string,
-  serviceCategories: ServiceCategory[]
+  serviceCategories: readonly ServiceCategory[]
 ): Promise<void> {
-  const site = await db.clinicSite.findFirst({
+  const site = await tx.clinicSite.findFirst({
     where: { clinicId, isPrimary: true },
     select: { id: true, clinicId: true },
   });
   if (!site || site.clinicId !== clinicId) {
     throw new ClinicPortalError("Clinic site not found.", "not_found");
   }
-  const categories = uniqueServiceCategories(serviceCategories);
-  await assertEnabledPlacementsRemainCompatible(db, {
+  await replaceOwnedSiteServiceCategories(tx, {
     clinicId,
-    clinicSiteId: site.id,
-    serviceCategories: categories,
+    siteId: site.id,
+    serviceCategories,
   });
-  await db.clinicSiteServiceCategory.deleteMany({
-    where: { clinicSiteId: site.id, clinicId },
-  });
-  if (categories.length === 0) {
+}
+
+export async function assignPrimarySiteServiceCategories(
+  db: CategoryDb,
+  clinicId: string,
+  serviceCategories: ServiceCategory[]
+): Promise<void> {
+  if (isPrismaClient(db)) {
+    await db.$transaction((tx) =>
+      assignPrimarySiteServiceCategoriesInTransaction(
+        tx,
+        clinicId,
+        serviceCategories
+      )
+    );
     return;
   }
-  await db.clinicSiteServiceCategory.createMany({
-    data: categories.map((serviceCategory) => ({
-      clinicSiteId: site.id,
-      clinicId,
-      serviceCategory,
-    })),
-  });
+  await assignPrimarySiteServiceCategoriesInTransaction(
+    db,
+    clinicId,
+    serviceCategories
+  );
 }

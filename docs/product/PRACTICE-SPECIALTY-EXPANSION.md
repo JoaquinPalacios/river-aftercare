@@ -1,0 +1,174 @@
+# Practice specialty expansion
+
+River Aftercare stays one platform. This note records the Phase 1 foundation and the boundaries for the later marketing and clinical phases.
+
+Authoritative catalogue: [`lib/aftercare/service-category.ts`](../../lib/aftercare/service-category.ts). Decision: [ADR 0030](../adr/0030-practice-specialty-expansion-foundation.md).
+
+## Release meanings
+
+| State                       | What it allows                                                   | Phase 1                                                   |
+| --------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| Platform-supported          | Valid identifier on a site, template, or guide                   | All eight                                                 |
+| Commercially selectable     | Public registration, operator Create clinic, staff site services | Dental, Physiotherapy, Chiropractic, Cosmetic & Aesthetic |
+| Approved clinical templates | Published canonical instructions for that specialty              | Unchanged. No new templates                               |
+| Publicly marketed           | Route, navigation, metadata, sitemap                             | The existing four URLs only                               |
+
+Turning on a specialty for onboarding is `commerciallySelectable: true` on its catalogue entry. Turning on a public page is `publiclyMarketed: true` plus the marketing implementation below. Neither flag publishes clinical content.
+
+`commerciallySelectable` decides whether a specialty can be newly chosen. A site that already stores it keeps it when the flag is later turned off. The settings save reads that association from the database inside the account-structure lock. It does not trust a hidden field. Submitting the identifier anyway is rejected, so the request cannot add a specialty that is not selectable. Published guides and template eligibility follow the categories that remain. `publiclyMarketed` does not change those rows.
+
+Registration, operator Create clinic, and a new staff site still refuse a specialty that is not selectable. Those paths create the association. An account-split copy keeps stored categories, including one that is no longer selectable. There is no settings control that removes a retained specialty. The service form shows it as a disabled Retained checkbox, and that checkbox is not submitted.
+
+## Identifiers
+
+Display order is the catalogue order. PostgreSQL stores the original four first, then the new four, because enum values can only be appended.
+
+| Identifier           | Label                | Group                | Planned path        | Selectable | Marketed |
+| -------------------- | -------------------- | -------------------- | ------------------- | ---------- | -------- |
+| `DENTAL`             | Dental               | Dental & oral health | `/dental`           | yes        | yes      |
+| `ORAL_SURGERY`       | Oral surgery         | Dental & oral health | `/oral-surgery`     | no         | no       |
+| `PHYSIOTHERAPY`      | Physiotherapy        | Allied health        | `/physiotherapy`    | yes        | yes      |
+| `CHIROPRACTIC`       | Chiropractic         | Allied health        | `/chiropractic`     | yes        | yes      |
+| `PODIATRY`           | Podiatry             | Allied health        | `/podiatry`         | no         | no       |
+| `COSMETIC_AESTHETIC` | Cosmetic & Aesthetic | Medical & aesthetic  | `/cosmetic-clinics` | yes        | yes      |
+| `DERMATOLOGY`        | Dermatology          | Medical & aesthetic  | `/dermatology`      | no         | no       |
+| `OPHTHALMOLOGY`      | Ophthalmology        | Medical & aesthetic  | `/ophthalmology`    | no         | no       |
+
+Groups are not stored on `Clinic`, `ClinicSite`, or `ClinicEntitlement`.
+
+## Migration
+
+`20261129120000_add_practice_specialty_categories` appends four enum values. It does not rewrite rows.
+
+Production rollout stays the existing schema-gate sequence in [PRODUCTION-MIGRATION.md](../launch/PRODUCTION-MIGRATION.md). Merging to `main` starts a Vercel Production build. The schema gate runs `prisma migrate status` and fails while this migration is pending. That failure does not replace the current Production deployment, and Vercel does not run `migrate deploy`. From a trusted machine, on a checkout of the exact merged SHA:
+
+```bash
+pnpm prod:db:status
+pnpm prod:db:migrate --apply
+pnpm prod:db:verify
+```
+
+Those three commands are still the repository commands. `status` and `verify` are read-only. `migrate` without `--apply` prints the action and does not deploy. Apply uses unpooled `DIRECT_URL` from `.env.neon-production`. Then redeploy that same SHA from Vercel. The schema gate passes only when `migrate status` reports the database in sync. This change does not apply the migration and does not deploy.
+
+The migration can be applied before the new application serves. The current Production deployment does not write the new enum values. Applying it first, then redeploying the merged SHA, is the safe order: the failed build leaves the old deployment in place, the migration is applied from that SHA, then the same SHA is redeployed. Do not apply it from a different commit than the one that will serve.
+
+PostgreSQL cannot drop an enum value. Do not add a down migration.
+
+Application rollback is safe only while no row stores `ORAL_SURGERY`, `PODIATRY`, `DERMATOLOGY`, or `OPHTHALMOLOGY`. The previous Prisma client fails when a query materialises one of those values. Release flags do not prevent the write. Operator template create, import, and duplicate accept all eight categories as soon as the new application is serving. The first draft template, site association, practice guide, or registration intent that stores a new value is the point at which returning to the previous SHA is unsafe.
+
+Before that point, the deployment already in Production can keep serving a migrated database. A new Production build of a SHA that does not contain `20261129120000_add_practice_specialty_categories` fails the schema gate, because the migration is recorded in the database and missing from that checkout. Do not bypass the gate. After a new value is stored, the old application cannot read that row.
+
+`countAppendedSpecialtyUsage()` in `lib/aftercare/specialty-release-usage.ts` is the read-only count of those four values on site associations, canonical templates, practice guides, and registration intents. Use it against a disposable or explicitly authorised database. It is not a production script and it was not run against Neon.
+
+## Impact matrix
+
+| Subsystem                | Files                                                                                               | Phase 1 change                                                                                           | Risk                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Catalogue                | `lib/aftercare/service-category.ts`                                                                 | Eight entries, labels, groups, paths, two release flags                                                  | Low. Existing labels unchanged                                    |
+| Database                 | `prisma/schema.prisma`, new migration                                                               | Append-only enum                                                                                         | Medium until the production migration is applied. No data rewrite |
+| Registration             | `lib/auth/registration-intent.ts`, register form                                                    | Still the original four. A posted new identifier is invalid                                              | Low                                                               |
+| Operator clinic creation | `lib/operator/create-operator-clinic.ts`, create-clinic form                                        | Still the original four                                                                                  | Low                                                               |
+| Staff sites              | `lib/clinics/site-service-categories.ts`, `site-location-schemas.ts`, `service-category-fields.tsx` | Selectable categories still edit. A stored category that is not selectable is kept and shown as retained | Low. The save cannot add a specialty that is not selectable       |
+| Operator templates       | template forms, `lib/canonical-templates/schemas.ts`, import                                        | Accept and list all eight. No template body is added                                                     | Low. Clinics do not see a template outside their site categories  |
+| Guides                   | `lib/clinic-portal/guide-schemas.ts`, create and editor                                             | Accept a platform category, then require it on the account’s sites                                       | Low. Existing compatibility rule                                  |
+| Empty libraries          | `owner-setup.ts`, create-guide form, Getting started                                                | Already name a category with no template                                                                 | Low                                                               |
+| Shared demo              | `primary-site-location.mjs`, `shared-demo-config.ts`                                                | `demodental` stays on the original four                                                                  | Low                                                               |
+| Marketing and SEO        | `lib/seo/*`, `lib/marketing/clinic-verticals.ts`, vertical pages                                    | Unchanged. New paths are not routes or sitemap entries                                                   | Low                                                               |
+| Patient guides           | Public renderer                                                                                     | No specialty branch. Labels are not a clinical claim                                                     | Low                                                               |
+| Billing                  | Stripe, entitlements, plans                                                                         | Unchanged. Specialty is not a price dimension                                                            | Low                                                               |
+| Tenancy and auth         | Hostname routing, roles                                                                             | Unchanged                                                                                                | Low                                                               |
+
+## Phase 2 — marketing and SEO
+
+Do not add the four routes in the foundation change.
+
+Recommended information architecture, based on the current header:
+
+- The header Clinics control already opens a directory: Overview plus four specialty links (`clinicDirectoryNavItems`).
+- Do not put eight specialty links in the top-level header.
+- Extend that existing Clinics menu into three groups (Dental & oral health, Allied health, Medical & aesthetic). Overview stays one link. Each group lists only `publiclyMarketed` entries.
+- Do not add category landing pages. The groups would repeat the clinics hub without a distinct audience.
+- Do not redesign the homepage. The clinics hub can gain cards only for marketed specialties.
+
+Each new page, when marketed, needs its own title, description, H1, and body. Reuse `MarketingVerticalLanding`, `loadResolvedMarketingSeo`, `DEFAULT_MARKETING_PAGE_SEO`, and `buildMarketingSitemap`. A page is added to `MARKETING_SEO_PATHS` only when `publiclyMarketed` is true, so operator indexing overrides and the sitemap stay on the same path list. Unpublished paths stay out of `llms.txt` and `robots` allow rules.
+
+Positioning for the later copy:
+
+- Oral surgery: clinic-branded post-operative instructions, recovery guidance, and communication after oral surgical procedures. Keep it distinct from routine dental aftercare.
+- Podiatry: post-treatment foot care, minor-procedure aftercare, and home-care instructions the clinic publishes.
+- Dermatology: aftercare following skin procedures, biopsies, minor skin surgery, and clinician-directed skin treatment. Keep it distinct from cosmetic treatment aftercare.
+- Ophthalmology: clinic-directed post-procedure guidance and access to that guidance after the patient leaves.
+
+Do not claim outcomes, accreditation, fewer complications, or regulatory compliance the product does not provide. Do not imply that every procedure in those fields has a template.
+
+`/cosmetic-clinics` stays the cosmetic URL. Do not rename it.
+
+## Phase 3 — template catalogue
+
+No clinical instructions are written in the foundation change. Existing section kinds are enough for a first library: introduction, immediate care, first day, recovery timeline, what is normal, pain, restrictions, medications, site care, what to avoid, warning signs, contact, and emergency. `HOME_CARE_PLAN` covers repeated home care. Do not add a section kind for these specialties.
+
+Prefer a short first library. Defer a candidate when the instructions depend on the drug, the device, or the individual operation.
+
+The product owner has approved this first-library scope for later planning. That is not approval of patient-facing wording. Do not write the instructions in the foundation change.
+
+- Oral surgery: oral biopsy, and implant surgery.
+- Podiatry: ingrown toenail care, and orthotic home care.
+- Dermatology: skin biopsy, and skin lesion excision.
+- Ophthalmology: cataract surgery, and minor eyelid care.
+
+### Oral surgery
+
+The repository’s Dental sample is Tooth Extraction (`extraction`). Other Dental templates are not in this repository. Do not duplicate that sample into Oral surgery.
+
+Recommended reuse: keep surgical extraction and wisdom-tooth removal as Dental until a clinician confirms the audience is an oral surgery practice rather than a dental practice. If both audiences need the same instructions, reference one canonical template from both categories only after the content says which procedure it covers. Do not fork the body.
+
+| Candidate                      | First library                               | Why                                                                         |
+| ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Surgical tooth extraction      | Defer. Overlaps the Dental extraction guide | Reuse the Dental template in context, or leave it Dental                    |
+| Wisdom tooth removal           | Defer pending clinical review               | Same overlap. Timeline sections fit                                         |
+| Dental implant surgery         | Candidate, after review                     | Timeline plus warning signs fit. Implant system details stay clinic-written |
+| Bone grafting                  | Defer                                       | Material and site vary too widely for a generic first template              |
+| Oral biopsy                    | Candidate, after review                     | A short wound-care guide fits the current sections                          |
+| Minor oral surgical procedures | Defer                                       | Too broad to be one template                                                |
+
+### Podiatry
+
+No current template overlaps.
+
+| Candidate                      | First library                           | Why                                                    |
+| ------------------------------ | --------------------------------------- | ------------------------------------------------------ |
+| Ingrown toenail procedure      | Candidate, after review                 | Local wound care fits the current sections             |
+| Nail surgery                   | Fold into the ingrown-toenail candidate | A second generic nail guide would repeat it            |
+| Verruca treatment              | Defer                                   | Method-specific (needling, cryotherapy, agents)        |
+| Corn and callus treatment      | Defer                                   | Often ongoing care rather than one procedure           |
+| Orthotic adaptation            | Candidate only as home-care guidance    | Use `HOME_CARE_PLAN`. Do not present it as a procedure |
+| Minor foot procedure aftercare | Defer                                   | Too broad                                              |
+
+### Dermatology
+
+Cosmetic templates, including the designated superficial chemical peel, are not dermatology instructions. Do not copy them.
+
+| Candidate                    | First library                           | Why                                                  |
+| ---------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| Skin biopsy                  | Candidate, after review                 | Wound care and warning signs fit                     |
+| Skin lesion excision         | Candidate, after review                 | Same structure, distinct from a biopsy               |
+| Cryotherapy                  | Defer                                   | Lesion type and aftercare differ                     |
+| Minor dermatological surgery | Fold into excision if the review agrees | Avoid a third generic wound guide                    |
+| Laser skin treatment         | Defer                                   | Device-specific. Distinct from cosmetic laser claims |
+| Dermatological wound care    | Defer as a standalone                   | It is a section inside the procedure guides          |
+
+### Ophthalmology
+
+No current template overlaps. These guides need clinic-specific drops and activity limits. A template can only be a structure the clinic edits.
+
+| Candidate                   | First library           | Why                                                                |
+| --------------------------- | ----------------------- | ------------------------------------------------------------------ |
+| Cataract surgery            | Candidate, after review | Timeline fits. Drops and restrictions stay editable clinic content |
+| Laser eye procedures        | Defer                   | LASIK, PRK, and YAG are different guides                           |
+| Intravitreal injections     | Defer                   | Drug and interval are practitioner-specific                        |
+| Minor eyelid procedures     | Candidate, after review | Short wound-care guide                                             |
+| Other outpatient procedures | Defer                   | Not one audience                                                   |
+
+## What the foundation does not change
+
+Subscription prices, Essential, Practice, and Group entitlements, Stripe products, trials, tax, checkout, account structure, Vercel, Neon, cron, Sentry, Better Stack, authentication, and tenant host routing.

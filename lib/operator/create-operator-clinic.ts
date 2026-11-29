@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { isDemoTenant } from "@/lib/aftercare/demo-tenant";
 import {
-  SERVICE_CATEGORIES,
+  COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
   uniqueServiceCategories,
 } from "@/lib/aftercare/service-category";
 import { isSharedDemoHostnameLabel } from "@/lib/tenancy/shared-demo-hostname";
@@ -25,7 +25,7 @@ export const OPERATOR_CLINIC_CATEGORY_INVALID_MESSAGE =
 
 export const operatorClinicServiceCategoriesSchema = z
   .array(
-    z.enum(SERVICE_CATEGORIES, {
+    z.enum(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES, {
       error: OPERATOR_CLINIC_CATEGORY_INVALID_MESSAGE,
     })
   )

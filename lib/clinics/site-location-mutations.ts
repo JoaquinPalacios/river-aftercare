@@ -16,6 +16,7 @@ import type {
   LocationDetailsInput,
   SiteBrandingInput,
 } from "@/lib/clinics/site-location-schemas";
+import { assertCommerciallySelectableServiceCategories } from "@/lib/clinics/site-service-categories";
 import { assertClinicActive } from "@/lib/clinics/clinic-activity";
 import { ClinicPortalError } from "@/lib/clinic-portal/errors";
 import { lockClinicAccountStructure } from "@/lib/entitlements/locks";
@@ -91,6 +92,9 @@ export async function createClinicSiteWithRootLocation(input: {
         throw capacityError(reserved.error);
       }
 
+      const serviceCategories = assertCommerciallySelectableServiceCategories(
+        input.values.serviceCategories
+      );
       const site = await tx.clinicSite.create({
         data: {
           clinicId: input.clinicId,
@@ -102,9 +106,9 @@ export async function createClinicSiteWithRootLocation(input: {
           ...brandingFromProfile(null),
         },
       });
-      if (input.values.serviceCategories.length > 0) {
+      if (serviceCategories.length > 0) {
         await tx.clinicSiteServiceCategory.createMany({
-          data: input.values.serviceCategories.map((serviceCategory) => ({
+          data: serviceCategories.map((serviceCategory) => ({
             clinicSiteId: site.id,
             clinicId: input.clinicId,
             serviceCategory,

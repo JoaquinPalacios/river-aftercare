@@ -210,4 +210,23 @@ describe("create template form", () => {
       .calls[0]?.[1] as FormData;
     expect(formData.get("next")).toBe("");
   });
+
+  it("offers every platform specialty, including those not yet commercially selectable", () => {
+    const values = [
+      ...container.querySelectorAll<HTMLOptionElement>(
+        "#serviceCategory option"
+      ),
+    ].map((option) => option.value);
+    expect(values).toEqual([
+      "",
+      "DENTAL",
+      "ORAL_SURGERY",
+      "PHYSIOTHERAPY",
+      "CHIROPRACTIC",
+      "PODIATRY",
+      "COSMETIC_AESTHETIC",
+      "DERMATOLOGY",
+      "OPHTHALMOLOGY",
+    ]);
+  });
 });
