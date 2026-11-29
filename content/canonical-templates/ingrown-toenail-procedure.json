@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Ingrown toenail procedure",
+    "slug": "ingrown-toenail-procedure",
+    "serviceCategory": "PODIATRY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is for surgery for an ingrown toenail in an adult. The operation is usually done with local anaesthetic and often takes about 10 minutes. Procedures differ. A nail avulsion removes the whole toenail. A wedge excision removes the ingrowing edge and the corner of tissue the nail grows from. Nail-bed ablation removes part or all of the nail and then treats the nail-forming tissue, often with a chemical such as phenol, and sometimes with surgery or electrocautery. Zadek's procedure removes the whole nail and cuts away the tissue it grows from. Dressing changes, footwear, and how much the toe weeps are not the same for all of these. Clinical review of this draft is still outstanding. Follow the instructions your practitioner gave you. Those instructions take precedence over this page."
+      },
+      {
+        "key": "which-procedure",
+        "kind": "CUSTOM",
+        "title": "Which procedure you had",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner writes the procedure name here, including whether a chemical was used on the nail-forming tissue. Do not assume a phenol dressing plan if that was not your procedure, and do not assume a stitched wound if it was."
+      },
+      {
+        "key": "first-few-days",
+        "kind": "RECOVERY_TIMELINE",
+        "title": "Keep the leg raised",
+        "body": "You can usually go home after a short while. For the first few days, spend most of the time with your leg raised so the swelling can settle. The day numbers on this stage are a reading of “the first few days”. Your practitioner may change them.",
+        "periodLabel": "First few days",
+        "startDay": 0,
+        "endDay": 3
+      },
+      {
+        "key": "until-two-weeks",
+        "kind": "RECOVERY_TIMELINE",
+        "title": "Activity while the toe recovers",
+        "body": "After the first few days you can usually be a little more active. Do not play sport or do strenuous exercise for 2 weeks. Your practitioner tells you when you can return to normal activities, and that time may be different.",
+        "periodLabel": "Until two weeks",
+        "startDay": 4,
+        "endDay": 14
+      },
+      {
+        "key": "dressing",
+        "kind": "SITE_CARE",
+        "title": "Dressing",
+        "body": "Keep the dressing dry unless your practitioner has given you a different dressing plan. A chemical procedure and a stitched procedure are not cleaned the same way. Practitioner review placeholder. Your practitioner writes when the dressing is changed, what is used to clean the toe, and which shoes to wear. This guide does not set that plan."
+      },
+      {
+        "key": "later-nail-care",
+        "kind": "WHAT_TO_AVOID",
+        "title": "Cutting nails later",
+        "body": "When your practitioner says the toe has healed, try to cut toenails straight across and do not leave sharp edges. This is later care. It is not the instruction for the fresh wound."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "Pain and the look of the toe",
+        "body": "Pain and scarring of the toe can follow this surgery. How the toe looks depends on the procedure. Contact the practice if you are unsure whether what you see is expected."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Contact the practice if bleeding continues, if the wound looks infected, or if pain is more than you were told to expect. Infection of the wound, and infection in the bone under it, need assessment. The ingrown nail can also come back. Your practitioner tells you which of these need a same-day visit. Seek urgent care if you feel very unwell or if bleeding will not stop."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them for questions about this toe. If those details are missing, use the contact method you were given at the appointment."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if a clinician has told you to get emergency care, or if you are seriously unwell. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page is not an emergency service and it does not replace your practitioner."
+      }
+    ]
+  }
+}

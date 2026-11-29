@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Skin lesion excision",
+    "slug": "skin-lesion-excision",
+    "serviceCategory": "DERMATOLOGY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is a structure for a straightforward excision of a skin lesion, such as a mole, skin tag, cyst, or lipoma removed under local anaesthetic. Those operations often take about 15 to 25 minutes, and you can usually go home after a short while. It does not cover a skin graft, a flap, Mohs surgery, or a wide cancer excision. Closure is not the same for every wound. Stitches, skin glue, adhesive tape, and staples are different. Clinical review of this draft is still outstanding. Follow the instructions your doctor gave you. Those instructions take precedence over this page."
+      },
+      {
+        "key": "closure",
+        "kind": "CUSTOM",
+        "title": "How the wound was closed",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your doctor writes whether the wound was closed with stitches that need removal, stitches that dissolve, skin glue, adhesive tape, or staples. Do not follow the stitch advice below unless they say you have stitches."
+      },
+      {
+        "key": "activity",
+        "kind": "RESTRICTIONS",
+        "title": "Work and daily activity",
+        "body": "For the benign lesion operations described in public Australian information, people can often return to work the next day unless work will strain the stitches, and everyday activities are not usually restricted. That does not apply to every excision. Your doctor writes your own limit, including exercise, and whether the site needs to stay dry."
+      },
+      {
+        "key": "stitches",
+        "kind": "SITE_CARE",
+        "title": "If you have stitches",
+        "body": "Use this section only when your doctor confirms stitches were used. Keep them clean and dry, especially for the first 48 hours. After 48 hours you can wet the area gently and briefly, then pat it dry. Do not soak or swim until the stitches are removed or have dissolved. Do not pick at stitches or scabs. Use creams only if your doctor recommends them. Follow the dressing instructions you were given. Avoid activity that might reopen the wound. Removal is often after 5 to 10 days and depends on the site. Your doctor or nurse names the day. Dissolvable stitches often disappear within 1 to 2 weeks, and some take longer. In the first weeks the skin is still weaker than usual, and full strength takes months, so avoid strain on the area even after the stitches are gone."
+      },
+      {
+        "key": "other-closure",
+        "kind": "CUSTOM",
+        "title": "Glue, tape, or staples",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Skin glue and adhesive tape come off on their own. Staples are removed by a doctor or nurse. Your doctor writes which one you have, how to wash, and when it should be gone. This guide does not set that timetable."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "Pain, scar, and numbness",
+        "body": "Pain and a scar can follow removal of a skin lesion. A patch of numb skin can happen if small nerves in the skin are affected. The lump can come back. If testing shows a cancer, a further operation may be needed. Your doctor explains the result. This page does not interpret it."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Contact your doctor if redness spreads or gets worse, the wound opens, the area becomes more swollen or warm, there is discharge, pus, or a bad smell, pain does not improve, or you have a fever. Bleeding and a wound that fails to heal also need assessment. Seek urgent care if bleeding is heavy or you feel very unwell."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them for questions about this wound or the result. If those details are missing, use the contact method you were given at the appointment."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if bleeding will not stop or if a clinician has told you to get emergency care. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page is not an emergency service and it does not replace your doctor."
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Punch biopsy of a skin lesion",
+    "slug": "punch-biopsy-skin-lesion",
+    "serviceCategory": "DERMATOLOGY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is for a punch biopsy of a skin lesion. A punch biopsy removes a small piece of skin with a circular blade. It is usually done with local anaesthetic and often takes about 10 to 15 minutes. The opening may be closed with stitches or covered with a dressing. Your doctor tells you which one you have. A shave biopsy and an excisional biopsy are not covered, because their aftercare is not the same. Clinical review of this draft is still outstanding. Follow the instructions your doctor gave you. Those instructions take precedence over this page."
+      },
+      {
+        "key": "after-you-leave",
+        "kind": "IMMEDIATE_CARE",
+        "title": "After you leave",
+        "body": "You can usually go home after a short while. You should be able to return to work the next day unless you are told otherwise. The laboratory result is not ready for at least a few days. Your healthcare team arranges how you receive it."
+      },
+      {
+        "key": "bathing-and-exercise",
+        "kind": "RESTRICTIONS",
+        "title": "Bathing and exercise",
+        "body": "Do not have a hot bath for 2 to 3 days. Do not do strenuous exercise during the first week, and not until the biopsy area has healed. Your doctor may set a stricter limit for the place on your body."
+      },
+      {
+        "key": "stitches",
+        "kind": "SITE_CARE",
+        "title": "If you have stitches",
+        "body": "Use this section only if your doctor says the biopsy was closed with stitches. Keep the stitches clean and dry, especially for the first 48 hours. After 48 hours you can wet the area gently and briefly, then pat it dry straight away. Do not soak in a bath or swim until the stitches are removed or have dissolved. Do not pick at stitches or scabs. Use a cream or lotion only if your doctor recommends it. Follow the dressing instructions you were given. Avoid activity that might reopen the wound. Stitches are often removed after 5 to 10 days. The day depends on the wound and where it is, and your doctor or nurse names it. Dissolvable stitches are not removed. They often disappear within 1 to 2 weeks, and some take longer. If you have a dressing and no stitches, do not use this stitch plan."
+      },
+      {
+        "key": "dressing-only",
+        "kind": "CUSTOM",
+        "title": "If you have a dressing and no stitches",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your doctor writes how long the dressing stays on, when you may wash, and what to put on the site. A dressing-only punch biopsy is not cared for in the same way as a stitched one."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "Pain and scarring",
+        "body": "Pain can follow a punch biopsy. The site will scar. How noticeable the scar is varies. Usually there is little bleeding. More serious bleeding can happen and needs advice."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Contact your doctor if redness spreads or gets worse, the wound opens, the area becomes more swollen or warm, there is discharge, pus, or a bad smell, pain does not improve, or you have a fever. Bleeding that is more than a little, a wound that does not heal, and an allergic reaction also need assessment. Seek urgent care if bleeding is heavy or you feel very unwell."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them for questions about this biopsy. If those details are missing, use the contact method you were given at the appointment."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if bleeding will not stop or if a clinician has told you to get emergency care. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page is not an emergency service and it does not replace your doctor."
+      }
+    ]
+  }
+}

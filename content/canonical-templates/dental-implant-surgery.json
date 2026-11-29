@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Dental implant surgery",
+    "slug": "dental-implant-surgery",
+    "serviceCategory": "ORAL_SURGERY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is a structure for care after a dental implant is placed in the jaw. A dental implant is a metal screw, usually titanium, used in place of a tooth root. Treatment is usually done in stages over months, and more than one appointment is needed. About three months is a commonly described time for bone to grow around the implant. That is not a personal healing date. One-stage surgery, two-stage surgery, grafting, and a temporary tooth are not given separate completed instructions here. Clinical review of this draft is still outstanding. Follow the instructions your dental professional gave you. Those instructions take precedence over this page."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "What you may notice",
+        "body": "After the procedure you might have bruising, pain, swelling of the gums, swelling of the face, or bleeding from the gums. Ask your dental professional for advice if that happens. People do not all have the same amount of swelling or bleeding."
+      },
+      {
+        "key": "mouth-care",
+        "kind": "SITE_CARE",
+        "title": "Cleaning the mouth",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your dental professional writes how to clean the area. Their instructions might include using a mouthwash instead of a brush or floss for 2 to 3 weeks. That example is not your instruction until they name the product and the time."
+      },
+      {
+        "key": "eating",
+        "kind": "RESTRICTIONS",
+        "title": "Eating",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your dental professional may ask you to eat soft food while the surgery site is healing. They decide which foods, and for how long. This guide does not set a diet calendar."
+      },
+      {
+        "key": "medicines",
+        "kind": "MEDICATIONS",
+        "title": "Medicines",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Pain relief, and antibiotics if they are needed, are decided by your dental professional. This guide does not name a medicine or a dose."
+      },
+      {
+        "key": "implant-details",
+        "kind": "CUSTOM",
+        "title": "Details your practitioner adds",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your dental professional records anything that changes your care, such as a healing cap, a buried implant, a denture resting on the site, stitches, smoking advice, or when the crown, bridge, or denture is fitted."
+      },
+      {
+        "key": "after-healing",
+        "kind": "HOME_CARE_PLAN",
+        "title": "After your practitioner says the implant has healed",
+        "body": "Use this only after your dental professional says the implant has healed. It is not the care for the first days after surgery.",
+        "homeCareInstructions": [
+          {
+            "key": "daily-cleaning",
+            "title": "Clean the implant like your other teeth",
+            "body": "Brush your teeth and gums twice a day. Clean between the implant and the other teeth with floss, an interdental brush, or a water flosser, as your dental professional recommends."
+          },
+          {
+            "key": "check-ups",
+            "title": "Keep regular dental check-ups",
+            "body": "Have the reviews your dental professional recommends. If the gum or bone around the implant becomes swollen or inflamed, have it checked and treated."
+          }
+        ]
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Contact your dental professional if you are worried about bleeding, pain, swelling, or how the site looks. Possible problems with dental implants include infection, nerve damage, sinus problems, and injury to nearby teeth. Your dental professional tells you which of those concerns need a same-day call. If breathing becomes difficult, call triple zero (000)."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them for questions about this implant. If those details are missing, use the contact method you were given at the appointment."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if breathing is difficult, or if a clinician has told you to get emergency care. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page is not an emergency service and it does not replace your dental professional."
+      }
+    ]
+  }
+}

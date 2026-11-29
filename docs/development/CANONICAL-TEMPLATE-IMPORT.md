@@ -170,7 +170,9 @@ Import ends at step 4.
 
 ## Synthetic example
 
-`fixtures/canonical-template-import/example-physio.json` is placeholder copy for a Physiotherapy category. It is not clinical guidance. Future real drafts belong in `content/canonical-templates/`. That directory does not contain clinical templates yet.
+`fixtures/canonical-template-import/example-physio.json` is placeholder copy for a Physiotherapy category. It is not clinical guidance. Draft payloads for later review belong in `content/canonical-templates/`.
+
+That directory now holds eight Phase 3 candidates. They validate as `create` drafts. They are not approved clinical instructions. Do not apply the directory to production, and do not publish the drafts, until [the candidate inventory](../product/CLINICAL-TEMPLATE-CANDIDATES.md) records clinical review. A normal deploy does not import the directory.
 
 ```json
 {
