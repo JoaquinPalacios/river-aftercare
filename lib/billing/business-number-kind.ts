@@ -13,8 +13,7 @@ export function isBusinessNumberKind(
 /**
  * Billing setup shows one choice. A saved ABN selects ABN, including when an
  * older row also has an ACN. A saved ACN with no ABN selects ACN. Neither
- * selects None. `parseAustralianBusinessIdentity` still allows both values
- * for other callers; this helper does not change that rule.
+ * selects None. Billing setup stores only the selected identifier.
  */
 export function businessNumberKindFromSaved(input: {
   abn?: string | null;
