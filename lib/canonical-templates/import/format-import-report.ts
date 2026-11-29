@@ -51,7 +51,7 @@ export function formatCanonicalTemplateImportReport(
     ...listOrNone("Validation errors", report.validationErrors),
   ].filter((line): line is string => Boolean(line));
 
-  if (report.reviewNotice && report.outcome !== "applied") {
+  if (report.reviewNotice) {
     lines.push(report.reviewNotice);
   }
 

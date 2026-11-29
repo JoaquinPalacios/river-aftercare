@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Orthotic adaptation and home care",
+    "slug": "orthotic-home-care",
+    "serviceCategory": "PODIATRY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is home-care guidance for foot orthoses supplied by the practice. It is not a procedure guide and it is not a recovery timeline. Australian clinic leaflets do not use one wear-in timetable. Some increase wear by about an hour a day. Others start with a longer block of hours. This guide does not choose a timetable. Clinical review of this draft is still outstanding. Follow the wear plan your podiatrist gave you. That plan takes precedence over this page."
+      },
+      {
+        "key": "home-care",
+        "kind": "HOME_CARE_PLAN",
+        "title": "What your podiatrist completes",
+        "body": "Each item below is a heading for the practice. None of them is a completed wear schedule.",
+        "homeCareInstructions": [
+          {
+            "key": "wear-time",
+            "title": "Wear time",
+            "body": "Practitioner review placeholder. This is not a completed patient instruction. Your podiatrist writes how long to wear the orthoses on the first day, and how to increase that time. Do not follow a fixed hour-by-hour schedule from this page."
+          },
+          {
+            "key": "footwear",
+            "title": "Footwear",
+            "body": "Practitioner review placeholder. This is not a completed patient instruction. Your podiatrist writes which shoes to use, whether to remove the existing insole, and when the orthoses may be used for sport or longer walks."
+          },
+          {
+            "key": "skin-and-comfort",
+            "title": "Skin and comfort",
+            "body": "Practitioner review placeholder. This is not a completed patient instruction. Your podiatrist writes what to do if the orthoses rub, cause a blister, or cause pain in the feet, ankles, knees, hips, or back. Stop and contact the practice sooner if they have already told you to."
+          },
+          {
+            "key": "review",
+            "title": "Review",
+            "body": "Practitioner review placeholder. This is not a completed patient instruction. Your podiatrist writes when to come back, and what to do if you cannot wear the orthoses as planned."
+          }
+        ]
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them if the orthoses are uncomfortable or if you are unsure how to wear them. If those details are missing, use the contact method you were given when the orthoses were fitted."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Urgent concerns",
+        "body": "Orthotic discomfort is usually a reason to contact the practice, not an emergency. Call triple zero (000) if a clinician has told you to get emergency care, or if you are seriously unwell for another reason. For health advice when you are not sure, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page does not replace your podiatrist."
+      }
+    ]
+  }
+}

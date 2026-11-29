@@ -135,11 +135,15 @@ Turning a specialty on in public is `publiclyMarketed: true` on that catalogue e
 
 ## Phase 3 — template catalogue
 
-No clinical instructions are written in the foundation change. Existing section kinds are enough for a first library: introduction, immediate care, first day, recovery timeline, what is normal, pain, restrictions, medications, site care, what to avoid, warning signs, contact, and emergency. `HOME_CARE_PLAN` covers repeated home care. Do not add a section kind for these specialties.
+Phase 3 candidates are draft JSON in `content/clinical-review-pending/`. `content/canonical-templates/` has no JSON and is the directory a production import may sweep. The inventory is [CLINICAL-TEMPLATE-CANDIDATES.md](CLINICAL-TEMPLATE-CANDIDATES.md). They are not approved instructions. Local import can create a DRAFT. Publish and remote import refuse the eight slugs. Deploying the repository does not import them. Both release flags stay false. The ingrown toenail candidate has no day timeline. The minor eyelid candidate is deferred and incomplete.
+
+Existing section kinds are enough: introduction, immediate care, first day, recovery timeline, what is normal, pain, restrictions, medications, site care, what to avoid, warning signs, contact, and emergency. `HOME_CARE_PLAN` covers repeated home care. No section kind was added. No schema change was made.
+
+The landing pages keep their text pathway panels. Specialty Open Graph images are brand cards only. A phone screenshot of unreviewed clinical text is not a public asset.
 
 Prefer a short first library. Defer a candidate when the instructions depend on the drug, the device, or the individual operation.
 
-The product owner has approved this first-library scope for later planning. That is not approval of patient-facing wording. Do not write the instructions in the foundation change.
+The product owner approved this first-library scope for planning. That approval is not approval of patient-facing wording. The candidate wording now lives in the inventory above and remains clinically unreviewed.
 
 - Oral surgery: oral biopsy, and implant surgery.
 - Podiatry: ingrown toenail care, and orthotic home care.

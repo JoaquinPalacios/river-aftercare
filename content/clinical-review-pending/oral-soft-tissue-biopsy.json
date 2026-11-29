@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Oral soft-tissue biopsy",
+    "slug": "oral-soft-tissue-biopsy",
+    "serviceCategory": "ORAL_SURGERY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is for a soft-tissue biopsy inside the mouth, such as a sample from the lining of the mouth, the lip, or the tongue. It does not cover a biopsy of jaw bone, and it does not cover a biopsy taken during an examination of the voice box. An incisional biopsy and an excisional biopsy are not given separate completed instructions here, because gauze time, closure, mouthwash, and food limits are set by the treating practitioner. Clinical review of this draft is still outstanding. Follow the instructions your treating practitioner gave you. Those instructions take precedence over this page."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "What you may notice",
+        "body": "Recovery depends on the type of biopsy and where it was taken. Some discomfort or pain at the site can occur. Some bleeding can occur. Ask your practitioner for advice if you are worried. This is general information about biopsies. It is not a promise about how your mouth will feel."
+      },
+      {
+        "key": "gauze-and-bleeding",
+        "kind": "IMMEDIATE_CARE",
+        "title": "Gauze and bleeding",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner writes how long any gauze stays in place, and what to do if the site is still bleeding. Do not treat an injury first-aid leaflet as your biopsy instruction."
+      },
+      {
+        "key": "mouth-care",
+        "kind": "SITE_CARE",
+        "title": "Caring for the site",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner writes whether you rinse, which rinse you use, and when you start. A salt-water recipe and a medicated mouthwash are different instructions. This guide does not choose one."
+      },
+      {
+        "key": "eating-and-activity",
+        "kind": "RESTRICTIONS",
+        "title": "Eating and activity",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner writes which foods to avoid, such as food that is hot, sharp, or hard, and for how long. Your practitioner also writes when you can return to work, exercise, and your usual routine."
+      },
+      {
+        "key": "pain-relief",
+        "kind": "PAIN",
+        "title": "Pain relief",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner or pharmacist directs any pain relief. This guide does not name a medicine or a dose."
+      },
+      {
+        "key": "results-and-review",
+        "kind": "CUSTOM",
+        "title": "Results and review",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your practitioner tells you when to be seen again and how you will receive the laboratory result. Published Australian sources do not agree on one interval, so this guide does not state one."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Seek urgent care if bleeding is heavy or does not stop, pain is severe or getting worse, breathing is difficult, or you feel very unwell. Contact your practitioner if you have a fever, or if the site becomes increasingly red or swollen, or leaks fluid or pus. These are general biopsy warning signs. Your practitioner may add signs that apply to the place in your mouth. If their list differs, follow their list."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use them for questions about this biopsy. If those details are missing, use the contact method you were given at the appointment."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if breathing is difficult, or if a clinician has told you to get emergency care. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. A nurse is available 24 hours a day. This page is not an emergency service and it does not replace your treating practitioner."
+      }
+    ]
+  }
+}

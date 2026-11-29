@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Minor eyelid procedure",
+    "slug": "minor-eyelid-procedure",
+    "serviceCategory": "OPHTHALMOLOGY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "This guide is not complete",
+        "body": "This draft is not a completed aftercare guide. “Minor eyelid procedure” is too broad to share one set of instructions. Incision of a chalazion, removal of a small eyelid lesion, and operations that change the eyelid position or the appearance of the eyelid do not have the same wound care, drops, or activity limits. No single Australian government aftercare page for one of those operations was confirmed for this draft. A stye self-care page is not aftercare for an operation and is not used here. Clinical review of this draft is still outstanding. Follow only the instructions your eye specialist gave you for the operation you had."
+      },
+      {
+        "key": "which-procedure",
+        "kind": "CUSTOM",
+        "title": "Which operation you had",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes the operation name. Do not use this page until that name is written and the sections below have been replaced."
+      },
+      {
+        "key": "wound-care",
+        "kind": "SITE_CARE",
+        "title": "Wound care",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes how to clean the eyelid, whether to use an ointment, and how long any dressing stays on."
+      },
+      {
+        "key": "drops",
+        "kind": "MEDICATIONS",
+        "title": "Drops or ointment",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes any drop or ointment, which eye, and for how long. This guide does not name a medicine or a dose."
+      },
+      {
+        "key": "activity",
+        "kind": "RESTRICTIONS",
+        "title": "Activity",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes whether you may drive, bend, lift, exercise, or wear contact lenses, and when."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "Warning signs",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes the warning signs for your operation. Do not borrow the warning signs from a cataract guide and treat them as eyelid-surgery advice."
+      },
+      {
+        "key": "review-visit",
+        "kind": "CUSTOM",
+        "title": "Review visit",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes when you are seen again and how stitches, if any, are managed."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice. Use the contact method your eye specialist gave you. If this guide has not been completed for your operation, contact the practice before relying on it."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "Call triple zero (000) and ask for an ambulance if a clinician has told you to get emergency care, or if you are seriously unwell. If you need health advice and you are not sure where to go, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This incomplete page does not list operation-specific emergencies."
+      }
+    ]
+  }
+}

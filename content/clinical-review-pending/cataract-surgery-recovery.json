@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "mode": "create",
+  "template": {
+    "title": "Cataract surgery recovery",
+    "slug": "cataract-surgery-recovery",
+    "serviceCategory": "OPHTHALMOLOGY"
+  },
+  "revision": {
+    "sections": [
+      {
+        "key": "introduction",
+        "kind": "INTRODUCTION",
+        "title": "About this guide",
+        "body": "This draft is a structure for recovery after cataract surgery on one eye. The cloudy lens is replaced with an artificial lens. The operation is usually a day procedure and often takes less than 30 minutes. Drop regimens and activity limits vary between surgeons, so this guide does not set them. Clinical review of this draft is still outstanding. Follow the instructions your eye specialist gave you. Those instructions take precedence over this page. A carer may read this page with you."
+      },
+      {
+        "key": "leaving-hospital",
+        "kind": "IMMEDIATE_CARE",
+        "title": "Leaving on the day",
+        "body": "You do not usually stay overnight. Someone needs to take you home. Your doctor may place a pad over the operated eye. You might have some pain or discomfort. Tell a nurse or doctor so they can advise on pain relief. This guide does not name a pain medicine or a dose."
+      },
+      {
+        "key": "eye-drops",
+        "kind": "MEDICATIONS",
+        "title": "Eye drops",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. You will be given eye drops to use at home. Your eye specialist writes the name of each drop, which eye, how many times a day, and how many days or weeks. This guide does not contain a drop chart. Do not stop, swap, or add a drop because of something you read elsewhere."
+      },
+      {
+        "key": "activity",
+        "kind": "RESTRICTIONS",
+        "title": "Driving, rubbing, and usual activities",
+        "body": "Do not drive until your vision has returned to normal. Your eye specialist confirms when that is. For a few weeks, avoid rubbing the eye. Ask your eye specialist when you can return to your usual activities, including washing, bending, lifting, and exercise. If both eyes need surgery, they are usually treated on separate days, sometimes weeks apart."
+      },
+      {
+        "key": "what-to-expect",
+        "kind": "WHAT_IS_NORMAL",
+        "title": "Vision after surgery",
+        "body": "Many people see more clearly within hours, but that is not true for everyone. Your eye specialist tells you what to expect for your eye. This page does not predict your vision."
+      },
+      {
+        "key": "shield-and-reviews",
+        "kind": "CUSTOM",
+        "title": "Shield, pad, and reviews",
+        "body": "Practitioner review placeholder. This is not a completed patient instruction. Your eye specialist writes whether you wear a pad or a shield, including at night, and the date of your next check."
+      },
+      {
+        "key": "warning-signs",
+        "kind": "WARNING_SIGNS",
+        "title": "When to get help",
+        "body": "Problems are uncommon. They can include bleeding, infection, or damage to the eye. Contact your eye specialist or go to the emergency department if the eye becomes red and painful, fluid comes from the eye, or your sight gets worse. Do not wait for a routine appointment if one of those happens."
+      },
+      {
+        "key": "contact-practice",
+        "kind": "CONTACT_PRACTICE",
+        "title": "Contact the practice",
+        "body": "The phone number and hours on this page belong to the practice, including the after-hours number if the practice has published one. Use them for questions about this eye. If those details are missing, use the contact method you were given before you left."
+      },
+      {
+        "key": "emergency",
+        "kind": "EMERGENCY",
+        "title": "Emergency",
+        "body": "If the eye is red and painful, fluid is coming from it, or your sight is getting worse, contact your eye specialist or go to the emergency department. Call triple zero (000) and ask for an ambulance if you are told to, or if you cannot safely get to care. For health advice when you are not sure, you can call healthdirect on 1800 022 222. In Victoria this line is also known as NURSE-ON-CALL. This page is not an emergency service and it does not replace your eye specialist."
+      }
+    ]
+  }
+}
