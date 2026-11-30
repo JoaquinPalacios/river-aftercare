@@ -171,17 +171,25 @@ describe("clinic portal pages", () => {
     expect(createPage).toContain(
       "Start from a template, or create a custom guide for this demo."
     );
+    expect(createPage).toContain("Create a custom guide for this demo.");
     expect(createPage).toContain(
       "Start from a published template, or create a custom guide for this practice."
     );
+    expect(createPage).toContain("Create a custom guide for this practice.");
+    expect(createPage).toContain("templates.length === 0");
     expect(form).toContain("Start from a template");
     expect(form).not.toContain("Start from a reviewed template");
     expect(form).toContain("Sample template");
     expect(form).toContain("Published template");
     expect(form).not.toContain("Reviewed template");
     expect(form).toContain("sample template, then adapt it for this demo.");
-    expect(form).toContain("No published templates are available yet.");
-    expect(form).toContain("No sample templates are available yet.");
+    expect(form).toContain(
+      "No published template is available for this practice. Create a custom guide. Your practice writes that content."
+    );
+    expect(form).toContain(
+      "No sample template is available for this demo. Create a custom guide. This demo writes that content."
+    );
+    expect(form).not.toContain("available yet");
     expect(form).not.toContain("clinically approved");
     expect(form).not.toContain("clinically reviewed");
     expect(form).not.toContain("Canonical template");

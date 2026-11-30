@@ -277,8 +277,9 @@ describe("create guide from template pending state", () => {
     });
 
     expect(container.textContent).toContain(
-      "No published templates are available yet."
+      "No published template is available for this practice. Create a custom guide. Your practice writes that content."
     );
+    expect(container.textContent).not.toContain("available yet");
     expect(container.textContent).not.toContain(
       "Assign a service to at least one site"
     );

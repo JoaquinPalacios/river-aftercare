@@ -23,6 +23,7 @@ import {
   serviceCategoryLabel,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
+import { ORAL_SURGERY_EMPTY_LIBRARY } from "@/lib/marketing/oral-surgery-availability";
 
 const initialState: GuideActionState = {};
 
@@ -125,8 +126,11 @@ export function CreateGuideForm({
         ) : templates.length === 0 ? (
           <p className="mt-4 text-sm text-staff-muted">
             {isDemoTenant
-              ? "No sample templates are available yet."
-              : "No published templates are available yet."}
+              ? "No sample template is available for this demo. Create a custom guide. This demo writes that content."
+              : serviceCategories.length === 1 &&
+                  serviceCategories[0] === "ORAL_SURGERY"
+                ? ORAL_SURGERY_EMPTY_LIBRARY
+                : "No published template is available for this practice. Create a custom guide. Your practice writes that content."}
           </p>
         ) : (
           <>

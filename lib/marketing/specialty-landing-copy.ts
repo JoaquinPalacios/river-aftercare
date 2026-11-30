@@ -1,4 +1,8 @@
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
+import {
+  ORAL_SURGERY_POSITIONING,
+  ORAL_SURGERY_TEMPLATE_DISCLOSURE,
+} from "@/lib/marketing/oral-surgery-availability";
 import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 
@@ -74,7 +78,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   },
   solution: {
     h2: "One branded page for the instructions you already give",
-    body: `${PRODUCT_NAME} turns the postoperative instructions your practice approves into a branded web page. Patients reopen that page from the same link or QR code. Your logo, colours, wording and contact details stay together.`,
+    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} turns the postoperative instructions your practice approves into a branded web page. Patients reopen that page from the same link or QR code. Your logo, colours, wording and contact details stay together.`,
     benefits: [
       {
         title: "Written for this practice",
@@ -105,14 +109,14 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
       "practice contact and escalation details",
     ],
     boundary: `${PRODUCT_NAME} publishes the instructions your practice writes or approves. It does not decide clinical care, and it is not a substitute for urgent contact with the practice or emergency services.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} Oral surgery template availability is confirmed during onboarding. This is separate from routine dental aftercare. If no suitable template is available, your practice can publish its own approved instructions within its plan.`,
+    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${ORAL_SURGERY_TEMPLATE_DISCLOSURE} This is separate from routine dental aftercare.`,
   },
   workflow: {
     h2: "From approved instructions to a page patients can reopen",
     steps: [
       {
         title: "Prepare the instructions",
-        body: `Start from an available ${PRODUCT_NAME} template, or from instructions your practice has already approved.`,
+        body: "Start from the postoperative instructions your practice has already approved.",
       },
       {
         title: "Adapt them to the practice",
@@ -168,9 +172,8 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
           "Yes, within your plan. Essential and Practice use the same editor. Your practice remains responsible for the clinical content it publishes.",
       },
       {
-        question: "Are oral surgery templates already available?",
-        answer:
-          "Template availability is confirmed during onboarding. A template is not implied by this page. If none is available yet, your practice can publish its own approved instructions within its plan.",
+        question: "Are ready-made oral surgery templates available?",
+        answer: `No. ${ORAL_SURGERY_TEMPLATE_DISCLOSURE}`,
       },
       {
         question: `Does ${PRODUCT_NAME} tell a patient how to recover?`,
