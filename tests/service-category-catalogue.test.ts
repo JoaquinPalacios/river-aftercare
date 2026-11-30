@@ -36,8 +36,9 @@ import { CLINIC_VERTICAL_PATHS } from "@/lib/marketing/clinic-verticals";
 import { buildMarketingSitemap } from "@/lib/seo/sitemap";
 import { MARKETING_SEO_PATHS } from "@/lib/seo/types";
 
-const ORIGINAL = [
+const RELEASED = [
   "DENTAL",
+  "ORAL_SURGERY",
   "PHYSIOTHERAPY",
   "CHIROPRACTIC",
   "COSMETIC_AESTHETIC",
@@ -49,6 +50,8 @@ const ADDED = [
   "DERMATOLOGY",
   "OPHTHALMOLOGY",
 ] as const;
+
+const UNRELEASED = ["PODIATRY", "DERMATOLOGY", "OPHTHALMOLOGY"] as const;
 
 describe("practice specialty catalogue", () => {
   it("keeps the original identifiers and labels and appends four specialties", () => {
@@ -98,10 +101,10 @@ describe("practice specialty catalogue", () => {
     expect(SERVICE_CATEGORY_GROUP_LABELS.ALLIED_HEALTH).toBe("Allied health");
   });
 
-  it("offers only the original four for onboarding and public marketing", () => {
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...ORIGINAL]);
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...ORIGINAL]);
-    for (const category of ORIGINAL) {
+  it("offers the original four and oral surgery for onboarding and public marketing", () => {
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
+    for (const category of RELEASED) {
       expect(isCommerciallySelectableServiceCategory(category)).toBe(true);
       expect(isPubliclyMarketedServiceCategory(category)).toBe(true);
       expect(MARKETING_SEO_PATHS).toContain(
@@ -111,7 +114,7 @@ describe("practice specialty catalogue", () => {
         serviceCategoryDefinition(category).marketingPath
       );
     }
-    for (const category of ADDED) {
+    for (const category of UNRELEASED) {
       expect(isCommerciallySelectableServiceCategory(category)).toBe(false);
       expect(isPubliclyMarketedServiceCategory(category)).toBe(false);
       const path = serviceCategoryDefinition(category).marketingPath;
@@ -122,8 +125,8 @@ describe("practice specialty catalogue", () => {
       origin: "https://riveraftercare.com.au",
     }).map((entry) => entry.url);
     expect(urls).toContain("https://riveraftercare.com.au/dental");
+    expect(urls).toContain("https://riveraftercare.com.au/oral-surgery");
     expect(urls).toContain("https://riveraftercare.com.au/cosmetic-clinics");
-    expect(urls).not.toContain("https://riveraftercare.com.au/oral-surgery");
     expect(urls).not.toContain("https://riveraftercare.com.au/podiatry");
     expect(urls).not.toContain("https://riveraftercare.com.au/dermatology");
     expect(urls).not.toContain("https://riveraftercare.com.au/ophthalmology");
@@ -142,7 +145,7 @@ describe("practice specialty catalogue", () => {
       ownerName: "River Owner",
       practiceName: "River Practice",
       slug: "specialty-gate",
-      serviceCategories: ["ORAL_SURGERY"],
+      serviceCategories: ["PODIATRY"],
       commercialPlan: "ESSENTIAL",
       billingInterval: "MONTHLY",
     });
@@ -155,10 +158,25 @@ describe("practice specialty catalogue", () => {
       },
     });
 
-    const clinic = createOperatorClinicSchema.safeParse({
-      name: "Harbour Oral Surgery",
-      slug: "harbour-oral",
+    const oral = validateRegistrationInput({
+      email: "specialty-gate@example.test",
+      password: "registration-secret-1",
+      ownerName: "River Owner",
+      practiceName: "River Practice",
+      slug: "specialty-gate",
       serviceCategories: ["ORAL_SURGERY"],
+      commercialPlan: "ESSENTIAL",
+      billingInterval: "MONTHLY",
+    });
+    expect(oral.ok).toBe(true);
+    if (oral.ok) {
+      expect(oral.value.serviceCategories).toEqual(["ORAL_SURGERY"]);
+    }
+
+    const clinic = createOperatorClinicSchema.safeParse({
+      name: "Harbour Foot Clinic",
+      slug: "harbour-foot",
+      serviceCategories: ["PODIATRY"],
     });
     expect(clinic.success).toBe(false);
     if (!clinic.success) {
@@ -166,6 +184,13 @@ describe("practice specialty catalogue", () => {
         OPERATOR_CLINIC_CATEGORY_INVALID_MESSAGE
       );
     }
+    expect(
+      createOperatorClinicSchema.safeParse({
+        name: "Harbour Oral Surgery",
+        slug: "harbour-oral",
+        serviceCategories: ["ORAL_SURGERY"],
+      }).success
+    ).toBe(true);
 
     expect(
       siteServiceCategoriesSchema.safeParse({
@@ -245,7 +270,9 @@ describe("practice specialty catalogue", () => {
       "DERMATOLOGY",
       "OPHTHALMOLOGY",
     ]);
-    for (const category of APPENDED_SERVICE_CATEGORIES) {
+    expect(isCommerciallySelectableServiceCategory("ORAL_SURGERY")).toBe(true);
+    expect(isPubliclyMarketedServiceCategory("ORAL_SURGERY")).toBe(true);
+    for (const category of UNRELEASED) {
       expect(isCommerciallySelectableServiceCategory(category)).toBe(false);
       expect(isPubliclyMarketedServiceCategory(category)).toBe(false);
     }
@@ -256,7 +283,7 @@ describe("practice specialty catalogue", () => {
       )
     ).toEqual({
       ok: true,
-      categories: ["ORAL_SURGERY", "PHYSIOTHERAPY", "PODIATRY"],
+      categories: ["PHYSIOTHERAPY", "PODIATRY"],
     });
     expect(
       mergeSiteServiceCategoryEdit(["DENTAL"], ["DENTAL", "CHIROPRACTIC"])
@@ -266,8 +293,11 @@ describe("practice specialty catalogue", () => {
       categories: ["DERMATOLOGY"],
     });
     expect(
-      mergeSiteServiceCategoryEdit(["DENTAL", "ORAL_SURGERY"], ["DENTAL"]).ok
-    ).toBe(false);
+      mergeSiteServiceCategoryEdit(["DENTAL", "ORAL_SURGERY"], ["DENTAL"])
+    ).toEqual({
+      ok: true,
+      categories: ["DENTAL", "ORAL_SURGERY"],
+    });
     expect(
       mergeSiteServiceCategoryEdit(["OPHTHALMOLOGY"], ["OPHTHALMOLOGY"]).ok
     ).toBe(false);

@@ -213,6 +213,7 @@ describe("create clinic slug", () => {
     ];
     expect(boxes.map((box) => box.value)).toEqual([
       "DENTAL",
+      "ORAL_SURGERY",
       "PHYSIOTHERAPY",
       "CHIROPRACTIC",
       "COSMETIC_AESTHETIC",
@@ -223,8 +224,8 @@ describe("create clinic slug", () => {
 
     setValue(name(), "Harbour Dental");
     act(() => {
-      boxes[0]?.click();
-      boxes[3]?.click();
+      boxes.find((box) => box.value === "DENTAL")?.click();
+      boxes.find((box) => box.value === "COSMETIC_AESTHETIC")?.click();
     });
     await submit();
 

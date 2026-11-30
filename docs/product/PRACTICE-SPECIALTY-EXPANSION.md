@@ -26,7 +26,7 @@ Display order is the catalogue order. PostgreSQL stores the original four first,
 | Identifier           | Label                | Group                | Planned path        | Selectable | Marketed |
 | -------------------- | -------------------- | -------------------- | ------------------- | ---------- | -------- |
 | `DENTAL`             | Dental               | Dental & oral health | `/dental`           | yes        | yes      |
-| `ORAL_SURGERY`       | Oral surgery         | Dental & oral health | `/oral-surgery`     | no         | no       |
+| `ORAL_SURGERY`       | Oral surgery         | Dental & oral health | `/oral-surgery`     | yes        | yes      |
 | `PHYSIOTHERAPY`      | Physiotherapy        | Allied health        | `/physiotherapy`    | yes        | yes      |
 | `CHIROPRACTIC`       | Chiropractic         | Allied health        | `/chiropractic`     | yes        | yes      |
 | `PODIATRY`           | Podiatry             | Allied health        | `/podiatry`         | no         | no       |
@@ -80,7 +80,7 @@ Before that point, the deployment already in Production can keep serving a migra
 
 ## Phase 2 — marketing and SEO
 
-Implemented. The four routes exist. Both release flags stay false, so the public site still presents the original four specialties.
+Implemented. The four routes exist. Oral surgery is publicly marketed. Podiatry, Dermatology, and Ophthalmology stay unpublished.
 
 ### Routes
 
@@ -285,7 +285,7 @@ Both flags stay false in this change. The four combinations, from the catalogue 
 
 | commerciallySelectable | publiclyMarketed | What a visitor gets                                                                                                                                                             |
 | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of the four new specialties.                                                                           |
+| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of Podiatry, Dermatology, and Ophthalmology.                                                           |
 | true                   | false            | Onboarding can store the specialty. The public page stays 404. Use this only when the empty library and the registration form are acceptable without a public page.             |
 | false                  | true             | The page is public, but a new clinic cannot select the specialty. A marketing visitor can be offered a plan and then be unable to classify the clinic. Avoid this for a launch. |
 | true                   | true             | Public page and new selection. Still does not publish clinical templates.                                                                                                       |
@@ -294,12 +294,12 @@ Recommended sequence for one specialty, after clinical review and product-owner 
 
 ### Empty library
 
-A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. The guide form says "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. The landing pages say template availability is confirmed during onboarding and that the practice can publish its own approved instructions. The Oral surgery workflow step starts from the instructions the practice has already approved. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. Whether a specialty can launch without an approved library is a product-owner decision. Phase 4B prepares that decision and does not make it. The runbook is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md).
+A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. The guide form says "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. The landing pages say template availability is confirmed during onboarding and that the practice can publish its own approved instructions. The Oral surgery workflow step starts from the instructions the practice has already approved. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. Oral surgery launches as practitioner-authored publishing. Ready-made oral surgery templates stay unavailable, and the runbook does not promise a date. The runbook is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md).
 
-## Phase 4B — Oral surgery release candidate
+## Phase 4B.1 — Oral surgery commercial activation
 
-Oral surgery is the proposed first commercial specialty. Both release flags stay false in the repository. Podiatry, Dermatology, and Ophthalmology stay off. All eight clinical holds stay. No schema, price, trial, entitlement, or Stripe change.
+Oral surgery is commercially selectable and publicly marketed. Podiatry, Dermatology, and Ophthalmology stay off. All eight clinical holds stay. No schema, price, trial, entitlement, or Stripe change.
 
 Essential can publish up to 2 original custom guides with an empty Oral surgery library. Practice can publish up to 30. The matching editable-template places stay unused until a canonical template is published. That is a commercial limitation, not a reason to change the allowances.
 
-The recommended launch shape, after the product owner accepts a launch without a reviewed template, is one deployment that sets both Oral surgery flags. Marketing the page while it is not selectable is the combination to avoid. A selectable-only deployment is a quiet production check, not the public launch. Isolated verification of all four combinations happens before that deployment. The flags in this commit stay off until that authorisation. Technical readiness, commercial authorisation, and clinical approval are separate. The runbook records the checks and the rollback.
+Both flags are true in the same commit. Marketing the page while it is not selectable remains the combination to avoid. Technical readiness, the product owner's merge of this activation, and clinical approval stay separate. The runbook records the checks, the deployment that has not happened yet, and the rollback.

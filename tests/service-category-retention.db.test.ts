@@ -143,7 +143,7 @@ describeDb(
           {
             clinicSiteId: practice.site.id,
             clinicId: practice.clinicId,
-            serviceCategory: "ORAL_SURGERY",
+            serviceCategory: "PODIATRY",
           },
         ],
       });
@@ -152,7 +152,7 @@ describeDb(
         replaceClinicSiteServiceCategories({
           clinicId: practice.clinicId,
           siteId: practice.site.id,
-          serviceCategories: ["DENTAL", "PODIATRY"],
+          serviceCategories: ["DENTAL", "DERMATOLOGY"],
         })
       ).rejects.toMatchObject({
         code: "invalid",
@@ -160,7 +160,7 @@ describeDb(
       });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["DENTAL", "ORAL_SURGERY"]);
+      ).toEqual(["DENTAL", "PODIATRY"]);
 
       await replaceClinicSiteServiceCategories({
         clinicId: practice.clinicId,
@@ -169,7 +169,16 @@ describeDb(
       });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["ORAL_SURGERY", "PHYSIOTHERAPY"]);
+      ).toEqual(["PHYSIOTHERAPY", "PODIATRY"]);
+
+      await replaceClinicSiteServiceCategories({
+        clinicId: practice.clinicId,
+        siteId: practice.site.id,
+        serviceCategories: ["ORAL_SURGERY"],
+      });
+      expect(
+        (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
+      ).toEqual(["ORAL_SURGERY", "PODIATRY"]);
 
       await replaceClinicSiteServiceCategories({
         clinicId: practice.clinicId,
@@ -178,7 +187,7 @@ describeDb(
       });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["ORAL_SURGERY"]);
+      ).toEqual(["PODIATRY"]);
 
       await expect(
         replaceClinicSiteServiceCategories({
@@ -189,7 +198,7 @@ describeDb(
       ).rejects.toMatchObject({ code: "not_found" });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["ORAL_SURGERY"]);
+      ).toEqual(["PODIATRY"]);
       expect(await categoriesOf(other.site.id)).toEqual([]);
     });
 
@@ -247,6 +256,11 @@ describeDb(
             clinicSiteId: practice.site.id,
             clinicId: practice.clinicId,
             serviceCategory: "ORAL_SURGERY",
+          },
+          {
+            clinicSiteId: practice.site.id,
+            clinicId: practice.clinicId,
+            serviceCategory: "PODIATRY",
           },
         ],
       });
@@ -324,7 +338,7 @@ describeDb(
       ).rejects.toMatchObject({ code: "conflict" });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["DENTAL", "ORAL_SURGERY"]);
+      ).toEqual(["DENTAL", "ORAL_SURGERY", "PODIATRY"]);
 
       await db().practiceGuidePlacement.updateMany({
         where: { practiceGuideId: dental.id, clinicId: practice.clinicId },
@@ -333,7 +347,7 @@ describeDb(
       await replaceClinicSiteServiceCategories({
         clinicId: practice.clinicId,
         siteId: practice.site.id,
-        serviceCategories: ["CHIROPRACTIC"],
+        serviceCategories: ["CHIROPRACTIC", "ORAL_SURGERY"],
       });
       expect(
         (await categoriesOf(practice.site.id)).map((row) => [
@@ -343,6 +357,7 @@ describeDb(
       ).toEqual([
         ["ORAL_SURGERY", practice.clinicId],
         ["CHIROPRACTIC", practice.clinicId],
+        ["PODIATRY", practice.clinicId],
       ]);
 
       const publishedOral = await db().practiceGuide.findFirstOrThrow({
@@ -362,6 +377,7 @@ describeDb(
       expect(listed.serviceCategories).toEqual([
         "ORAL_SURGERY",
         "CHIROPRACTIC",
+        "PODIATRY",
       ]);
       expect(listed.templates.map((template) => template.id)).toContain(
         `${PREFIX}_oral_tpl`
@@ -388,10 +404,11 @@ describeDb(
 
       await assignPrimarySiteServiceCategories(db(), practice.clinicId, [
         "DENTAL",
+        "ORAL_SURGERY",
       ]);
       expect(
         (await categoriesOf(practice.site.id)).map((row) => row.serviceCategory)
-      ).toEqual(["DENTAL", "ORAL_SURGERY"]);
+      ).toEqual(["DENTAL", "ORAL_SURGERY", "PODIATRY"]);
 
       await replaceClinicSiteServiceCategories({
         clinicId: group.clinicId,
@@ -453,7 +470,7 @@ describeDb(
         bookingUrl: null,
         emergencyInstructions: null,
         serviceCategories: [
-          "ORAL_SURGERY",
+          "PODIATRY",
         ] as unknown as CreateSiteInput["serviceCategories"],
       };
       await expect(

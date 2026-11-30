@@ -126,20 +126,11 @@ describeDb("specialty candidate draft import", () => {
     });
     await ensurePrimarySiteForClinic(prisma, CLINIC_ID);
     await expect(
-      assignPrimarySiteServiceCategories(prisma, CLINIC_ID, ["ORAL_SURGERY"])
+      assignPrimarySiteServiceCategories(prisma, CLINIC_ID, ["PODIATRY"])
     ).rejects.toThrow(SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE);
-
-    const site = await prisma.clinicSite.findFirstOrThrow({
-      where: { clinicId: CLINIC_ID },
-      select: { id: true },
-    });
-    await prisma.clinicSiteServiceCategory.create({
-      data: {
-        clinicSiteId: site.id,
-        clinicId: CLINIC_ID,
-        serviceCategory: "ORAL_SURGERY",
-      },
-    });
+    await assignPrimarySiteServiceCategories(prisma, CLINIC_ID, [
+      "ORAL_SURGERY",
+    ]);
 
     const listed = await listCanonicalGuideTemplates(CLINIC_ID);
     expect(listed.serviceCategories).toContain("ORAL_SURGERY");

@@ -33,6 +33,7 @@ export const ROBOTS_ALLOW_PUBLIC = [
   "/terms",
   "/clinics",
   "/dental",
+  "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
   "/cosmetic-clinics",

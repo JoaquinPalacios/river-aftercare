@@ -25,33 +25,34 @@ import { buildLlmsTxt } from "@/lib/seo/llms-txt";
 import { resolveMarketingSeo } from "@/lib/seo/resolve-marketing-seo";
 import { buildMarketingSitemap } from "@/lib/seo/sitemap";
 
-const UNRELEASED = [
+const NEW_LANDINGS = [
   "/oral-surgery",
   "/podiatry",
   "/dermatology",
   "/ophthalmology",
 ] as const;
 
+const UNRELEASED = ["/podiatry", "/dermatology", "/ophthalmology"] as const;
+
+const RELEASED = [
+  "DENTAL",
+  "ORAL_SURGERY",
+  "PHYSIOTHERAPY",
+  "CHIROPRACTIC",
+  "COSMETIC_AESTHETIC",
+] as const;
+
 describe("specialty marketing release gate", () => {
-  it("keeps both release flags off for the four new specialties", () => {
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([
-      "DENTAL",
-      "PHYSIOTHERAPY",
-      "CHIROPRACTIC",
-      "COSMETIC_AESTHETIC",
-    ]);
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([
-      "DENTAL",
-      "PHYSIOTHERAPY",
-      "CHIROPRACTIC",
-      "COSMETIC_AESTHETIC",
-    ]);
+  it("markets and selects oral surgery and keeps the other three unreleased", () => {
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
+    expect(CLINIC_VERTICAL_PATHS).toContain("/oral-surgery");
     for (const path of UNRELEASED) {
       expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
       expect(VERTICAL_LANDINGS[path].hero.h1.length).toBeGreaterThan(10);
     }
     expect(
-      new Set(UNRELEASED.map((path) => VERTICAL_LANDINGS[path].hero.h1)).size
+      new Set(NEW_LANDINGS.map((path) => VERTICAL_LANDINGS[path].hero.h1)).size
     ).toBe(4);
     expect(VERTICAL_LANDINGS["/oral-surgery"].hero.h1).toBe(
       "Postoperative instructions patients can reopen after they leave."
@@ -69,15 +70,18 @@ describe("specialty marketing release gate", () => {
     expect(
       directory.groups.map((group) => group.items.map((item) => item.label))
     ).toEqual([
-      ["Dental"],
+      ["Dental", "Oral surgery"],
       ["Physiotherapy", "Chiropractic"],
       ["Cosmetic & aesthetic"],
     ]);
     expect(directory.items.map((item) => item.href)).toEqual([
       ...CLINIC_VERTICAL_PATHS,
     ]);
-    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).not.toContain(
+    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).toContain(
       "Oral surgery"
+    );
+    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).not.toContain(
+      "Podiatry"
     );
   });
 
@@ -120,20 +124,20 @@ describe("specialty marketing release gate", () => {
   });
 
   it("lets a marketed specialty appear without making it commercially selectable", () => {
-    const marketedOralSurgery = SERVICE_CATEGORY_CATALOGUE.map((item) =>
-      item.id === "ORAL_SURGERY"
+    const marketedPodiatry = SERVICE_CATEGORY_CATALOGUE.map((item) =>
+      item.id === "PODIATRY"
         ? { ...item, publiclyMarketed: true, commerciallySelectable: false }
         : item
     );
-    const directory = specialtyDirectory("/", "public", marketedOralSurgery);
-    expect(directory.items.map((item) => item.href)).toContain("/oral-surgery");
+    const directory = specialtyDirectory("/", "public", marketedPodiatry);
+    expect(directory.items.map((item) => item.href)).toContain("/podiatry");
     const registration = validateRegistrationInput({
-      email: "oral-surgery-gate@example.test",
+      email: "podiatry-gate@example.test",
       password: "registration-secret-1",
       ownerName: "River Owner",
-      practiceName: "Harbour Oral Surgery",
-      slug: "harbour-oral",
-      serviceCategories: ["ORAL_SURGERY"],
+      practiceName: "Harbour Podiatry",
+      slug: "harbour-podiatry",
+      serviceCategories: ["PODIATRY"],
       commercialPlan: "ESSENTIAL",
       billingInterval: "MONTHLY",
     });
@@ -152,8 +156,8 @@ describe("specialty marketing release gate", () => {
       (item) => item.id === "ORAL_SURGERY"
     );
     expect(oral).toMatchObject({
-      commerciallySelectable: false,
-      publiclyMarketed: false,
+      commerciallySelectable: true,
+      publiclyMarketed: true,
     });
 
     const hidden = specialtyDirectory(
@@ -201,32 +205,62 @@ describe("specialty marketing release gate", () => {
   });
 
   it("keeps an indexing override from publishing an unreleased specialty", () => {
-    const resolved = resolveMarketingSeo({
+    const released = resolveMarketingSeo({
+      path: "/oral-surgery",
+      origin: "https://riveraftercare.com.au",
+    });
+    expect(released.robots).toEqual({ index: true, follow: true });
+    expect(released.canonicalUrl).toBe(
+      "https://riveraftercare.com.au/oral-surgery"
+    );
+    expect(released.title).toBe(
+      "Oral Surgery Aftercare Software | River Aftercare"
+    );
+    expect(released.social.imagePath).toBe("/marketing/og/oral-surgery.png");
+
+    const noindex = resolveMarketingSeo({
       path: "/oral-surgery",
       origin: "https://riveraftercare.com.au",
       page: {
         path: "/oral-surgery",
         ...marketingPageSeoFields("/oral-surgery"),
+        index: false,
+        follow: true,
+        updatedAt: null,
+      },
+    });
+    expect(noindex.robots.index).toBe(false);
+    expect(noindex.canonicalUrl).toBe(
+      "https://riveraftercare.com.au/oral-surgery"
+    );
+
+    const held = resolveMarketingSeo({
+      path: "/podiatry",
+      origin: "https://riveraftercare.com.au",
+      page: {
+        path: "/podiatry",
+        ...marketingPageSeoFields("/podiatry"),
         index: true,
         follow: true,
         updatedAt: null,
       },
     });
-    expect(resolved.robots.index).toBe(false);
-    expect(resolved.canonicalUrl).toBe(
-      "https://riveraftercare.com.au/oral-surgery"
-    );
-    expect(resolved.title).toBe(
-      "Oral Surgery Aftercare Software | River Aftercare"
-    );
+    expect(held.robots.index).toBe(false);
 
     const urls = buildMarketingSitemap({
       origin: "https://riveraftercare.com.au",
-      paths: ["/", "/oral-surgery", "/dental"],
+      paths: ["/", "/oral-surgery", "/dental", "/podiatry"],
       pages: [
         {
           path: "/oral-surgery",
           ...marketingPageSeoFields("/oral-surgery"),
+          index: false,
+          follow: true,
+          updatedAt: null,
+        },
+        {
+          path: "/podiatry",
+          ...marketingPageSeoFields("/podiatry"),
           index: true,
           follow: true,
           updatedAt: null,
@@ -244,7 +278,7 @@ describe("specialty marketing release gate", () => {
       publishedPaths: ["/", "/dental", "/oral-surgery", "/podiatry"],
     });
     expect(llms).toContain("/dental");
-    expect(llms).not.toContain("/oral-surgery");
+    expect(llms).toContain("/oral-surgery");
     expect(llms).not.toContain("/podiatry");
   });
 

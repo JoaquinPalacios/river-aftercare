@@ -96,22 +96,29 @@ describe("oral surgery commercial release candidate", () => {
     }
   });
 
-  it("keeps production release flags off and the clinical holds in place", () => {
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([
-      ...ORIGINAL_FOUR,
-    ]);
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...ORIGINAL_FOUR]);
-    for (const id of [
-      "ORAL_SURGERY",
-      "PODIATRY",
-      "DERMATOLOGY",
-      "OPHTHALMOLOGY",
-    ] as const) {
+  it("enables oral surgery and keeps the other release safeguards in place", () => {
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...FIVE]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...FIVE]);
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "ORAL_SURGERY")
+    ).toMatchObject({
+      commerciallySelectable: true,
+      publiclyMarketed: true,
+    });
+    for (const id of ["PODIATRY", "DERMATOLOGY", "OPHTHALMOLOGY"] as const) {
       expect(
         SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
       ).toMatchObject({
         commerciallySelectable: false,
         publiclyMarketed: false,
+      });
+    }
+    for (const id of ORIGINAL_FOUR) {
+      expect(
+        SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
+      ).toMatchObject({
+        commerciallySelectable: true,
+        publiclyMarketed: true,
       });
     }
     expect([...CLINICAL_REVIEW_HOLD_SLUGS]).toEqual([
@@ -141,20 +148,39 @@ describe("oral surgery commercial release candidate", () => {
     );
   });
 
-  it("rejects oral surgery registration while the specialty is not selectable", () => {
+  it("accepts oral surgery registration for each Essential and Practice interval", () => {
     for (const plan of ["ESSENTIAL", "PRACTICE"] as const) {
       for (const interval of ["MONTHLY", "YEARLY"] as const) {
-        expect(registration(plan, interval)).toEqual({
-          ok: false,
-          error: {
-            status: "invalid",
-            field: "serviceCategories",
-            message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
-          },
-        });
+        const result = registration(plan, interval);
+        expect(result.ok).toBe(true);
+        if (result.ok) {
+          expect(result.value.serviceCategories).toEqual(["ORAL_SURGERY"]);
+          expect(result.value.commercialPlan).toBe(plan);
+          expect(result.value.billingInterval).toBe(interval);
+        }
       }
     }
-    expect(parseOriginatingSpecialty("oral-surgery")).toBeNull();
+    expect(
+      validateRegistrationInput({
+        email: "harbour-oral@example.test",
+        password: "registration-secret-1",
+        ownerName: "Harbour Owner",
+        practiceName: "Harbour Oral Surgery",
+        slug: "harbour-oral",
+        serviceCategories: ["PODIATRY"],
+        commercialPlan: "ESSENTIAL",
+        billingInterval: "MONTHLY",
+      })
+    ).toEqual({
+      ok: false,
+      error: {
+        status: "invalid",
+        field: "serviceCategories",
+        message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
+      },
+    });
+    expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
+    expect(parseOriginatingSpecialty("podiatry")).toBeNull();
     expect(parseOriginatingSpecialty("dental")).toBe("dental");
   });
 

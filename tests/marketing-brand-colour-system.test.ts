@@ -120,6 +120,7 @@ describe("marketing brand colour hierarchy", () => {
 
     expect(CLINIC_VERTICAL_NAV.map((item) => item.themeId)).toEqual([
       "dental",
+      "oral-surgery",
       "physiotherapy",
       "chiropractic",
       "cosmetic",

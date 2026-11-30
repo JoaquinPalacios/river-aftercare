@@ -196,7 +196,19 @@ describe("registration form selection", () => {
       )?.value
     ).toBe("dental");
 
-    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "oral-surgery");
+    storeOriginatingSpecialty("oral-surgery");
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
+    ).toBe("oral-surgery");
+
+    storeOriginatingSpecialty("podiatry");
     await act(async () => {
       root.unmount();
     });
