@@ -11,6 +11,8 @@ import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-p
 import { marketingPrimaryClassName } from "@/app/(marketing)/components/marketing-primary-class";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
+import { MarketingSpecialtyPhone } from "@/app/(marketing)/components/marketing-specialty-phone";
+import { SpecialtyAcquisitionLink } from "@/app/(marketing)/components/specialty-acquisition-link";
 import {
   MarketingVerticalHero,
   verticalHeroSecondary,
@@ -112,6 +114,13 @@ export function MarketingVerticalLanding({
     verticalHeroSecondary(content, demoHref)
   );
   const registration = marketingRegistrationOffer();
+  const specialtySlug = content.path.slice(1);
+  const acquisitionLink = () =>
+    registration.enabled ? (
+      <SpecialtyAcquisitionLink specialty={specialtySlug} href="/pricing">
+        {VIEW_PLANS_LABEL}
+      </SpecialtyAcquisitionLink>
+    ) : null;
   const preservedAnchor =
     !promotedDemo && content.hero.secondaryCta.kind === "anchor" ? (
       <Link className={styles.textLink} href={content.hero.secondaryCta.href}>
@@ -142,6 +151,12 @@ export function MarketingVerticalLanding({
             registration.enabled
               ? VIEW_PLANS_LABEL
               : content.hero.primaryCtaLabel
+          }
+          primary={acquisitionLink() ?? undefined}
+          visual={
+            content.phonePreview ? (
+              <MarketingSpecialtyPhone preview={content.phonePreview} />
+            ) : undefined
           }
           secondary={
             registration.enabled ? (
@@ -552,6 +567,7 @@ export function MarketingVerticalLanding({
                       label: content.cta.secondaryLabel,
                     }}
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
+                    commercialAction={acquisitionLink() ?? undefined}
                   />
                 </MarketingRevealItem>
               </div>

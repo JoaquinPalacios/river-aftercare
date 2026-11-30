@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
@@ -15,11 +16,13 @@ export function MarketingAssistedClose({
   primaryHref = "/contact",
   secondary,
   commercial,
+  commercialAction,
 }: {
   primaryLabel: string;
   primaryHref?: string;
   secondary?: { href: string; label: string };
   commercial?: { href: string; label: string };
+  commercialAction?: ReactNode;
 }) {
   const registration = marketingRegistrationOffer();
   const productLed = registration.enabled && commercial;
@@ -27,9 +30,11 @@ export function MarketingAssistedClose({
   if (productLed) {
     return (
       <div className={styles.verticalCtaActions}>
-        <MarketingPrimaryLink href={commercial.href}>
-          {commercial.label}
-        </MarketingPrimaryLink>
+        {commercialAction ?? (
+          <MarketingPrimaryLink href={commercial.href}>
+            {commercial.label}
+          </MarketingPrimaryLink>
+        )}
         <Link
           className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
           href={primaryHref}

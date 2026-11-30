@@ -206,3 +206,86 @@ No current template overlaps. These guides need clinic-specific drops and activi
 ## What the foundation does not change
 
 Subscription prices, Essential, Practice, and Group entitlements, Stripe products, trials, tax, checkout, account structure, Vercel, Neon, cron, Sentry, Better Stack, authentication, and tenant host routing.
+
+## Phase 4A — commercial launch preparation
+
+This phase does not turn either release flag on and does not publish a clinical candidate.
+
+### Verified acquisition journey
+
+`REGISTRATION_ENABLED` is read at build time. While it is exactly `true`:
+
+- Homepage hero primary is View plans to `/pricing`. The secondary is See how it works. The close is Get started to `/pricing`.
+- Specialty hero primary is View plans to `/pricing`. The secondary remains Request a demo to `/contact`, and a live product example stays a quiet link when that specialty already has one. The close primary is View plans, with Request a demo as the text alternative. That is the current specialty convention, including the original four. It is not restored as the homepage journey.
+- Pricing Essential and Practice say Select plan and link to the staff host `/register?plan=essential|practice&interval=monthly|yearly`. Group stays Talk to us on `/contact`.
+- Registration creates a verification intent. Opening the email link provisions the clinic. Checkout is a later billing step. The generic HTTP 200 is also returned for the honeypot and for an unexpected throw, so that response is not proof of a created account.
+
+Catalogue trial, from `lib/billing/trial.ts` and Checkout creation:
+
+- 14 days (`CATALOGUE_TRIAL_PERIOD_DAYS`).
+- Essential or Practice, monthly or yearly, with no existing Stripe subscription, trial end, or active billing state.
+- `payment_method_collection` is `always`. A card or Australian bank debit is required. The public copy says the catalogue price is charged when the trial ends unless the subscription is canceled from Billing.
+- Group, complimentary access, and a clinic that already has a Stripe subscription, a stored trial end, or an active billing state do not receive this trial.
+- An authorised promotional offer on a trial-eligible clinic keeps the 14-day trial and defers the coupon until after the zero invoice. A clinic that already has a trial end does not get another trial; that Checkout applies the coupon directly. Visitors cannot enter their own promotion codes.
+
+Trial activation is the Stripe subscription reaching `trialing` after Checkout and the webhook, not the success URL. Paid conversion is a later invoice. Those billing transitions are not new analytics events.
+
+### Demonstration phones
+
+Oral surgery, Podiatry, Dermatology, and Ophthalmology heroes render the existing iPhone frame with a demonstration patient-page layout: a sample practice name, a guide title, and three structural lines. The copy does not come from the held candidates. The shell is `aria-hidden`. The hero aside says it is a demonstration and not a published clinical template. The numbered pathway remains in the content model and is still what the original four heroes show. No new patient URL, seed row, or production `demodental` change is involved. The frame file is the existing `/marketing/iphone-frame.webp`.
+
+### Originating specialty
+
+`originatingSpecialty` is the marketing page the visitor left. It is not the clinic's service categories.
+
+- A View plans click on a publicly marketed specialty writes the slug to `sessionStorage` under `river-originating-specialty` for that tab only.
+- A later public specialty CTA replaces it. An unreleased slug is ignored and does not clear a previous value.
+- Direct visits to pricing or registration leave it empty.
+- The registration form copies it into a hidden field. The server keeps it only when `parseOriginatingSpecialty` matches a `publiclyMarketed` path. Oral surgery, Podiatry, Dermatology, and Ophthalmology are discarded while their flags are false.
+- The value is echoed on the generic registration HTTP 200 and is not written to the intent, the clinic, or Stripe.
+- HTTP 200 clears the tab value. A 400 keeps it so the visitor can correct the form.
+- Closing the tab clears it. Another tab has its own value. There is no cookie and no query parameter.
+
+Analytics, still Vercel Web Analytics, still omitted when `localStorage["va-disable"]` is `"1"`:
+
+| Event               | When                                                  | Properties                      |
+| ------------------- | ----------------------------------------------------- | ------------------------------- |
+| Page view           | Existing. One path per page.                          | None added.                     |
+| Specialty interest  | View plans click on a public specialty.               | `specialty`                     |
+| Plan selection      | Existing pricing choice.                              | `plan`, `interval`              |
+| Registration        | Existing. Generic HTTP 200 for Essential or Practice. | `plan`, `interval`              |
+| Registration source | That same 200 echoed a public specialty.              | `specialty`, `plan`, `interval` |
+
+Not measured, because they would be misleading without a billing record: registration started, trial activated, and trial converted to paid. A CTA click is not a registration. The generic 200 is not an activated trial. No patient, account, clinic, or Stripe identifier is sent.
+
+The two new events use the same `track()` call as Plan selection and Registration. This change does not upgrade Vercel. If the current project already accepts those existing events and their `plan` and `interval` properties, Specialty interest and Registration source are the same class of event.
+
+### Future activation metrics
+
+These can be derived later from records that already exist. This change does not add queries, a dashboard, or patient-guide tracking.
+
+- Free-trial registration: a clinic whose Checkout session carried `riverTrialDays` and whose subscription status became `trialing`.
+- Activated trial: that same confirmed `trialing` state, not the Checkout success URL.
+- First guide created: the earliest practice-guide row for the clinic.
+- First guide published: the earliest published revision. This is a proposed activation milestone, not an approved KPI.
+- Trial converted to paid: a subscription that left `trialing` for an active paid invoice. A return visit is not that transition.
+- Trial cancellation and paid retention: existing subscription status and period end. Retention after a specialty is stored stays protected by the existing category retention rules.
+
+Durable specialty attribution through Checkout and later conversion is not stored. `originatingSpecialty` ends at the registration response. Extending it into Stripe metadata or a database column needs a separate approval.
+
+### Release combinations
+
+Both flags stay false in this change. The four combinations, from the catalogue flags:
+
+| commerciallySelectable | publiclyMarketed | What a visitor gets                                                                                                                                                             |
+| ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of the four new specialties.                                                                           |
+| true                   | false            | Onboarding can store the specialty. The public page stays 404. Use this only when the empty library and the registration form are acceptable without a public page.             |
+| false                  | true             | The page is public, but a new clinic cannot select the specialty. A marketing visitor can be offered a plan and then be unable to classify the clinic. Avoid this for a launch. |
+| true                   | true             | Public page and new selection. Still does not publish clinical templates.                                                                                                       |
+
+Recommended sequence for one specialty, after clinical review and product-owner approval, as a later change: confirm the empty-library copy, set `commerciallySelectable`, deploy and QA registration, then set `publiclyMarketed` and QA the public route, sitemap, and `llms.txt`. Do not flip both in an unreviewed commit. Turning `commerciallySelectable` off later does not remove a specialty already stored on a site. `countAppendedSpecialtyUsage()` is the read-only count before any rollback to a build that predates the enum.
+
+### Empty library
+
+A new specialty can be platform-supported with no published canonical template. Owner setup says "No published template is available for {specialty}." The guide form says "No published templates are available yet." and still allows a custom guide within the plan's entitlement. Held candidates stay out of clinic template discovery. The landing pages already say template availability is confirmed during onboarding and that the practice can publish its own approved instructions. That empty catalogue is a commercial limitation for a free trial. Whether a specialty can launch without an approved library is a product-owner decision. This change does not make it.

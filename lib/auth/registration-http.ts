@@ -22,8 +22,16 @@ export function registrationUnavailable(): NextResponse {
   return new NextResponse(null, { status: 404 });
 }
 
-export function registrationGenericSuccess(): NextResponse {
-  return NextResponse.json({ message: REGISTRATION_INTENT_GENERIC_MESSAGE });
+export function registrationGenericSuccess(options?: {
+  originatingSpecialty: string | null;
+}): NextResponse {
+  if (!options) {
+    return NextResponse.json({ message: REGISTRATION_INTENT_GENERIC_MESSAGE });
+  }
+  return NextResponse.json({
+    message: REGISTRATION_INTENT_GENERIC_MESSAGE,
+    originatingSpecialty: options.originatingSpecialty,
+  });
 }
 
 /**

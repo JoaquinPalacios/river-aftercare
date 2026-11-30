@@ -118,6 +118,7 @@ describe("registration routes", () => {
     expect(honeypot.status).toBe(200);
     await expect(honeypot.json()).resolves.toEqual({
       message: REGISTRATION_INTENT_GENERIC_MESSAGE,
+      originatingSpecialty: null,
     });
 
     const { ["cf-turnstile-response"]: _token, ...withoutTurnstile } =
@@ -144,8 +145,47 @@ describe("registration routes", () => {
     );
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body).toEqual({ message: REGISTRATION_INTENT_GENERIC_MESSAGE });
+    expect(body).toEqual({
+      message: REGISTRATION_INTENT_GENERIC_MESSAGE,
+      originatingSpecialty: null,
+    });
     expect(JSON.stringify(body)).not.toMatch(/token|password|scrypt/i);
+    expect(requestRegistrationVerification).toHaveBeenCalledOnce();
+  });
+
+  it("echoes a marketed specialty and discards an unreleased one", async () => {
+    const dental = await register(
+      formRequest("/api/auth/register", {
+        ...validFields,
+        originatingSpecialty: "dental",
+        serviceCategories: "PHYSIOTHERAPY",
+      })
+    );
+    expect(dental.status).toBe(200);
+    await expect(dental.json()).resolves.toEqual({
+      message: REGISTRATION_INTENT_GENERIC_MESSAGE,
+      originatingSpecialty: "dental",
+    });
+    expect(requestRegistrationVerification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        serviceCategories: ["PHYSIOTHERAPY"],
+      })
+    );
+    expect(
+      requestRegistrationVerification.mock.calls[0]?.[0]
+    ).not.toHaveProperty("originatingSpecialty");
+
+    requestRegistrationVerification.mockClear();
+    const held = await register(
+      formRequest("/api/auth/register", {
+        ...validFields,
+        originatingSpecialty: "oral-surgery",
+      })
+    );
+    expect(held.status).toBe(200);
+    await expect(held.json()).resolves.toMatchObject({
+      originatingSpecialty: null,
+    });
     expect(requestRegistrationVerification).toHaveBeenCalledOnce();
   });
 

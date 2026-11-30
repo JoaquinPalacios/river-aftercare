@@ -92,6 +92,7 @@ test.describe("self-serve registration", () => {
     expect(body).toEqual({
       message:
         "If that address can be registered, we've sent a verification link.",
+      originatingSpecialty: null,
     });
     expect(JSON.stringify(body)).not.toMatch(/token|password|scrypt/i);
     await expect(

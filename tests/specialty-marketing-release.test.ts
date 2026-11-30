@@ -147,6 +147,59 @@ describe("specialty marketing release gate", () => {
     });
   });
 
+  it("keeps the four flag combinations independent", () => {
+    const oral = SERVICE_CATEGORY_CATALOGUE.find(
+      (item) => item.id === "ORAL_SURGERY"
+    );
+    expect(oral).toMatchObject({
+      commerciallySelectable: false,
+      publiclyMarketed: false,
+    });
+
+    const hidden = specialtyDirectory(
+      "/",
+      "public",
+      catalogueMarketed([])
+    ).items.map((item) => item.href);
+    expect(hidden).not.toContain("/oral-surgery");
+
+    const selectableOnly = SERVICE_CATEGORY_CATALOGUE.map((item) =>
+      item.id === "PODIATRY"
+        ? { ...item, commerciallySelectable: true, publiclyMarketed: false }
+        : item
+    );
+    expect(
+      specialtyDirectory("/", "public", selectableOnly).items.map(
+        (item) => item.href
+      )
+    ).not.toContain("/podiatry");
+    expect(
+      specialtyDirectory("/", "platform", selectableOnly).items.map(
+        (item) => item.href
+      )
+    ).toContain("/podiatry");
+
+    const marketedOnly = SERVICE_CATEGORY_CATALOGUE.map((item) =>
+      item.id === "DERMATOLOGY"
+        ? { ...item, commerciallySelectable: false, publiclyMarketed: true }
+        : item
+    );
+    expect(
+      specialtyDirectory("/", "public", marketedOnly).items.map(
+        (item) => item.href
+      )
+    ).toContain("/dermatology");
+
+    const released = SERVICE_CATEGORY_CATALOGUE.map((item) =>
+      item.id === "OPHTHALMOLOGY"
+        ? { ...item, commerciallySelectable: true, publiclyMarketed: true }
+        : item
+    );
+    expect(
+      specialtyDirectory("/", "public", released).items.map((item) => item.href)
+    ).toContain("/ophthalmology");
+  });
+
   it("keeps an indexing override from publishing an unreleased specialty", () => {
     const resolved = resolveMarketingSeo({
       path: "/oral-surgery",
