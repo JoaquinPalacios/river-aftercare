@@ -9,7 +9,7 @@ import { MarketingAssistedClose } from "@/app/(marketing)/components/marketing-a
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import {
   EXPLORE_PLANS_LABEL,
-  REQUEST_DEMO_LABEL,
+  SELF_SERVE_CLOSE_BODY,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
@@ -105,29 +105,13 @@ export function MarketingClinicsHub({
                         {copy.hero.primaryCta}
                       </MarketingPrimaryLink>
                     )}
-                    {registration.enabled ? (
-                      <Link
-                        className={`${styles.button} ${styles.secondary}`}
-                        href="/contact"
-                      >
-                        {REQUEST_DEMO_LABEL}
-                      </Link>
-                    ) : (
-                      <a
-                        className={`${styles.button} ${styles.secondary}`}
-                        href="#clinic-types"
-                      >
-                        {copy.hero.secondaryCta}
-                      </a>
-                    )}
+                    <a
+                      className={`${styles.button} ${styles.secondary}`}
+                      href="#clinic-types"
+                    >
+                      {copy.hero.secondaryCta}
+                    </a>
                   </div>
-                  {registration.enabled ? (
-                    <p className={styles.heroQuiet}>
-                      <a className={styles.textLink} href="#clinic-types">
-                        {copy.hero.secondaryCta}
-                      </a>
-                    </p>
-                  ) : null}
                 </MarketingRevealItem>
               </div>
               <MarketingRevealItem
@@ -493,7 +477,11 @@ export function MarketingClinicsHub({
                 <div className={styles.closingCtaCopy}>
                   <MarketingRevealItem delay={0}>
                     <h2 id="clinics-cta">{copy.cta.h2}</h2>
-                    <p className={styles.copy}>{copy.cta.body}</p>
+                    <p className={styles.copy}>
+                      {registration.enabled
+                        ? SELF_SERVE_CLOSE_BODY
+                        : copy.cta.body}
+                    </p>
                   </MarketingRevealItem>
                 </div>
                 <MarketingRevealItem delay={editorialRevealDelay(1)}>

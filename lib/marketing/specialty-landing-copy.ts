@@ -5,6 +5,23 @@ import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   path: "/oral-surgery",
   themeId: "oral-surgery",
+  phonePreview: {
+    title: "Your postoperative guide",
+    sections: [
+      {
+        title: "Your practice's instructions",
+        body: "The wording your practice publishes.",
+      },
+      {
+        title: "Your follow-up appointment",
+        body: "The visit details your practice adds.",
+      },
+      {
+        title: "Contact your practice",
+        body: "The practice phone and page stay here.",
+      },
+    ],
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for oral surgery practices`,
     h1: "Postoperative instructions patients can reopen after they leave.",
@@ -177,6 +194,23 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
 export const PODIATRY_LANDING: VerticalLandingContent = {
   path: "/podiatry",
   themeId: "podiatry",
+  phonePreview: {
+    title: "Your home-care guide",
+    sections: [
+      {
+        title: "Your personalised plan",
+        body: "The plan structure your practice fills in.",
+      },
+      {
+        title: "Your practice's instructions",
+        body: "The wording your practice publishes.",
+      },
+      {
+        title: "Contact your practice",
+        body: "The practice phone and page stay here.",
+      },
+    ],
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for podiatry practices`,
     h1: "Home-care guidance that stays available between appointments.",
@@ -350,6 +384,23 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
 export const DERMATOLOGY_LANDING: VerticalLandingContent = {
   path: "/dermatology",
   themeId: "dermatology",
+  phonePreview: {
+    title: "Your aftercare guide",
+    sections: [
+      {
+        title: "Your procedure information",
+        body: "The visit summary your practice writes.",
+      },
+      {
+        title: "Your follow-up appointment",
+        body: "The visit details your practice adds.",
+      },
+      {
+        title: "Contact your practice",
+        body: "The practice phone and page stay here.",
+      },
+    ],
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for dermatology practices`,
     h1: "Clear guidance after skin procedures, in the practice's own brand.",
@@ -523,6 +574,23 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
 export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
   path: "/ophthalmology",
   themeId: "ophthalmology",
+  phonePreview: {
+    title: "Your recovery guide",
+    sections: [
+      {
+        title: "Your personalised instructions",
+        body: "The wording your practice publishes.",
+      },
+      {
+        title: "Your follow-up appointment",
+        body: "The visit details your practice adds.",
+      },
+      {
+        title: "Contact your practice",
+        body: "The practice phone and page stay here.",
+      },
+    ],
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for ophthalmology practices`,
     h1: "Recovery guidance patients and carers can reopen.",

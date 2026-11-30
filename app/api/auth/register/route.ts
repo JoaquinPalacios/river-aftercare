@@ -11,6 +11,10 @@ import {
   registrationTurnstileDenial,
 } from "@/lib/auth/registration-http";
 import { requestRegistrationVerification } from "@/lib/auth/request-registration";
+import {
+  ORIGINATING_SPECIALTY_FIELD,
+  parseOriginatingSpecialty,
+} from "@/lib/marketing/originating-specialty";
 
 export async function POST(request: Request) {
   const denied = registrationAccessDenial(request);
@@ -28,8 +32,13 @@ export async function POST(request: Request) {
     );
   }
 
+  const originatingSpecialty = parseOriginatingSpecialty(
+    readFormText(formData, ORIGINATING_SPECIALTY_FIELD)
+  );
+  const accepted = () => registrationGenericSuccess({ originatingSpecialty });
+
   if (registrationHoneypotTripped(formData)) {
-    return registrationGenericSuccess();
+    return accepted();
   }
 
   const turnstile = await registrationTurnstileDenial(
@@ -84,7 +93,7 @@ export async function POST(request: Request) {
     });
 
     if (result.status === "accepted") {
-      return registrationGenericSuccess();
+      return accepted();
     }
     if (result.status === "slug_unavailable") {
       return NextResponse.json(
@@ -97,6 +106,6 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   } catch {
-    return registrationGenericSuccess();
+    return accepted();
   }
 }

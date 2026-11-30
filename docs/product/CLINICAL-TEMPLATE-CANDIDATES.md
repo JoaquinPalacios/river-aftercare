@@ -147,7 +147,28 @@ Reviewer: ophthalmologist, preferably one who operates on eyelids.
 
 ## Marketing
 
-The four landing pages keep the text pathway panel. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. The pages still return 404 while `publiclyMarketed` is false, so those images are not the public share cards until a later release. An operator SEO override can still replace the image path.
+The four landing heroes show a demonstration phone: sample practice, a guide title, and three structural lines. That copy is not taken from these candidates. The numbered pathway remains in the content model. The original four heroes are unchanged. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. The pages still return 404 while `publiclyMarketed` is false, so those images are not the public share cards until a later release. An operator SEO override can still replace the image path.
+
+## Clinical review checklist
+
+This list is the record a later review has to satisfy. Do not store a reviewer's name, contact details, or qualifications in this repository. Keep that identity in the controlled record the product owner names. Lifting a hold is a separate engineering change after that record exists. Clearing placeholders is not approval.
+
+For each slug still in `CLINICAL_REVIEW_HOLD_SLUGS`:
+
+1. Title and slug.
+2. Exact content version reviewed, by file revision.
+3. Procedure scope, including what the guide does not cover.
+4. Evidence references used by the reviewer.
+5. Outstanding practitioner-specific decisions, including drug, device, and timeline choices.
+6. Required reviewer expertise.
+7. Reviewer identity and qualifications, in the controlled record, not here.
+8. Review date.
+9. Required corrections.
+10. Approval or rejection.
+11. Product-owner authorisation to publish that version.
+12. The engineering change that removes only that slug from the hold, after the content in the repository matches the reviewed version.
+
+Seven candidates are pending that review. Minor eyelid procedure is deferred and incomplete, so it is not ready to enter step 1 as a finished draft.
 
 ## Maintenance after this pull request
 
@@ -167,7 +188,7 @@ The desktop For clinics gap assertion stays at least 2px. The intermittent resul
 
 ## Phase 4 launch checklist
 
-Do not start Phase 4 from this change.
+Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-SPECIALTY-EXPANSION.md). It does not lift a hold and it does not turn a release flag on. A specialty launch still needs the items below.
 
 - A named clinical reviewer for each candidate, with the outstanding questions above answered and the placeholders replaced.
 - Product-owner acceptance that technical validation is not that review.
@@ -175,6 +196,6 @@ Do not start Phase 4 from this change.
 - Confirmation that `demodental` was not given the four new specialties.
 - A separate decision for `commerciallySelectable` and another for `publiclyMarketed`.
 - Production QA of an unpublished draft before any flag is turned on.
-- Replacement of the text pathway with a reviewed product preview, if the public page should show a phone.
+- The demonstration phone may stay until a reviewed preview replaces it. Do not put unreviewed candidate text in that phone.
 - Recheck of the Open Graph cards against the final public claim.
 - No production Neon access and no production import until that list is accepted.

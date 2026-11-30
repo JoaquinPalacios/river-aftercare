@@ -506,10 +506,10 @@ test.describe("premium marketing UX", () => {
     ).toHaveCount(0);
     await expect(page.getByText("legal review")).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "Request a demo" }).first()
-    ).toHaveAttribute("href", "/contact");
+      page.getByRole("link", { name: "Request a demo" })
+    ).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "View pricing" }).first()
+      page.getByRole("link", { name: "View plans" }).first()
     ).toHaveAttribute("href", "/pricing");
     await expect(
       page.getByRole("link", { name: "Talk to us about a demo" })

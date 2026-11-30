@@ -6,12 +6,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/telemetry/commercial-analytics", () => ({
   trackCommercialSelection: vi.fn(),
+  trackRegistrationSource: vi.fn(),
+  analyticsOptedOut: () => {
+    try {
+      return localStorage.getItem("va-disable") === "1";
+    } catch {
+      return false;
+    }
+  },
 }));
 
 import { RegisterForm } from "@/app/(staff)/register/register-form";
-import { trackCommercialSelection } from "@/lib/telemetry/commercial-analytics";
+import {
+  ORIGINATING_SPECIALTY_STORAGE_KEY,
+  storeOriginatingSpecialty,
+} from "@/lib/marketing/originating-specialty";
+import {
+  trackCommercialSelection,
+  trackRegistrationSource,
+} from "@/lib/telemetry/commercial-analytics";
 
 const track = vi.mocked(trackCommercialSelection);
+const trackSource = vi.mocked(trackRegistrationSource);
 
 function summaryPrice(container: HTMLElement): string {
   return (
@@ -35,12 +51,14 @@ describe("registration form selection", () => {
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     track.mockReset();
+    trackSource.mockReset();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
   });
 
   afterEach(() => {
+    sessionStorage.clear();
     act(() => {
       root.unmount();
     });
@@ -164,6 +182,89 @@ describe("registration form selection", () => {
     expect(payload).not.toContain("Harbour");
     expect(payload).not.toContain("registration-secret-1");
     vi.unstubAllGlobals();
+  });
+
+  it("copies a marketed specialty into the registration form and drops an unreleased one", async () => {
+    storeOriginatingSpecialty("dental");
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
+    ).toBe("dental");
+
+    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "oral-surgery");
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
+    ).toBe("");
+  });
+
+  it("does not record registration or clear the specialty when the server rejects the form", async () => {
+    storeOriginatingSpecialty("dental");
+    const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Check the form." }), {
+        status: 400,
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await render({});
+    setValue(container.querySelector("#practiceName"), "Harbour Practice");
+    setValue(container.querySelector("#ownerName"), "Harbour Owner");
+    setValue(container.querySelector("#email"), "owner@example.test");
+    setValue(container.querySelector("#password"), "registration-secret-1");
+    setValue(
+      container.querySelector("#confirmPassword"),
+      "registration-secret-1"
+    );
+    const slug = container.querySelector<HTMLInputElement>("#slug");
+    if (slug && !slug.value) {
+      setValue(slug, "harbour-practice");
+    }
+    await act(async () => {
+      container
+        .querySelector<HTMLInputElement>('input[name="serviceCategories"]')
+        ?.click();
+      container
+        .querySelector<HTMLInputElement>('input[name="termsAccepted"]')
+        ?.click();
+    });
+    await act(async () => {
+      container
+        .querySelector("form")
+        ?.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true })
+        );
+    });
+    expect(fetchMock).toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+    expect(trackSource).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
+      stored
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("does not submit stored attribution when analytics are opted out", async () => {
+    storeOriginatingSpecialty("dental");
+    localStorage.setItem("va-disable", "1");
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
+    ).toBe("");
+    expect(
+      sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)
+    ).toBeNull();
+    localStorage.removeItem("va-disable");
   });
 });
 

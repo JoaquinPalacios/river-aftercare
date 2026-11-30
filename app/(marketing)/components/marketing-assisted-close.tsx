@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
@@ -7,35 +8,60 @@ import styles from "../marketing.module.css";
 
 /**
  * While registration is off, the assisted action stays primary.
- * While it is on, `commercial` becomes the primary and the assisted action
- * stays as the alternative. A single-button close keeps `.closingCtaAction`.
+ * While it is on, `commercial` is the only required action. `productAlternate`
+ * is an existing product example or in-page explanation, never a sales enquiry.
+ * A single-button close keeps `.closingCtaAction`.
  */
 export function MarketingAssistedClose({
   primaryLabel,
   primaryHref = "/contact",
   secondary,
   commercial,
+  commercialAction,
+  productAlternate,
 }: {
   primaryLabel: string;
   primaryHref?: string;
   secondary?: { href: string; label: string };
   commercial?: { href: string; label: string };
+  commercialAction?: ReactNode;
+  productAlternate?: { href: string; label: string; external?: boolean };
 }) {
   const registration = marketingRegistrationOffer();
   const productLed = registration.enabled && commercial;
 
   if (productLed) {
-    return (
-      <div className={styles.verticalCtaActions}>
-        <MarketingPrimaryLink href={commercial.href}>
-          {commercial.label}
-        </MarketingPrimaryLink>
+    const alternate = productAlternate ? (
+      productAlternate.external ? (
+        <a
+          className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
+          href={productAlternate.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {productAlternate.label}
+        </a>
+      ) : (
         <Link
           className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
-          href={primaryHref}
+          href={productAlternate.href}
         >
-          {primaryLabel}
+          {productAlternate.label}
         </Link>
+      )
+    ) : null;
+    return (
+      <div
+        className={
+          alternate ? styles.verticalCtaActions : styles.closingCtaAction
+        }
+      >
+        {commercialAction ?? (
+          <MarketingPrimaryLink href={commercial.href}>
+            {commercial.label}
+          </MarketingPrimaryLink>
+        )}
+        {alternate}
       </div>
     );
   }

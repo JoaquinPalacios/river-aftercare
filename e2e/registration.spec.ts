@@ -25,8 +25,9 @@ test.describe("self-serve registration", () => {
     ).toHaveCount(1);
     await expect(page.locator('a[href*="plan=group"]')).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "Request a demo" }).first()
-    ).toBeVisible();
+      page.getByRole("link", { name: "Request a demo" })
+    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Talk to us" })).toBeVisible();
 
     await page.goto(staffUrl("/login"));
     await expect(page.locator('a[href*="/register"]')).toHaveCount(0);
@@ -92,6 +93,7 @@ test.describe("self-serve registration", () => {
     expect(body).toEqual({
       message:
         "If that address can be registered, we've sent a verification link.",
+      originatingSpecialty: null,
     });
     expect(JSON.stringify(body)).not.toMatch(/token|password|scrypt/i);
     await expect(

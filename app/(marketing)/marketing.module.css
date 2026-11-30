@@ -1584,6 +1584,13 @@ html[data-theme-mode="dark"] .wordmarkName {
   min-height: 1.45rem;
 }
 
+.verticalHeroPhonePanel {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  padding: 1.15rem 0.85rem;
+}
+
 .phoneShell {
   position: relative;
   z-index: 1;
@@ -1610,6 +1617,10 @@ html[data-theme-mode="dark"] .wordmarkName {
           color-mix(in srgb, #03050a 28%, transparent)
         )
     );
+}
+
+.specialtyPhoneShell {
+  width: min(64vw, 14.5rem);
 }
 
 .phoneShell *,
@@ -5943,6 +5954,10 @@ html[data-theme-mode="dark"] .wordmarkName {
     width: min(88vw, 16.75rem);
   }
 
+  .specialtyPhoneShell {
+    width: min(64vw, 14.5rem);
+  }
+
   .phoneScreen {
     padding: 1.35rem 0.64rem 0.7rem;
   }
@@ -6402,6 +6417,10 @@ html[data-theme-mode="dark"] .wordmarkName {
 
   .phoneShell {
     width: 14.6rem;
+  }
+
+  .specialtyPhoneShell {
+    width: 14.5rem;
   }
 }
 

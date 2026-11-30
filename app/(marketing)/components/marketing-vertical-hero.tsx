@@ -16,16 +16,20 @@ export function MarketingVerticalHero({
   content,
   primaryHref = "/contact",
   primaryLabel,
+  primary,
   secondary,
   extra,
   note,
+  visual,
 }: {
   content: VerticalLandingContent;
   primaryHref?: string;
   primaryLabel?: string;
+  primary?: ReactNode;
   secondary: ReactNode;
   extra?: ReactNode;
   note?: ReactNode;
+  visual?: ReactNode;
 }) {
   const titleId = `${content.themeId}-hero`;
 
@@ -56,9 +60,11 @@ export function MarketingVerticalHero({
                 className={`${styles.actions} ${styles.heroActions}`}
                 data-mk-hero-actions=""
               >
-                <MarketingPrimaryLink href={primaryHref}>
-                  {primaryLabel ?? content.hero.primaryCtaLabel}
-                </MarketingPrimaryLink>
+                {primary ?? (
+                  <MarketingPrimaryLink href={primaryHref}>
+                    {primaryLabel ?? content.hero.primaryCtaLabel}
+                  </MarketingPrimaryLink>
+                )}
                 {secondary}
                 {extra}
               </div>
@@ -70,27 +76,42 @@ export function MarketingVerticalHero({
             className={styles.verticalHeroPanelSlot}
           >
             <aside
-              className={styles.verticalHeroPanel}
-              aria-label={content.hero.panel.label}
+              className={
+                visual
+                  ? `${styles.verticalHeroPanel} ${styles.verticalHeroPhonePanel}`
+                  : styles.verticalHeroPanel
+              }
+              aria-label={
+                visual
+                  ? "Demonstration of the patient page. Not a published clinical template."
+                  : content.hero.panel.label
+              }
             >
-              <ol className={styles.verticalHeroPathway}>
-                {content.hero.panel.items.map((item, index) => (
-                  <li key={item.title} className={styles.verticalHeroPathStep}>
-                    <span
-                      className={styles.verticalHeroPathIndex}
-                      aria-hidden="true"
+              {visual ?? (
+                <ol className={styles.verticalHeroPathway}>
+                  {content.hero.panel.items.map((item, index) => (
+                    <li
+                      key={item.title}
+                      className={styles.verticalHeroPathStep}
                     >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div className={styles.verticalHeroPathCopy}>
-                      <p className={styles.verticalHeroPathTitle}>
-                        {item.title}
-                      </p>
-                      <p className={styles.verticalHeroPathBody}>{item.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                      <span
+                        className={styles.verticalHeroPathIndex}
+                        aria-hidden="true"
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className={styles.verticalHeroPathCopy}>
+                        <p className={styles.verticalHeroPathTitle}>
+                          {item.title}
+                        </p>
+                        <p className={styles.verticalHeroPathBody}>
+                          {item.body}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </aside>
           </MarketingRevealItem>
         </MarketingRevealGroup>

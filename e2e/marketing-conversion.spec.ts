@@ -176,8 +176,9 @@ test.describe("marketing conversion routes", () => {
       page.locator('[class*="planFeatures"]', { hasText: "Patient check-ins" })
     ).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "Request a demo" }).first()
-    ).toHaveAttribute("href", "/contact");
+      page.getByRole("link", { name: "Request a demo" })
+    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Talk to us" })).toBeVisible();
     await expect(page.locator('[data-mk-page-hero="pricing"]')).toHaveCount(1);
     await expect(page.locator(".mkPageWaveInnerPage")).toHaveCount(1);
 
@@ -752,9 +753,9 @@ test.describe("marketing conversion routes", () => {
     await page.getByRole("link", { name: "View plans" }).first().click();
     await expect(page).toHaveURL(marketingUrl("/pricing"));
     await expect(
-      page.getByRole("link", { name: "Request a demo" }).first()
-    ).toHaveAttribute("href", "/contact");
-    await page.getByRole("link", { name: "Request a demo" }).first().click();
+      page.getByRole("link", { name: "Request a demo" })
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Contact" }).first().click();
     await expect(page).toHaveURL(marketingUrl("/contact"));
   });
 

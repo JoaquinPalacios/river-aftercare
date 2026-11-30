@@ -108,8 +108,8 @@ test.describe("clinics overview hub", () => {
       page.getByRole("link", { name: "Explore clinic types" })
     ).toHaveAttribute("href", "#clinic-types");
     await expect(
-      page.getByRole("link", { name: "Request a demo" }).first()
-    ).toHaveAttribute("href", "/contact");
+      page.getByRole("link", { name: "Request a demo" })
+    ).toHaveCount(0);
     await expect(
       page
         .locator('[aria-labelledby="clinics-cta"]')

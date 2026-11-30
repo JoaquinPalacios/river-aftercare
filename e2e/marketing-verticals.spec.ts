@@ -140,8 +140,11 @@ test.describe("clinic vertical acquisition pages", () => {
         page.getByRole("contentinfo").getByRole("link", { name: "Dental" })
       ).toHaveAttribute("href", "/dental");
       await expect(
-        page.getByRole("link", { name: "Request a demo" }).first()
-      ).toHaveAttribute("href", "/contact");
+        page.getByRole("link", { name: "View plans" }).first()
+      ).toHaveAttribute("href", "/pricing");
+      await expect(
+        page.getByRole("link", { name: "Request a demo" })
+      ).toHaveCount(0);
       await expect(
         page.getByRole("link", { name: "Pricing" }).first()
       ).toHaveAttribute("href", "/pricing");
@@ -563,13 +566,16 @@ test.describe("clinic vertical acquisition pages", () => {
     await page.goto(marketingUrl("/dental"), { waitUntil: "load" });
 
     const cta = page.locator('[aria-labelledby="dental-cta"]');
-    await expect(
-      cta.getByRole("link", { name: "Request a demo" })
-    ).toHaveAttribute("href", "/contact");
+    await expect(cta.getByRole("link", { name: "Request a demo" })).toHaveCount(
+      0
+    );
     await expect(cta.getByRole("link", { name: "View plans" })).toHaveAttribute(
       "href",
       "/pricing"
     );
+    await expect(
+      cta.getByRole("link", { name: "View the dental demo" })
+    ).toHaveCount(0);
     await expect(cta.getByRole("link", { name: "About" })).toHaveCount(0);
     await expect(cta.getByText("About River Aftercare")).toHaveCount(0);
 

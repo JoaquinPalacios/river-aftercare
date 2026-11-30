@@ -270,7 +270,8 @@ describe("self-service registration CTAs", () => {
     expect(pricing).toContain(
       "Group is arranged with River Aftercare and does not include this trial."
     );
-    expect(pricing).toContain("Need help choosing a plan?");
+    expect(pricing).not.toContain("Need help choosing a plan?");
+    expect(pricing).not.toContain("Request a demo");
     expect(pricing).toContain("Billing interval");
     expect(pricing).not.toContain(">Tell us about your practice.<");
 
@@ -292,18 +293,22 @@ describe("self-service registration CTAs", () => {
 
     const dentalMain = between(dental, "<main", 'data-mk-chapter="closing"');
     expect(dentalMain).toContain(VIEW_PLANS_LABEL);
-    expect(dentalMain).toContain("Request a demo");
+    expect(dentalMain).not.toContain("Request a demo");
     expect(dentalMain).toContain("View the dental demo");
     expect(dentalMain).not.toContain("/register");
     const dentalClose = between(dental, 'data-mk-chapter="closing"', "<footer");
     expect(dentalClose).toContain(VIEW_PLANS_LABEL);
-    expect(dentalClose).toContain("Request a demo");
+    expect(dentalClose).not.toContain("View the dental demo");
+    expect(dentalClose).toContain(
+      "Choose a plan and publish the instructions your practice approves."
+    );
+    expect(dentalClose).not.toContain("Request a demo");
     expect(dentalClose).not.toContain("View pricing");
     expect(dentalClose).not.toContain("/register");
 
     const clinicsMain = between(clinics, "<main", 'data-mk-chapter="closing"');
     expect(clinicsMain).toContain(EXPLORE_PLANS_LABEL);
-    expect(clinicsMain).toContain("Request a demo");
+    expect(clinicsMain).not.toContain("Request a demo");
     expect(clinicsMain).toContain("Explore clinic types");
     expect(clinicsMain).toContain("Tell us about your clinic");
     expect(clinicsMain).not.toContain("/register");
@@ -313,12 +318,13 @@ describe("self-service registration CTAs", () => {
       "<footer"
     );
     expect(clinicsClose).toContain(EXPLORE_PLANS_LABEL);
-    expect(clinicsClose).toContain("Request a demo");
+    expect(clinicsClose).not.toContain("Request a demo");
     expect(clinicsClose).not.toContain("/register");
 
     const aboutClose = between(about, 'data-mk-chapter="closing"', "<footer");
-    expect(aboutClose).toContain("Request a demo");
-    expect(aboutClose).toContain("View pricing");
+    expect(aboutClose).toContain(VIEW_PLANS_LABEL);
+    expect(aboutClose).not.toContain("Request a demo");
+    expect(aboutClose).not.toContain("View pricing");
     expect(aboutClose).not.toContain(">Get started</a>");
     expect((about.match(/>Get started<\/a>/g) ?? []).length).toBe(2);
 

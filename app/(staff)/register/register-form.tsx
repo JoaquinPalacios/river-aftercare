@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { ContactTurnstile } from "@/app/(marketing)/components/contact-turnstile";
 import { REGISTRATION_TURNSTILE_ACTION } from "@/lib/auth/registration-turnstile";
@@ -35,8 +35,18 @@ import {
   PUBLIC_TRIAL_CANCELLATION_NOTE,
   PUBLIC_TRIAL_SELECTION_NOTE,
 } from "@/lib/marketing/plans";
+import {
+  ORIGINATING_SPECIALTY_FIELD,
+  clearStoredOriginatingSpecialty,
+  parseOriginatingSpecialty,
+  readStoredOriginatingSpecialty,
+} from "@/lib/marketing/originating-specialty";
 import { CREATE_ACCOUNT_LABEL } from "@/lib/marketing/registration-cta";
-import { trackCommercialSelection } from "@/lib/telemetry/commercial-analytics";
+import {
+  analyticsOptedOut,
+  trackCommercialSelection,
+  trackRegistrationSource,
+} from "@/lib/telemetry/commercial-analytics";
 
 const PENDING_STATUS = "Sending verification instructions. Please wait.";
 
@@ -144,7 +154,17 @@ export function RegisterForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | undefined>();
   const [submitted, setSubmitted] = useState(false);
+  const [originatingSpecialty, setOriginatingSpecialty] = useState("");
   const pending = isSubmitting || isPending;
+
+  useEffect(() => {
+    if (analyticsOptedOut()) {
+      clearStoredOriginatingSpecialty();
+      setOriginatingSpecialty("");
+      return;
+    }
+    setOriginatingSpecialty(readStoredOriginatingSpecialty() ?? "");
+  }, []);
 
   function updatePracticeName(next: string) {
     setPracticeName(next);
@@ -193,6 +213,10 @@ export function RegisterForm({
     submittingRef.current = true;
     setIsSubmitting(true);
     const body = new FormData(formRef.current);
+    if (analyticsOptedOut()) {
+      body.delete(ORIGINATING_SPECIALTY_FIELD);
+      clearStoredOriginatingSpecialty();
+    }
 
     startTransition(async () => {
       try {
@@ -201,13 +225,24 @@ export function RegisterForm({
           body,
         });
         if (response.ok) {
-          if (plan === "ESSENTIAL" || plan === "PRACTICE") {
-            trackCommercialSelection(
-              "Registration",
-              plan === "PRACTICE" ? "practice" : "essential",
-              interval === "YEARLY" ? "yearly" : "monthly"
-            );
+          let source: string | null = null;
+          try {
+            const data = (await response.json()) as {
+              originatingSpecialty?: unknown;
+            };
+            source = parseOriginatingSpecialty(data.originatingSpecialty);
+          } catch {
+            source = null;
           }
+          if (plan === "ESSENTIAL" || plan === "PRACTICE") {
+            const planQuery = plan === "PRACTICE" ? "practice" : "essential";
+            const intervalQuery = interval === "YEARLY" ? "yearly" : "monthly";
+            trackCommercialSelection("Registration", planQuery, intervalQuery);
+            if (source) {
+              trackRegistrationSource(source, planQuery, intervalQuery);
+            }
+          }
+          clearStoredOriginatingSpecialty();
           setSubmitted(true);
           return;
         }
@@ -535,6 +570,12 @@ export function RegisterForm({
             {errors.termsAccepted}
           </p>
         ) : null}
+
+        <input
+          type="hidden"
+          name={ORIGINATING_SPECIALTY_FIELD}
+          value={originatingSpecialty}
+        />
 
         <div className="sr-only" aria-hidden="true">
           <label htmlFor="registration-website">Website</label>
