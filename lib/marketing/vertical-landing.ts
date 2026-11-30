@@ -129,19 +129,6 @@ export interface VerticalLandingContent {
       ];
     };
   };
-  /**
-   * Demonstration phone for a specialty that has no published patient example.
-   * The numbered pathway stays in `hero.panel` as the content model. The hero
-   * renders the phone instead. This is not a clinical template.
-   */
-  phonePreview?: {
-    title: string;
-    sections: readonly [
-      { title: string; body: string },
-      { title: string; body: string },
-      { title: string; body: string },
-    ];
-  };
   problem: {
     eyebrow: string;
     h2: string;

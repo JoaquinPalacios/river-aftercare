@@ -75,7 +75,7 @@ After the authorised deployment, and not before:
 
 - `GET /oral-surgery` returns HTTP 200, with the existing H1, title, description, canonical `https://riveraftercare.com.au/oral-surgery`, and `/marketing/og/oral-surgery.png`.
 - The page stays statically rendered.
-- The non-clinical phone preview, the demonstration disclosure, and the template-availability disclosure are visible.
+- The numbered pathway panel and the template-availability disclosure are visible. The specialty hero uses the same pathway architecture as Dental. The homepage iPhone preview stays on the homepage.
 - View plans opens pricing. See how it works opens the workflow on the same page.
 - Desktop Clinics, mobile Clinics, the homepage specialty section, the Clinics hub, the footer, and internal specialty links show five specialties. Podiatry, Dermatology, and Ophthalmology stay absent.
 - `/podiatry`, `/dermatology`, and `/ophthalmology` return HTTP 404 and stay out of navigation, the sitemap, and `llms.txt`.
