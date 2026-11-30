@@ -68,8 +68,9 @@ export function GettingStarted({ summary }: { summary: OwnerSetupSummary }) {
                     className="mt-1 text-sm text-staff-muted"
                     data-empty-category={group.serviceCategory}
                   >
-                    No published template is available for {group.label}. Create
-                    a custom guide. This practice writes that content.
+                    {group.serviceCategory === "ORAL_SURGERY"
+                      ? "Ready-made oral surgery templates are not currently available. Create a custom guide using your practice's own approved instructions."
+                      : `No published template is available for ${group.label}. Create a custom guide. This practice writes that content.`}
                   </p>
                 ) : (
                   <ul className="mt-2 flex flex-col gap-2">

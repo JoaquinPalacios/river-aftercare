@@ -17,6 +17,8 @@ import {
   processingFollowUp,
 } from "@/lib/billing/billing-presentation";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
+import { ORAL_SURGERY_TEMPLATE_DISCLOSURE } from "@/lib/marketing/oral-surgery-availability";
+import { getPrisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: `Billing setup · ${PRODUCT_NAME}`,
@@ -32,6 +34,15 @@ export default async function BillingSetupPage({
   const cancelMessage = billingSetupCancelMessage(params.checkout);
   const membership = context.membership;
   const view = context.view;
+  const oralSurgeryTemplatesUnavailable = membership
+    ? (await getPrisma().clinicSiteServiceCategory.findFirst({
+        where: {
+          clinicId: membership.clinic.id,
+          serviceCategory: "ORAL_SURGERY",
+        },
+        select: { id: true },
+      })) !== null
+    : false;
   const priorTerms =
     membership &&
     membership.source !== "operator_support" &&
@@ -144,9 +155,14 @@ export default async function BillingSetupPage({
               view.promotion?.quote?.priceLabel ?? view.summary.priceLabel
             }
             annualNote={view.promotion?.quote ? null : view.summary.annualNote}
-            detailLines={
-              view.promotion?.quote?.detailLines ?? view.summary.detailLines
-            }
+            detailLines={[
+              ...(view.promotion?.quote?.detailLines ??
+                view.summary.detailLines ??
+                []),
+              ...(oralSurgeryTemplatesUnavailable
+                ? [ORAL_SURGERY_TEMPLATE_DISCLOSURE]
+                : []),
+            ]}
             capacityNote={view.summary.capacityNote}
             contactHref={context.contactHref}
             termsHref={context.termsHref}

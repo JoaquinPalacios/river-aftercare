@@ -22,7 +22,13 @@ import {
 import { CATALOGUE_TRIAL_PERIOD_DAYS } from "@/lib/billing/trial";
 import { parseOriginatingSpecialty } from "@/lib/marketing/originating-specialty";
 import { usesClassicClinicsHubCopy } from "@/lib/marketing/clinics-hub";
+import {
+  ORAL_SURGERY_EMPTY_LIBRARY,
+  ORAL_SURGERY_POSITIONING,
+  ORAL_SURGERY_TEMPLATE_DISCLOSURE,
+} from "@/lib/marketing/oral-surgery-availability";
 import { ORAL_SURGERY_LANDING } from "@/lib/marketing/specialty-landing-copy";
+import { marketingCanonicalUrl } from "@/lib/seo/resolve-marketing-seo";
 import { specialtyDirectory } from "@/lib/marketing/specialty-directory";
 import {
   REGISTRATION_CATEGORY_INVALID_MESSAGE,
@@ -240,9 +246,7 @@ describe("oral surgery commercial release candidate", () => {
       customGuidePermitted: true,
     });
     const guide = summary.items.find((item) => item.id === "guide");
-    expect(guide?.detail).toBe(
-      "No published template is available for Oral surgery. Create a custom guide. The clinic writes that clinical content."
-    );
+    expect(guide?.detail).toBe(ORAL_SURGERY_EMPTY_LIBRARY);
     expect(guide?.actions).toEqual([
       { href: "/guides/new#custom-guide", label: "Create a custom guide" },
     ]);
@@ -293,14 +297,17 @@ describe("oral surgery commercial release candidate", () => {
       lastModified: "2026-11-30",
     });
     const copy = JSON.stringify(ORAL_SURGERY_LANDING);
+    expect(copy).toContain(ORAL_SURGERY_POSITIONING);
+    expect(copy).toContain(ORAL_SURGERY_TEMPLATE_DISCLOSURE);
     expect(copy).toContain(
       "Start from the postoperative instructions your practice has already approved."
     );
     expect(copy).not.toContain("Start from an available");
-    expect(copy).toContain("A template is not implied by this page.");
-    expect(copy).toContain(
-      "your practice can publish its own approved instructions within its plan."
-    );
+    expect(copy).not.toContain("available yet");
+    expect(copy).not.toMatch(/template release|coming soon|will be available/i);
+    expect(
+      marketingCanonicalUrl("/oral-surgery", "https://riveraftercare.com.au")
+    ).toBe("https://riveraftercare.com.au/oral-surgery");
     expect(copy).not.toMatch(HELD_CLINICAL_WORDS);
     expect(copy).not.toMatch(
       /reviewed template library|clinically approved templates/i

@@ -22,6 +22,8 @@ import {
 } from "@/lib/auth/account-token";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { provisionRegisteredClinic } from "@/lib/auth/provision-registration-clinic";
+import { requestRegistrationVerification } from "@/lib/auth/request-registration";
+import { REGISTRATION_INTENT_GENERIC_MESSAGE } from "@/lib/auth/registration-copy";
 import { isCommerciallySelectableServiceCategory } from "@/lib/aftercare/service-category";
 import { getPublishedPracticeGuide } from "@/lib/aftercare/get-published-practice-guide";
 import { decideClinicProductAccess } from "@/lib/billing/activation-gate";
@@ -52,6 +54,10 @@ import {
   PRIVACY_ACKNOWLEDGEMENT_VERSION,
   TERMS_ACCEPTANCE_VERSION,
 } from "@/lib/legal/status";
+import {
+  clearTransactionalEmailMemoryInbox,
+  getTransactionalEmailMemoryInbox,
+} from "@/lib/email/transactional-mailer";
 import { getPrisma } from "@/lib/prisma";
 
 const PASSWORD = "registration-secret-1";
@@ -79,9 +85,16 @@ function db(): PrismaClient {
   return getPrisma();
 }
 
+const MAIL_CASES = [
+  ["ESSENTIAL", "MONTHLY", "os4bmailm"],
+  ["PRACTICE", "YEARLY", "os4bmaily"],
+] as const;
+
 async function cleanup() {
-  const emails = COMBINATIONS.map(([, , key]) => `${key}@example.test`);
-  const slugs = COMBINATIONS.map(([, , key]) => key);
+  const emails = [...COMBINATIONS, ...MAIL_CASES].map(
+    ([, , key]) => `${key}@example.test`
+  );
+  const slugs = [...COMBINATIONS, ...MAIL_CASES].map(([, , key]) => key);
   await db().session.deleteMany({ where: { user: { email: { in: emails } } } });
   await db().clinic.deleteMany({ where: { slug: { in: slugs } } });
   await db().user.deleteMany({ where: { email: { in: emails } } });
@@ -190,6 +203,84 @@ describeDb("oral surgery empty-library customer workflow", () => {
       expect(
         verifyPassword(PASSWORD, clinic.memberships[0]?.user.passwordHash)
       ).toBe(true);
+    }
+
+    expect(stripeSpy).not.toHaveBeenCalled();
+  });
+
+  it("emails a verification link and provisions only when Oral surgery is selectable", async () => {
+    await cleanup();
+    clearTransactionalEmailMemoryInbox();
+    const selectable = isCommerciallySelectableServiceCategory("ORAL_SURGERY");
+
+    for (const [plan, interval, slug] of MAIL_CASES) {
+      const email = `${slug}@example.test`;
+      const result = await requestRegistrationVerification({
+        email,
+        password: PASSWORD,
+        ownerName: "Harbour Owner",
+        practiceName: "Harbour Oral Surgery",
+        slug,
+        serviceCategories: ["ORAL_SURGERY"],
+        commercialPlan: plan,
+        billingInterval: interval,
+      });
+
+      if (!selectable) {
+        expect(result).toMatchObject({
+          status: "invalid",
+          field: "serviceCategories",
+        });
+        expect(
+          getTransactionalEmailMemoryInbox().some(
+            (message) => message.to === email
+          )
+        ).toBe(false);
+        expect(await db().clinic.findUnique({ where: { slug } })).toBeNull();
+        continue;
+      }
+
+      expect(result).toEqual({
+        status: "accepted",
+        message: REGISTRATION_INTENT_GENERIC_MESSAGE,
+      });
+      const message = getTransactionalEmailMemoryInbox().find(
+        (item) => item.to === email
+      );
+      const token = decodeURIComponent(
+        message?.text.match(/#token=([^\s]+)/)?.[1] ?? ""
+      );
+      expect(token.length).toBeGreaterThan(20);
+      const provisioned = await provisionRegisteredClinic({ rawToken: token });
+      expect(provisioned.status).toBe("provisioned");
+      const clinic = await db().clinic.findUniqueOrThrow({
+        where: { slug },
+        include: {
+          entitlement: true,
+          sites: { include: { serviceCategories: true } },
+        },
+      });
+      expect(clinic.entitlement).toMatchObject({
+        commercialPlan: plan,
+        billingInterval: interval,
+        billingStatus: "OFFER_PREPARED",
+        entitlementStatus: "PENDING",
+      });
+      expect(
+        clinic.sites.flatMap((site) =>
+          site.serviceCategories.map((row) => row.serviceCategory)
+        )
+      ).toEqual(["ORAL_SURGERY"]);
+      expect(
+        catalogueTrialDaysForState({
+          commercialPlan: plan,
+          billingInterval: interval,
+          billingStatus: "OFFER_PREPARED",
+          entitlementStatus: "PENDING",
+          stripeSubscriptionId: null,
+          trialEndsAt: null,
+        })
+      ).toBe(14);
     }
 
     expect(stripeSpy).not.toHaveBeenCalled();
@@ -393,7 +484,7 @@ describeDb("oral surgery empty-library customer workflow", () => {
       ).toBe("Oral surgery");
       expect(setup?.items.find((item) => item.id === "guide")).toMatchObject({
         detail:
-          "No published template is available for Oral surgery. Create a custom guide. The clinic writes that clinical content.",
+          "Ready-made oral surgery templates are not currently available. Create a custom guide using your practice's own approved instructions.",
         actions: [
           { href: "/guides/new#custom-guide", label: "Create a custom guide" },
         ],

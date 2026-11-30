@@ -5,6 +5,7 @@ import {
   serviceCategoryLabel,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
+import { ORAL_SURGERY_EMPTY_LIBRARY } from "@/lib/marketing/oral-surgery-availability";
 import {
   clinicSetupChecks,
   type ClinicSetupCheck,
@@ -140,6 +141,13 @@ function guideDetail(input: {
   if (input.guides.length === 0) {
     if (input.templates.length === 0) {
       const subject = emptyLibrarySubject(input.categories);
+      if (
+        input.customGuidePermitted &&
+        input.categories.length === 1 &&
+        input.categories[0] === "ORAL_SURGERY"
+      ) {
+        return ORAL_SURGERY_EMPTY_LIBRARY;
+      }
       return input.customGuidePermitted
         ? `No published template is available for ${subject}. Create a custom guide. The clinic writes that clinical content.`
         : `No published template is available for ${subject}. This plan has no custom-guide place available.`;

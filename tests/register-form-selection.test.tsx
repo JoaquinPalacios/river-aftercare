@@ -91,6 +91,9 @@ describe("registration form selection", () => {
     expect(container.textContent).toContain(
       "Your clinic workspace is created when you open that link."
     );
+    expect(container.textContent).not.toContain(
+      "Ready-made oral surgery templates are not currently available."
+    );
   });
 
   it("starts on the validated Practice annual selection", async () => {

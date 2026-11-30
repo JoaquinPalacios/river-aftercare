@@ -12,6 +12,20 @@ Three decisions stay separate:
 
 Catalogue: `lib/aftercare/service-category.ts`. Holds: `lib/canonical-templates/clinical-review-hold.ts`. Decision record: [ADR 0030](../adr/0030-practice-specialty-expansion-foundation.md).
 
+## Current pull request, a later flags-on commit, and the deployed SHA
+
+These are three different commits. Do not treat them as the same deployment.
+
+| Commit                            | Flags                                                                               | What deploying it does                                                                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| This pull request                 | Both Oral surgery flags stay `false`                                                | Does not activate Oral surgery. `/oral-surgery` stays 404. Registration does not offer the specialty. Podiatry, Dermatology, and Ophthalmology stay off. |
+| Future authorised flags-on commit | Both Oral surgery flags `true`, made only after the product owner accepts section 2 | The launch deployment. It is a new commit on top of this candidate, not this pull request's SHA.                                                         |
+| Deployed release SHA              | The Production deployment of that later flags-on commit                             | Record the SHA Vercel Production actually serves. It is not the SHA of this flags-off pull request.                                                      |
+
+Production verification in section 5 applies only to the flags-on deployment. The public canonical for that deployment is `https://riveraftercare.com.au/oral-surgery` when the site origin is `https://riveraftercare.com.au`. This repository change does not request indexing.
+
+Isolated checks with both flags temporarily on are not the committed configuration. Restore both flags to `false` before the pull request is updated.
+
 ## 1. Product-owner approval
 
 Do not change either Oral surgery flag until the product owner has accepted this runbook and the launch model in section 2.
@@ -67,6 +81,7 @@ After the authorised deployment:
 - The sitemap includes `/oral-surgery` only when the resolved indexing override still allows it. An operator Allow indexing value cannot publish a page whose `publiclyMarketed` flag is false.
 - Header, mobile navigation, homepage, Clinics hub, and footer show five specialties. The footer clinics list stays one column at five. Three columns start only at six visible specialties with every group populated.
 - Dental, Physiotherapy, Chiropractic, and Cosmetic & Aesthetic pages and their existing guides are unchanged.
+- The landing page, the registration summary when Oral surgery is selected, and billing setup before Checkout say that ready-made oral surgery templates are not currently available. The copy does not name a release date.
 
 Do not request indexing as part of the deployment itself. Section 9 is a later, separate step.
 
@@ -94,7 +109,7 @@ Unchanged catalogue rules:
 - A stored `trialEndsAt` blocks a second trial.
 - No price, coupon, or entitlement change belongs in this launch.
 
-Do not create a production subscription to prove the path. Use Stripe test mode only under the existing billing runbook if a live Checkout check is required.
+Do not create a production subscription to prove the path. Use Stripe test mode only under the existing billing runbook if a Checkout check is required. A machine without `STRIPE_SECRET_KEY` cannot open Checkout. Subscription-state tests in Vitest are not a completed Checkout, and they do not activate a trial.
 
 ## 8. Existing template safeguards
 
