@@ -226,7 +226,7 @@ Catalogue trial, from `lib/billing/trial.ts` and Checkout creation:
 - Essential or Practice, monthly or yearly, with no existing Stripe subscription, trial end, or active billing state.
 - `payment_method_collection` is `always`. A card or Australian bank debit is required. The public copy says the catalogue price is charged when the trial ends unless the subscription is canceled from Billing.
 - Group, complimentary access, and a clinic that already has a Stripe subscription, a stored trial end, or an active billing state do not receive this trial.
-- An authorised promotional offer on a trial-eligible clinic keeps the 14-day trial and defers the coupon until after the zero invoice. A clinic that already has a trial end does not get another trial; that Checkout applies the coupon directly. Visitors cannot enter their own promotion codes.
+- An authorised promotional offer on a trial-eligible clinic keeps the 14-day trial and defers the coupon until after the zero invoice only when `STRIPE_PROMOTION_WITH_TRIAL_ENABLED` is exactly true. Otherwise Checkout stays closed and the clinic is not charged. A clinic that already has a trial end does not get another trial; that Checkout applies the coupon directly. Visitors cannot enter their own promotion codes.
 
 Trial activation is the Stripe subscription reaching `trialing` after Checkout and the webhook, not the success URL. Paid conversion is a later invoice. Those billing transitions are not new analytics events.
 
