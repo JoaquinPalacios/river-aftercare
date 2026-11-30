@@ -19,7 +19,7 @@ import {
 } from "@/app/(marketing)/components/marketing-vertical-hero";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
 import {
-  REQUEST_DEMO_LABEL,
+  SELF_SERVE_CLOSE_BODY,
   VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
@@ -121,20 +121,6 @@ export function MarketingVerticalLanding({
         {VIEW_PLANS_LABEL}
       </SpecialtyAcquisitionLink>
     ) : null;
-  const preservedAnchor =
-    !promotedDemo && content.hero.secondaryCta.kind === "anchor" ? (
-      <Link className={styles.textLink} href={content.hero.secondaryCta.href}>
-        {content.hero.secondaryCta.label}
-      </Link>
-    ) : null;
-  const quietDemo = !registration.enabled
-    ? null
-    : promotedDemo
-      ? { href: promotedDemo.href, label: promotedDemo.label }
-      : content.hero.secondaryCta.kind === "demo"
-        ? { href: demoHref, label: content.hero.secondaryCta.label }
-        : null;
-
   return (
     <MarketingShell
       currentPath={content.path}
@@ -158,41 +144,13 @@ export function MarketingVerticalLanding({
               <MarketingSpecialtyPhone preview={content.phonePreview} />
             ) : undefined
           }
-          secondary={
-            registration.enabled ? (
-              <Link
-                className={`${styles.button} ${styles.secondary}`}
-                href="/contact"
-              >
-                {REQUEST_DEMO_LABEL}
-              </Link>
-            ) : (
-              currentSecondary
-            )
-          }
+          secondary={currentSecondary}
           extra={
             registration.enabled
               ? undefined
               : promotedDemo
                 ? undefined
                 : exampleAction
-          }
-          note={
-            registration.enabled && (quietDemo || preservedAnchor) ? (
-              <p className={styles.heroQuiet}>
-                {quietDemo ? (
-                  <a
-                    className={styles.textLink}
-                    href={quietDemo.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {quietDemo.label}
-                  </a>
-                ) : null}
-                {preservedAnchor}
-              </p>
-            ) : null
           }
         />
 
@@ -556,7 +514,11 @@ export function MarketingVerticalLanding({
                 <div className={styles.closingCtaCopy}>
                   <MarketingRevealItem delay={0}>
                     <h2 id={`${id}-cta`}>{content.cta.h2}</h2>
-                    <p className={styles.copy}>{content.cta.body}</p>
+                    <p className={styles.copy}>
+                      {registration.enabled
+                        ? SELF_SERVE_CLOSE_BODY
+                        : content.cta.body}
+                    </p>
                   </MarketingRevealItem>
                 </div>
                 <MarketingRevealItem delay={editorialRevealDelay(1)}>
@@ -568,6 +530,14 @@ export function MarketingVerticalLanding({
                     }}
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
                     commercialAction={acquisitionLink() ?? undefined}
+                    productAlternate={
+                      registration.enabled && promotedDemo && anchorSecondary
+                        ? {
+                            href: anchorSecondary.href,
+                            label: anchorSecondary.label,
+                          }
+                        : undefined
+                    }
                   />
                 </MarketingRevealItem>
               </div>

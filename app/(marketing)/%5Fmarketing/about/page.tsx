@@ -9,6 +9,8 @@ import { MarketingPageHero } from "@/app/(marketing)/components/marketing-page-h
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
+import { VIEW_PLANS_LABEL } from "@/lib/marketing/registration-cta";
+import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { CLINIC_VERTICAL_NAV } from "@/lib/marketing/clinic-verticals";
 import { marketingConfiguredPublicLinks } from "@/lib/marketing/configured-public-links";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
@@ -62,6 +64,7 @@ const SCOPE_COPY = `${PRODUCT_NAME} is built to publish clear, clinic-approved g
 
 export default async function MarketingAboutPage() {
   const { staffHref } = marketingConfiguredPublicLinks();
+  const registration = marketingRegistrationOffer();
   const jsonLd = await loadMarketingJsonLd("/about");
 
   return (
@@ -268,17 +271,25 @@ export default async function MarketingAboutPage() {
                   </MarketingRevealItem>
                 </div>
                 <MarketingRevealItem delay={editorialRevealDelay(1)}>
-                  <div className={styles.verticalCtaActions}>
-                    <MarketingPrimaryLink href="/contact">
-                      Request a demo
-                    </MarketingPrimaryLink>
-                    <Link
-                      className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
-                      href="/pricing"
-                    >
-                      View pricing
-                    </Link>
-                  </div>
+                  {registration.enabled ? (
+                    <div className={styles.closingCtaAction}>
+                      <MarketingPrimaryLink href="/pricing">
+                        {VIEW_PLANS_LABEL}
+                      </MarketingPrimaryLink>
+                    </div>
+                  ) : (
+                    <div className={styles.verticalCtaActions}>
+                      <MarketingPrimaryLink href="/contact">
+                        Request a demo
+                      </MarketingPrimaryLink>
+                      <Link
+                        className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
+                        href="/pricing"
+                      >
+                        View pricing
+                      </Link>
+                    </div>
+                  )}
                 </MarketingRevealItem>
               </div>
             </MarketingRevealGroup>

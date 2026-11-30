@@ -9,9 +9,11 @@ vi.mock("@vercel/analytics", () => ({
 import { track } from "@vercel/analytics";
 import {
   ORIGINATING_SPECIALTY_STORAGE_KEY,
+  ORIGINATING_SPECIALTY_TTL_MS,
   clearStoredOriginatingSpecialty,
   parseOriginatingSpecialty,
   readStoredOriginatingSpecialty,
+  storeOriginatingSpecialty,
 } from "@/lib/marketing/originating-specialty";
 import {
   rememberSpecialtyAcquisition,
@@ -50,12 +52,19 @@ describe("originating specialty attribution", () => {
   });
 
   it("replaces the tab value when a later public specialty CTA is used", () => {
-    expect(rememberSpecialtyAcquisition("dental")).toBe("dental");
+    const clickedAt = 1_700_000_000_000;
+    expect(rememberSpecialtyAcquisition("dental", clickedAt)).toBe("dental");
+    const first = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
+    expect(readStoredOriginatingSpecialty(clickedAt + 1_000)).toBe("dental");
     expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
-      "dental"
+      first
     );
-    expect(rememberSpecialtyAcquisition("physiotherapy")).toBe("physiotherapy");
-    expect(readStoredOriginatingSpecialty()).toBe("physiotherapy");
+    expect(
+      rememberSpecialtyAcquisition("physiotherapy", clickedAt + 5_000)
+    ).toBe("physiotherapy");
+    expect(readStoredOriginatingSpecialty(clickedAt + 5_000)).toBe(
+      "physiotherapy"
+    );
     expect(tracked).toHaveBeenCalledTimes(2);
     expect(tracked).toHaveBeenLastCalledWith("Specialty interest", {
       specialty: "physiotherapy",
@@ -63,9 +72,71 @@ describe("originating specialty attribution", () => {
   });
 
   it("does not store or emit an unreleased specialty", () => {
-    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "dental");
+    storeOriginatingSpecialty("dental", 1_700_000_000_000);
+    const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
     expect(rememberSpecialtyAcquisition("oral-surgery")).toBeNull();
-    expect(readStoredOriginatingSpecialty()).toBe("dental");
+    expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
+      stored
+    );
+    expect(readStoredOriginatingSpecialty(1_700_000_000_000)).toBe("dental");
+    expect(tracked).not.toHaveBeenCalled();
+  });
+
+  it("drops attribution 60 minutes after the click and does not extend it on read", () => {
+    const clickedAt = 1_700_000_000_000;
+    storeOriginatingSpecialty("dental", clickedAt);
+    const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
+    expect(
+      readStoredOriginatingSpecialty(
+        clickedAt + ORIGINATING_SPECIALTY_TTL_MS - 1
+      )
+    ).toBe("dental");
+    expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
+      stored
+    );
+    expect(
+      readStoredOriginatingSpecialty(clickedAt + ORIGINATING_SPECIALTY_TTL_MS)
+    ).toBeNull();
+    expect(
+      sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)
+    ).toBeNull();
+  });
+
+  it("discards a bare slug, malformed JSON, and a future timestamp", () => {
+    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "dental");
+    expect(readStoredOriginatingSpecialty()).toBeNull();
+    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "{");
+    expect(readStoredOriginatingSpecialty()).toBeNull();
+    sessionStorage.setItem(
+      ORIGINATING_SPECIALTY_STORAGE_KEY,
+      JSON.stringify({ slug: "dental", setAt: Date.now() + 60_000 })
+    );
+    expect(readStoredOriginatingSpecialty()).toBeNull();
+    expect(
+      sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)
+    ).toBeNull();
+  });
+
+  it("keeps navigation possible when sessionStorage throws", () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    expect(rememberSpecialtyAcquisition("dental")).toBe("dental");
+    expect(tracked).toHaveBeenCalledWith("Specialty interest", {
+      specialty: "dental",
+    });
+    setItem.mockRestore();
+  });
+
+  it("does not store or send attribution when analytics are opted out", () => {
+    storeOriginatingSpecialty("dental");
+    localStorage.setItem("va-disable", "1");
+    expect(rememberSpecialtyAcquisition("physiotherapy")).toBeNull();
+    expect(
+      sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)
+    ).toBeNull();
     expect(tracked).not.toHaveBeenCalled();
   });
 
@@ -89,7 +160,7 @@ describe("originating specialty attribution", () => {
     trackRegistrationSource("oral-surgery", "practice", "monthly");
     trackRegistrationSource("dental", "group", "monthly");
     expect(tracked).toHaveBeenCalledTimes(1);
-    expect(tracked).toHaveBeenCalledWith("Registration source", {
+    expect(tracked).toHaveBeenCalledWith("Registration submission source", {
       specialty: "dental",
       plan: "practice",
       interval: "yearly",

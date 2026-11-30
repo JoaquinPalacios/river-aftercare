@@ -216,9 +216,13 @@ This phase does not turn either release flag on and does not publish a clinical 
 `REGISTRATION_ENABLED` is read at build time. While it is exactly `true`:
 
 - Homepage hero primary is View plans to `/pricing`. The secondary is See how it works. The close is Get started to `/pricing`.
-- Specialty hero primary is View plans to `/pricing`. The secondary remains Request a demo to `/contact`, and a live product example stays a quiet link when that specialty already has one. The close primary is View plans, with Request a demo as the text alternative. That is the current specialty convention, including the original four. It is not restored as the homepage journey.
-- Pricing Essential and Practice say Select plan and link to the staff host `/register?plan=essential|practice&interval=monthly|yearly`. Group stays Talk to us on `/contact`.
-- Registration creates a verification intent. Opening the email link provisions the clinic. Checkout is a later billing step. The generic HTTP 200 is also returned for the honeypot and for an unexpected throw, so that response is not proof of a created account.
+- Specialty hero primary is View plans to `/pricing`. The secondary is an existing product example when that specialty already has one, otherwise See how it works. There is no Request a demo button on this path. The close primary is View plans, with that same product example or in-page explanation as an optional second action.
+- Clinics hub primary is Explore plans to `/pricing`. The secondary is Explore clinic types. Practices outside the published set can still use Tell us about your clinic. The close is Explore plans.
+- Pricing Essential and Practice say Select plan and link to the staff host `/register?plan=essential|practice&interval=monthly|yearly`. Group stays Talk to us on `/contact`. The pricing page does not add a Request a demo block.
+- About close is View plans. The Contact page stays available for a genuine enquiry, including Group.
+- Registration creates a verification intent. Opening the email link provisions the clinic. Checkout is a later billing step. The generic HTTP 200 is also returned for the honeypot and for an unexpected throw, so that response is not proof of a created account, a delivered email, a provisioned clinic, an activated trial, or a payment.
+
+While `REGISTRATION_ENABLED` is not exactly `true`, those pages keep the assisted labels: Request a demo or Talk to us, and no `/register` link. The content-model strings still say Request a demo because that is the fallback.
 
 Catalogue trial, from `lib/billing/trial.ts` and Checkout creation:
 
@@ -238,27 +242,29 @@ Oral surgery, Podiatry, Dermatology, and Ophthalmology heroes render the existin
 
 `originatingSpecialty` is the marketing page the visitor left. It is not the clinic's service categories.
 
-- A View plans click on a publicly marketed specialty writes the slug to `sessionStorage` under `river-originating-specialty` for that tab only.
-- A later public specialty CTA replaces it. An unreleased slug is ignored and does not clear a previous value.
-- Direct visits to pricing or registration leave it empty.
-- The registration form copies it into a hidden field. The server keeps it only when `parseOriginatingSpecialty` matches a `publiclyMarketed` path. Oral surgery, Podiatry, Dermatology, and Ophthalmology are discarded while their flags are false.
-- The value is echoed on the generic registration HTTP 200 and is not written to the intent, the clinic, or Stripe.
-- HTTP 200 clears the tab value. A 400 keeps it so the visitor can correct the form.
-- Closing the tab clears it. Another tab has its own value. There is no cookie and no query parameter.
+- A View plans click on a publicly marketed specialty writes `{ slug, setAt }` to `sessionStorage` under `river-originating-specialty`. The lifetime is 60 minutes from that click. Reading the value does not move `setAt`.
+- A later public specialty CTA replaces it and starts a new 60 minutes. An unreleased or unknown slug is ignored and does not clear a previous valid value.
+- A direct visit to pricing or registration does not write a specialty and does not clear a value that is still inside 60 minutes. This is recent CTA attribution, not proof of the previous page.
+- Expired, malformed, future-dated, and older plain-string values are discarded.
+- The registration form copies a still-valid slug into a hidden field. The server echoes it only when `parseOriginatingSpecialty` matches a `publiclyMarketed` path. Oral surgery, Podiatry, Dermatology, and Ophthalmology are discarded while their flags are false. A missing value never blocks registration.
+- The value is echoed on the generic registration HTTP 200 and is not written to the intent, the clinic, or Stripe. That 200 clears the stored value. It happens before email verification and long before Checkout, so cancelled Checkout does not still hold this attribution, and Checkout does not receive it.
+- A validation HTTP 400 keeps the stored value so the visitor can correct the form.
+- Closing the tab drops `sessionStorage`. Restoring a discarded tab does not. A tab opened from the current one can receive a copy of `sessionStorage` in some browsers, so this is not absolute tab isolation. There is no cookie, no persistent identifier, and no query parameter.
+- If `sessionStorage` throws or is blocked, the click still navigates, the pricing page still renders, and registration still submits with no specialty.
 
-Analytics, still Vercel Web Analytics, still omitted when `localStorage["va-disable"]` is `"1"`:
+Analytics stays on Vercel Web Analytics. `localStorage["va-disable"]` set to `"1"` still drops page views. It also skips these optional events, does not write attribution, does not submit the hidden field, and clears a value already stored. Registration and billing still work.
 
-| Event               | When                                                  | Properties                      |
-| ------------------- | ----------------------------------------------------- | ------------------------------- |
-| Page view           | Existing. One path per page.                          | None added.                     |
-| Specialty interest  | View plans click on a public specialty.               | `specialty`                     |
-| Plan selection      | Existing pricing choice.                              | `plan`, `interval`              |
-| Registration        | Existing. Generic HTTP 200 for Essential or Practice. | `plan`, `interval`              |
-| Registration source | That same 200 echoed a public specialty.              | `specialty`, `plan`, `interval` |
+| Event                          | Meaning                                                                                                                                                 | Properties                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Page view                      | Existing. One path per page.                                                                                                                            | None added.                     |
+| Specialty interest             | The visitor clicked View plans on a public specialty. Not a registration.                                                                               | `specialty`                     |
+| Plan selection                 | Existing pricing choice. Unchanged.                                                                                                                     | `plan`, `interval`              |
+| Registration                   | Existing name. The browser received the generic HTTP 200 for Essential or Practice. Not an account, a clinic, a delivered email, a trial, or a payment. | `plan`, `interval`              |
+| Registration submission source | That same generic 200 echoed a public specialty. Same limitation as Registration.                                                                       | `specialty`, `plan`, `interval` |
 
-Not measured, because they would be misleading without a billing record: registration started, trial activated, and trial converted to paid. A CTA click is not a registration. The generic 200 is not an activated trial. No patient, account, clinic, or Stripe identifier is sent.
+`Registration` keeps its existing name so historical reports stay continuous. `Registration submission source` replaces the unreleased `Registration source` name before that event is merged. There is no second event for the same acknowledgement. No patient, account, clinic, or Stripe identifier is sent.
 
-The two new events use the same `track()` call as Plan selection and Registration. This change does not upgrade Vercel. If the current project already accepts those existing events and their `plan` and `interval` properties, Specialty interest and Registration source are the same class of event.
+The deployed Vercel plan's custom-event reporting was not independently confirmed from project entitlement data. The code uses the existing `track()` call. This change does not upgrade Vercel and does not add another analytics provider. If the current plan does not report custom events or custom properties, these events will not appear even though the calls succeed in the browser.
 
 ### Future activation metrics
 
@@ -271,7 +277,7 @@ These can be derived later from records that already exist. This change does not
 - Trial converted to paid: a subscription that left `trialing` for an active paid invoice. A return visit is not that transition.
 - Trial cancellation and paid retention: existing subscription status and period end. Retention after a specialty is stored stays protected by the existing category retention rules.
 
-Durable specialty attribution through Checkout and later conversion is not stored. `originatingSpecialty` ends at the registration response. Extending it into Stripe metadata or a database column needs a separate approval.
+Durable specialty attribution through Checkout and later conversion is not stored. The generic registration response clears `originatingSpecialty` before verification and Checkout. Extending it into Stripe metadata or a database column needs a separate approval. Trial activation and paid conversion stay unmeasured in this change. They can be counted later from the existing entitlement and Stripe subscription records described above, without treating the browser Registration event as a customer.
 
 ### Release combinations
 

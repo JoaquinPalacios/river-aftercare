@@ -7,7 +7,6 @@ import {
 } from "@/app/(marketing)/components/marketing-experience";
 import { MarketingNumberedSteps } from "@/app/(marketing)/components/marketing-numbered-steps";
 import { MarketingPageHero } from "@/app/(marketing)/components/marketing-page-hero";
-import { MarketingPlanAssistance } from "@/app/(marketing)/components/marketing-plan-assistance";
 import { MarketingPlanComparison } from "@/app/(marketing)/components/marketing-plan-comparison";
 import {
   MarketingPlanCards,
@@ -91,7 +90,6 @@ export default async function MarketingPricingPage() {
                 {PRICING_TYPOGRAPHY_NOTE}
               </p>
               <MarketingPlanComparison />
-              {registration.enabled ? <MarketingPlanAssistance /> : null}
             </div>
           </section>
 

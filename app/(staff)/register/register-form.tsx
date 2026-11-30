@@ -43,6 +43,7 @@ import {
 } from "@/lib/marketing/originating-specialty";
 import { CREATE_ACCOUNT_LABEL } from "@/lib/marketing/registration-cta";
 import {
+  analyticsOptedOut,
   trackCommercialSelection,
   trackRegistrationSource,
 } from "@/lib/telemetry/commercial-analytics";
@@ -157,6 +158,11 @@ export function RegisterForm({
   const pending = isSubmitting || isPending;
 
   useEffect(() => {
+    if (analyticsOptedOut()) {
+      clearStoredOriginatingSpecialty();
+      setOriginatingSpecialty("");
+      return;
+    }
     setOriginatingSpecialty(readStoredOriginatingSpecialty() ?? "");
   }, []);
 
@@ -207,6 +213,10 @@ export function RegisterForm({
     submittingRef.current = true;
     setIsSubmitting(true);
     const body = new FormData(formRef.current);
+    if (analyticsOptedOut()) {
+      body.delete(ORIGINATING_SPECIALTY_FIELD);
+      clearStoredOriginatingSpecialty();
+    }
 
     startTransition(async () => {
       try {

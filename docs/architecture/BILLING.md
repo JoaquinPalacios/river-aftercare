@@ -45,6 +45,12 @@ Request demo
 
 GROUP stays assisted sales on the public site. An operator prepares the Group offer. The account administrator accepts Terms and pays through the existing hosted Checkout. That initial payment does not change an already active Group subscription. Post-activation quantity changes, subscription mutations, and capacity-change APIs are not wired. Phase 3 adds Customer Portal for payment methods, invoices, and cancellation at period end. It does not add self-serve plan switching, downgrades, interval changes, or refunds. Phase 4 enforces product allowances. It does not add per-seat billing.
 
+### Current flag-gated acquisition (2026-11-30)
+
+The Phase 2 paragraphs above are the historical launch record. They are not rewritten. The current implementation is different only while `REGISTRATION_ENABLED` is exactly `true`. Any other value, including a missing value, still fails closed to the assisted flow in the diagram: public pricing stays Request a demo / Talk to us, and `/register` is not offered.
+
+While the flag is exactly true, homepage and specialty pages lead to `/pricing`. Essential and Practice use Select plan to staff `/register` with plan and interval. Group stays Talk to us. Registration still only creates a verification intent. Email verification provisions the clinic. Checkout and the 14-day catalogue trial still happen later, on the billing path described in this document, and still require a card or Australian bank debit. Prices, trial length, eligibility, promotion rules, and entitlements are unchanged. `STRIPE_PROMOTION_WITH_TRIAL_ENABLED` still decides whether an authorised offer can keep that trial.
+
 ### Phase 1 remains
 
 - Official `stripe` Node SDK (`22.6.2`, default API `2026-08-26.dahlia`)

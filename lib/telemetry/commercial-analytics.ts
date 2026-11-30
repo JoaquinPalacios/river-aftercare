@@ -1,6 +1,7 @@
 import { track } from "@vercel/analytics";
 
 import {
+  clearStoredOriginatingSpecialty,
   parseOriginatingSpecialty,
   storeOriginatingSpecialty,
 } from "@/lib/marketing/originating-specialty";
@@ -9,7 +10,7 @@ import {
   isRegistrationPlanQuery,
 } from "@/lib/marketing/registration-selection";
 
-function analyticsOptedOut(): boolean {
+export function analyticsOptedOut(): boolean {
   try {
     return localStorage.getItem("va-disable") === "1";
   } catch {
@@ -20,6 +21,12 @@ function analyticsOptedOut(): boolean {
 /**
  * Catalogue choice only. Callers must not pass email, clinic name, password,
  * tokens, or any other personal information.
+ *
+ * "Registration" is the existing event name. It records that the browser
+ * received the generic registration HTTP 200. That response is also used
+ * for the honeypot and for an unexpected throw, so the event is a submission
+ * acknowledgement. It is not a created account, a provisioned clinic, a
+ * delivered email, an activated trial, or a paid subscription.
  */
 export function trackCommercialSelection(
   name: "Plan selection" | "Registration",
@@ -42,16 +49,25 @@ export function trackCommercialSelection(
 }
 
 /**
- * Remembers the landing specialty for this tab and records the click.
- * An unavailable specialty is ignored. The link still navigates.
+ * Remembers a public specialty CTA and records the click.
+ * An unavailable specialty is ignored and does not clear a previous value.
+ * Opt-out clears stored attribution and sends nothing.
+ * Storage failure does not throw and does not block the link.
  */
-export function rememberSpecialtyAcquisition(value: string): string | null {
+export function rememberSpecialtyAcquisition(
+  value: string,
+  now = Date.now()
+): string | null {
+  if (analyticsOptedOut()) {
+    clearStoredOriginatingSpecialty();
+    return null;
+  }
   const slug = parseOriginatingSpecialty(value);
   if (!slug) {
     return null;
   }
   try {
-    storeOriginatingSpecialty(slug);
+    storeOriginatingSpecialty(slug, now);
   } catch {
     // Attribution is optional. Registration does not depend on storage.
   }
@@ -74,8 +90,9 @@ export function trackSpecialtyInterest(specialty: string): void {
 }
 
 /**
- * The generic registration response echoed a publicly marketed specialty.
- * This is not proof of a created account, an activated trial, or a payment.
+ * The generic registration HTTP 200 echoed a publicly marketed specialty.
+ * Same acknowledgement as "Registration": not an account, a clinic, a trial,
+ * or a payment. The name is new in this change, so it can say "submission".
  */
 export function trackRegistrationSource(
   specialty: string,
@@ -93,7 +110,11 @@ export function trackRegistrationSource(
   }
 
   try {
-    track("Registration source", { specialty: slug, plan, interval });
+    track("Registration submission source", {
+      specialty: slug,
+      plan,
+      interval,
+    });
   } catch {
     // Attribution must not block the verification message.
   }

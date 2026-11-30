@@ -7,10 +7,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/telemetry/commercial-analytics", () => ({
   trackCommercialSelection: vi.fn(),
   trackRegistrationSource: vi.fn(),
+  analyticsOptedOut: () => {
+    try {
+      return localStorage.getItem("va-disable") === "1";
+    } catch {
+      return false;
+    }
+  },
 }));
 
 import { RegisterForm } from "@/app/(staff)/register/register-form";
-import { ORIGINATING_SPECIALTY_STORAGE_KEY } from "@/lib/marketing/originating-specialty";
+import {
+  ORIGINATING_SPECIALTY_STORAGE_KEY,
+  storeOriginatingSpecialty,
+} from "@/lib/marketing/originating-specialty";
 import {
   trackCommercialSelection,
   trackRegistrationSource,
@@ -175,7 +185,7 @@ describe("registration form selection", () => {
   });
 
   it("copies a marketed specialty into the registration form and drops an unreleased one", async () => {
-    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "dental");
+    storeOriginatingSpecialty("dental");
     await render({});
     expect(
       container.querySelector<HTMLInputElement>(
@@ -197,7 +207,8 @@ describe("registration form selection", () => {
   });
 
   it("does not record registration or clear the specialty when the server rejects the form", async () => {
-    sessionStorage.setItem(ORIGINATING_SPECIALTY_STORAGE_KEY, "dental");
+    storeOriginatingSpecialty("dental");
+    const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ error: "Check the form." }), {
         status: 400,
@@ -236,9 +247,24 @@ describe("registration form selection", () => {
     expect(track).not.toHaveBeenCalled();
     expect(trackSource).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
-      "dental"
+      stored
     );
     vi.unstubAllGlobals();
+  });
+
+  it("does not submit stored attribution when analytics are opted out", async () => {
+    storeOriginatingSpecialty("dental");
+    localStorage.setItem("va-disable", "1");
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
+    ).toBe("");
+    expect(
+      sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)
+    ).toBeNull();
+    localStorage.removeItem("va-disable");
   });
 });
 

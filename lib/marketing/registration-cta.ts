@@ -15,6 +15,8 @@ export const VIEW_PLANS_LABEL = "View plans";
 export const EXPLORE_PLANS_LABEL = "Explore plans";
 export const SELECT_PLAN_LABEL = "Select plan";
 export const REQUEST_DEMO_LABEL = "Request a demo";
+export const SELF_SERVE_CLOSE_BODY =
+  "Choose a plan and publish the instructions your practice approves. Patients reopen that page from a link or QR code.";
 export const CREATE_ACCOUNT_LABEL = "Create account";
 export const PRICING_PAGE_PATH = "/pricing";
 export const REGISTRATION_PAGE_PATH = "/register";
