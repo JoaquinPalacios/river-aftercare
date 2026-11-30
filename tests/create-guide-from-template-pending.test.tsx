@@ -20,6 +20,10 @@ vi.mock("@/app/(staff)/(clinic-portal)/guides/actions", () => ({
 }));
 
 import { CreateGuideForm } from "@/app/(staff)/(clinic-portal)/guides/create-guide-form";
+import {
+  DERMATOLOGY_EMPTY_LIBRARY,
+  ORAL_SURGERY_EMPTY_LIBRARY,
+} from "@/lib/marketing/specialty-template-availability";
 
 const HOME_EXERCISE = "guide_tmpl_demo_physio_home_exercise";
 const EXTRACTION = "guide_tmpl_demo_extraction";
@@ -291,5 +295,60 @@ describe("create guide from template pending state", () => {
       container.querySelector<HTMLSelectElement>("#serviceCategory")?.value
     ).toBe("");
     expect(container.textContent).toContain("Chiropractic");
+  });
+
+  it("names a dermatology-only gap without calling the whole library empty", async () => {
+    await act(async () => {
+      root.render(
+        <CreateGuideForm
+          templates={[]}
+          isDemoTenant={false}
+          templatesNeedServiceCategories={false}
+          serviceCategories={["DERMATOLOGY"]}
+          allowance={allowance}
+          contactHref="/contact"
+        />
+      );
+    });
+    expect(container.textContent).toContain(DERMATOLOGY_EMPTY_LIBRARY);
+    expect(container.textContent).not.toContain(
+      "No published template is available for this practice."
+    );
+    expect(container.textContent).not.toContain(ORAL_SURGERY_EMPTY_LIBRARY);
+  });
+
+  it("keeps a published dental template beside a dermatology gap", async () => {
+    await act(async () => {
+      root.render(
+        <CreateGuideForm
+          templates={templates.filter((item) => item.id === EXTRACTION)}
+          isDemoTenant={false}
+          templatesNeedServiceCategories={false}
+          serviceCategories={["DENTAL", "DERMATOLOGY"]}
+          allowance={allowance}
+          contactHref="/contact"
+        />
+      );
+    });
+    expect(container.textContent).toContain("Tooth Extraction");
+    expect(container.textContent).toContain(DERMATOLOGY_EMPTY_LIBRARY);
+    expect(container.textContent).not.toContain(
+      "No published template is available for this practice."
+    );
+    expect(container.textContent).not.toContain(ORAL_SURGERY_EMPTY_LIBRARY);
+
+    const filter =
+      container.querySelector<HTMLSelectElement>("#templateCategory");
+    expect(filter).not.toBeNull();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLSelectElement.prototype,
+        "value"
+      )?.set;
+      setter?.call(filter, "DERMATOLOGY");
+      filter?.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(container.textContent).toContain(DERMATOLOGY_EMPTY_LIBRARY);
+    expect(container.textContent).not.toContain("Tooth Extraction");
   });
 });

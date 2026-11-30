@@ -17,7 +17,7 @@ import {
   processingFollowUp,
 } from "@/lib/billing/billing-presentation";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
-import { ORAL_SURGERY_TEMPLATE_DISCLOSURE } from "@/lib/marketing/oral-surgery-availability";
+import { templateAvailabilityDisclosures } from "@/lib/marketing/specialty-template-availability";
 import { getPrisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -34,15 +34,17 @@ export default async function BillingSetupPage({
   const cancelMessage = billingSetupCancelMessage(params.checkout);
   const membership = context.membership;
   const view = context.view;
-  const oralSurgeryTemplatesUnavailable = membership
-    ? (await getPrisma().clinicSiteServiceCategory.findFirst({
-        where: {
-          clinicId: membership.clinic.id,
-          serviceCategory: "ORAL_SURGERY",
-        },
-        select: { id: true },
-      })) !== null
-    : false;
+  const templateDisclosures = membership
+    ? templateAvailabilityDisclosures(
+        (
+          await getPrisma().clinicSiteServiceCategory.findMany({
+            where: { clinicId: membership.clinic.id },
+            select: { serviceCategory: true },
+            distinct: ["serviceCategory"],
+          })
+        ).map((row) => row.serviceCategory)
+      )
+    : [];
   const priorTerms =
     membership &&
     membership.source !== "operator_support" &&
@@ -159,9 +161,7 @@ export default async function BillingSetupPage({
               ...(view.promotion?.quote?.detailLines ??
                 view.summary.detailLines ??
                 []),
-              ...(oralSurgeryTemplatesUnavailable
-                ? [ORAL_SURGERY_TEMPLATE_DISCLOSURE]
-                : []),
+              ...templateDisclosures,
             ]}
             capacityNote={view.summary.capacityNote}
             contactHref={context.contactHref}

@@ -217,6 +217,7 @@ describe("create clinic slug", () => {
       "PHYSIOTHERAPY",
       "CHIROPRACTIC",
       "COSMETIC_AESTHETIC",
+      "DERMATOLOGY",
     ]);
     expect(boxes.every((box) => box.checked)).toBe(false);
     expect(container.textContent).toContain("Practice categories");

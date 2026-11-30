@@ -37,6 +37,7 @@ const PUBLIC_PATHS = [
   "/physiotherapy",
   "/chiropractic",
   "/cosmetic-clinics",
+  "/dermatology",
 ] as const;
 
 const INDEXABLE_SITEMAP_PATHS = [
@@ -52,6 +53,7 @@ const INDEXABLE_SITEMAP_PATHS = [
   "/physiotherapy",
   "/chiropractic",
   "/cosmetic-clinics",
+  "/dermatology",
 ] as const;
 
 function pathFromUrl(url: string): string {
@@ -190,6 +192,7 @@ describe("marketing sitemap lastmod", () => {
       "/physiotherapy",
       "/chiropractic",
       "/cosmetic-clinics",
+      "/dermatology",
     ]);
     expect(entries.find((entry) => entry.url.endsWith("/privacy"))).toEqual({
       url: "http://localhost/privacy",

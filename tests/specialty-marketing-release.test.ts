@@ -32,7 +32,7 @@ const NEW_LANDINGS = [
   "/ophthalmology",
 ] as const;
 
-const UNRELEASED = ["/podiatry", "/dermatology", "/ophthalmology"] as const;
+const UNRELEASED = ["/podiatry", "/ophthalmology"] as const;
 
 const RELEASED = [
   "DENTAL",
@@ -40,10 +40,11 @@ const RELEASED = [
   "PHYSIOTHERAPY",
   "CHIROPRACTIC",
   "COSMETIC_AESTHETIC",
+  "DERMATOLOGY",
 ] as const;
 
 describe("specialty marketing release gate", () => {
-  it("markets and selects oral surgery and keeps the other three unreleased", () => {
+  it("markets six specialties and keeps podiatry and ophthalmology unreleased", () => {
     expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(CLINIC_VERTICAL_PATHS).toContain("/oral-surgery");
@@ -61,7 +62,7 @@ describe("specialty marketing release gate", () => {
 
   it("groups the public menu without empty columns or unreleased links", () => {
     const directory = specialtyDirectory("/dental");
-    expect(directory.layout).toBe("stack");
+    expect(directory.layout).toBe("columns");
     expect(directory.groups.map((group) => group.label)).toEqual([
       "Dental & oral health",
       "Allied health",
@@ -72,7 +73,7 @@ describe("specialty marketing release gate", () => {
     ).toEqual([
       ["Dental", "Oral surgery"],
       ["Physiotherapy", "Chiropractic"],
-      ["Cosmetic & aesthetic"],
+      ["Cosmetic & aesthetic", "Dermatology"],
     ]);
     expect(directory.items.map((item) => item.href)).toEqual([
       ...CLINIC_VERTICAL_PATHS,

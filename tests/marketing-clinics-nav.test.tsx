@@ -32,8 +32,10 @@ describe("marketing clinics navigation", () => {
     expect(html).toContain("Medical &amp; aesthetic");
     expect(html).toContain("Oral surgery");
     expect(html).toContain('href="/oral-surgery"');
+    expect(html).toContain("Dermatology");
+    expect(html).toContain('href="/dermatology"');
+    expect(html).toContain('data-layout="columns"');
     expect(html).not.toContain("Podiatry");
-    expect(html).not.toContain("Dermatology");
     expect(html).not.toContain("Ophthalmology");
     expect(html).toContain("navClinicsKicker");
     expect(html).toContain("navClinicsList");

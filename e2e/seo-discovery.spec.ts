@@ -184,7 +184,9 @@ test.describe("Phase 2B SEO and discovery", () => {
     expect(llmsBody).toContain("/clinics");
     expect(llmsBody).toContain("/dental");
     expect(llmsBody).toContain("/oral-surgery");
+    expect(llmsBody).toContain("/dermatology");
     expect(llmsBody).not.toContain("/podiatry");
+    expect(llmsBody).not.toContain("/ophthalmology");
     expect(llmsBody).toContain("/physiotherapy");
     expect(llmsBody).not.toContain("/operator");
     expect(llmsBody).not.toContain("/login");
@@ -203,6 +205,8 @@ test.describe("Phase 2B SEO and discovery", () => {
     expect(sitemapBody).toContain("/physiotherapy");
     expect(sitemapBody).toContain("/chiropractic");
     expect(sitemapBody).toContain("/cosmetic-clinics");
+    expect(sitemapBody).toContain("/dermatology");
+    expect(sitemapBody).not.toContain("/ophthalmology");
     expect(sitemapBody).not.toContain("demodental");
     expect(sitemapBody).not.toContain("/operator");
   });

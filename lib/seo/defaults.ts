@@ -199,7 +199,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/dermatology.png",
     index: true,
     follow: true,
-    lastModified: "2026-11-29",
+    lastModified: "2026-11-30",
   },
   "/ophthalmology": {
     seoTitle: "Ophthalmology Patient Aftercare Software | River Aftercare",

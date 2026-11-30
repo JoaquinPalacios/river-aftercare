@@ -31,7 +31,7 @@ Display order is the catalogue order. PostgreSQL stores the original four first,
 | `CHIROPRACTIC`       | Chiropractic         | Allied health        | `/chiropractic`     | yes        | yes      |
 | `PODIATRY`           | Podiatry             | Allied health        | `/podiatry`         | no         | no       |
 | `COSMETIC_AESTHETIC` | Cosmetic & Aesthetic | Medical & aesthetic  | `/cosmetic-clinics` | yes        | yes      |
-| `DERMATOLOGY`        | Dermatology          | Medical & aesthetic  | `/dermatology`      | no         | no       |
+| `DERMATOLOGY`        | Dermatology          | Medical & aesthetic  | `/dermatology`      | yes        | yes      |
 | `OPHTHALMOLOGY`      | Ophthalmology        | Medical & aesthetic  | `/ophthalmology`    | no         | no       |
 
 Groups are not stored on `Clinic`, `ClinicSite`, or `ClinicEntitlement`.
@@ -80,7 +80,7 @@ Before that point, the deployment already in Production can keep serving a migra
 
 ## Phase 2 — marketing and SEO
 
-Implemented. The four routes exist. Oral surgery is publicly marketed. Podiatry, Dermatology, and Ophthalmology stay unpublished.
+Implemented. The four routes exist. Oral surgery and Dermatology are publicly marketed. Podiatry and Ophthalmology stay unpublished.
 
 ### Routes
 
@@ -246,7 +246,7 @@ All eight specialty heroes use the shared numbered pathway panel. Oral surgery, 
 - A later public specialty CTA replaces it and starts a new 60 minutes. An unreleased or unknown slug is ignored and does not clear a previous valid value.
 - A direct visit to pricing or registration does not write a specialty and does not clear a value that is still inside 60 minutes. This is recent CTA attribution, not proof of the previous page.
 - Expired, malformed, future-dated, and older plain-string values are discarded.
-- The registration form copies a still-valid slug into a hidden field. The server echoes it only when `parseOriginatingSpecialty` matches a `publiclyMarketed` path. Oral surgery, Podiatry, Dermatology, and Ophthalmology are discarded while their flags are false. A missing value never blocks registration.
+- The registration form copies a still-valid slug into a hidden field. The server echoes it only when `parseOriginatingSpecialty` matches a `publiclyMarketed` path. Oral surgery and Dermatology are accepted while those pages are public. Podiatry and Ophthalmology are discarded while their flags are false. A missing value never blocks registration.
 - The value is echoed on the generic registration HTTP 200 and is not written to the intent, the clinic, or Stripe. That 200 clears the stored value. It happens before email verification and long before Checkout, so cancelled Checkout does not still hold this attribution, and Checkout does not receive it.
 - A validation HTTP 400 keeps the stored value so the visitor can correct the form.
 - Closing the tab drops `sessionStorage`. Restoring a discarded tab does not. A tab opened from the current one can receive a copy of `sessionStorage` in some browsers, so this is not absolute tab isolation. There is no cookie, no persistent identifier, and no query parameter.
@@ -281,11 +281,11 @@ Durable specialty attribution through Checkout and later conversion is not store
 
 ### Release combinations
 
-Both flags stay false in this change. The four combinations, from the catalogue flags:
+The four combinations, from the catalogue flags:
 
 | commerciallySelectable | publiclyMarketed | What a visitor gets                                                                                                                                                             |
 | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of Podiatry, Dermatology, and Ophthalmology.                                                           |
+| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of Podiatry and Ophthalmology.                                                                         |
 | true                   | false            | Onboarding can store the specialty. The public page stays 404. Use this only when the empty library and the registration form are acceptable without a public page.             |
 | false                  | true             | The page is public, but a new clinic cannot select the specialty. A marketing visitor can be offered a plan and then be unable to classify the clinic. Avoid this for a launch. |
 | true                   | true             | Public page and new selection. Still does not publish clinical templates.                                                                                                       |
@@ -294,12 +294,22 @@ Recommended sequence for one specialty, after clinical review and product-owner 
 
 ### Empty library
 
-A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. The guide form says "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. The landing pages say template availability is confirmed during onboarding and that the practice can publish its own approved instructions. The Oral surgery workflow step starts from the instructions the practice has already approved. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. Oral surgery launches as practitioner-authored publishing. Ready-made oral surgery templates stay unavailable, and the runbook does not promise a date. The runbook is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md).
+A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. A specialty that is not on the practitioner-authored list still uses "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. Podiatry and Ophthalmology landing pages still say template availability is confirmed during onboarding. Oral surgery and Dermatology use the practitioner-authored disclosure and do not name a date. The shared list is `PRACTITIONER_AUTHORED_SPECIALTIES`. Commercial selection does not add a specialty to that list. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. The runbooks are [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md) and [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md).
 
 ## Phase 4B.1 — Oral surgery commercial activation
 
-Oral surgery is commercially selectable and publicly marketed. Podiatry, Dermatology, and Ophthalmology stay off. All eight clinical holds stay. No schema, price, trial, entitlement, or Stripe change.
+Oral surgery is commercially selectable and publicly marketed. At the time of that activation, Podiatry, Dermatology, and Ophthalmology stayed off. All eight clinical holds stay. No schema, price, trial, entitlement, or Stripe change.
 
 Essential can publish up to 2 original custom guides with an empty Oral surgery library. Practice can publish up to 30. The matching editable-template places stay unused until a canonical template is published. That is a commercial limitation, not a reason to change the allowances.
 
 Both flags are true in the same commit. Marketing the page while it is not selectable remains the combination to avoid. Technical readiness, the product owner's merge of this activation, and clinical approval stay separate. The runbook records the checks, the deployment that has not happened yet, and the rollback.
+
+## Phase 4B.2 — Dermatology commercial activation
+
+Dermatology is commercially selectable and publicly marketed. Podiatry and Ophthalmology stay off. All eight clinical holds stay, including `punch-biopsy-skin-lesion` and `skin-lesion-excision`. No schema, price, trial, entitlement, or Stripe change.
+
+Dermatology uses the same practitioner-authored disclosure shape as Oral surgery. The sentences are specialty-specific. A clinic that selects both sees both. A clinic that selects neither sees neither. A published template for another selected specialty stays listed. The Getting started group and the create-guide form name the Dermatology gap on its own.
+
+Essential can publish up to 2 original custom guides with an empty Dermatology library. Practice can publish up to 30. The matching editable-template places stay unused until a canonical template is published. That is a commercial limitation, not a reason to change the allowances.
+
+Both flags are true in the same commit. The runbook is [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md). Production deployment has not happened from this candidate.

@@ -152,6 +152,8 @@ describe("marketing homepage", () => {
     expect(html).toContain('href="/physiotherapy"');
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');
+    expect(html).toContain('href="/dermatology"');
+    expect(html).toContain("Dermatology practices");
     expect(html).toContain('href="/clinics"');
     expect(html).toContain("Explore all clinic types");
     expect(html).toContain('data-vertical="dental"');

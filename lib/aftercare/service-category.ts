@@ -85,8 +85,8 @@ export const SERVICE_CATEGORY_CATALOGUE = [
     label: "Dermatology",
     marketingPath: "/dermatology",
     group: "MEDICAL_AND_AESTHETIC",
-    commerciallySelectable: false,
-    publiclyMarketed: false,
+    commerciallySelectable: true,
+    publiclyMarketed: true,
   },
   {
     id: "OPHTHALMOLOGY",

@@ -152,7 +152,7 @@ describeDb(
         replaceClinicSiteServiceCategories({
           clinicId: practice.clinicId,
           siteId: practice.site.id,
-          serviceCategories: ["DENTAL", "DERMATOLOGY"],
+          serviceCategories: ["DENTAL", "OPHTHALMOLOGY"],
         })
       ).rejects.toMatchObject({
         code: "invalid",
