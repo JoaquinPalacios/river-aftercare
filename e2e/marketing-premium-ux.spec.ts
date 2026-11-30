@@ -160,6 +160,7 @@ test.describe("premium marketing UX", () => {
     expect(gap).toBeLessThan(8);
 
     const dental = nav.getByRole("link", { name: "Dental", exact: true });
+    const oral = nav.getByRole("link", { name: "Oral surgery", exact: true });
     const physio = nav.getByRole("link", {
       name: "Physiotherapy",
       exact: true,
@@ -175,21 +176,26 @@ test.describe("premium marketing UX", () => {
     await expect(chiro).not.toHaveAttribute("aria-current", "page");
 
     const boxes = [];
-    for (const row of [dental, physio, chiro, cosmetic]) {
+    for (const row of [dental, oral, physio, chiro, cosmetic]) {
       const box = await row.boundingBox();
       expect(box, "clinic row should be visible").not.toBeNull();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       boxes.push(box!);
     }
 
-    const sameGroup = boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height);
+    const sameGroup = boxes[3]!.y - (boxes[2]!.y + boxes[2]!.height);
     expect(sameGroup).toBeGreaterThanOrEqual(2);
     expect(sameGroup).toBeLessThan(10);
 
-    const acrossGroups = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
+    const withinDental = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
+    expect(withinDental).toBeGreaterThanOrEqual(2);
+    expect(withinDental).toBeLessThan(10);
+
+    const acrossGroups = boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height);
     expect(acrossGroups).toBeGreaterThan(16);
     expect(acrossGroups).toBeLessThan(48);
 
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -207,6 +213,7 @@ test.describe("premium marketing UX", () => {
     const labels = [
       "Overview",
       "Dental",
+      "Oral surgery",
       "Physiotherapy",
       "Chiropractic",
       "Cosmetic & aesthetic",
@@ -331,6 +338,10 @@ test.describe("premium marketing UX", () => {
 
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(
+      header.getByRole("link", { name: "Oral surgery", exact: true })
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(physio).toBeFocused();
     const focusVisible = await physio.evaluate((element) =>
@@ -543,6 +554,12 @@ test.describe("premium marketing UX", () => {
     await expect(
       clinicNav.getByRole("link", { name: "Dental", exact: true })
     ).toHaveAttribute("href", "/dental");
+    await expect(
+      clinicNav.getByRole("link", { name: "Oral surgery", exact: true })
+    ).toHaveAttribute("href", "/oral-surgery");
+    await expect(
+      clinicNav.getByRole("link", { name: "Podiatry", exact: true })
+    ).toHaveCount(0);
     await expect(
       clinicNav.getByRole("link", { name: "Physiotherapy", exact: true })
     ).toHaveAttribute("href", "/physiotherapy");
@@ -819,6 +836,7 @@ test.describe("premium marketing UX", () => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     await expect(
       page
         .getByRole("navigation", { name: "Marketing" })
@@ -1023,11 +1041,11 @@ test.describe("premium marketing UX", () => {
       });
     const dentalCard = page.getByRole("link", { name: /Dental practices/ });
     await dentalCard.scrollIntoViewIfNeeded();
-    await page.locator("[class*='clinicsHubGrid']").screenshot({
+    await page.locator("[class*='clinicsHubGrid']").first().screenshot({
       path: "test-results/artifacts/clinics-cards-default-light.png",
     });
     await dentalCard.hover();
-    await page.locator("[class*='clinicsHubGrid']").screenshot({
+    await page.locator("[class*='clinicsHubGrid']").first().screenshot({
       path: "test-results/artifacts/clinics-cards-hover-light.png",
     });
     await page
@@ -1047,11 +1065,11 @@ test.describe("premium marketing UX", () => {
       .screenshot({
         path: "test-results/artifacts/clinics-one-platform-dark-1440.png",
       });
-    await page.locator("[class*='clinicsHubGrid']").screenshot({
+    await page.locator("[class*='clinicsHubGrid']").first().screenshot({
       path: "test-results/artifacts/clinics-cards-default-dark.png",
     });
     await dentalCard.hover();
-    await page.locator("[class*='clinicsHubGrid']").screenshot({
+    await page.locator("[class*='clinicsHubGrid']").first().screenshot({
       path: "test-results/artifacts/clinics-cards-hover-dark.png",
     });
     await page

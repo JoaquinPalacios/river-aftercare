@@ -80,12 +80,7 @@ const CANDIDATES = [
   },
 ] as const;
 
-const UNRELEASED = [
-  "ORAL_SURGERY",
-  "PODIATRY",
-  "DERMATOLOGY",
-  "OPHTHALMOLOGY",
-] as const;
+const UNRELEASED = ["PODIATRY", "DERMATOLOGY", "OPHTHALMOLOGY"] as const;
 
 const PLACEHOLDER = "Practitioner review placeholder.";
 const DOSE = /\b\d+(?:\.\d+)?\s*mg\b/i;
@@ -261,13 +256,21 @@ describe("specialty clinical template candidates", () => {
     }
   });
 
-  it("does not seed, auto-import, or release the new specialties", () => {
+  it("does not seed or auto-import candidates, and keeps unreleased specialties off", () => {
     const seed = readFileSync(path.join(ROOT, "prisma/seed.mjs"), "utf8");
     const packageJson = readFileSync(path.join(ROOT, "package.json"), "utf8");
     for (const candidate of CANDIDATES) {
       expect(seed).not.toContain(candidate.slug);
     }
     expect(packageJson).not.toContain("content/canonical-templates");
+    const oral = SERVICE_CATEGORY_CATALOGUE.find(
+      (item) => item.id === "ORAL_SURGERY"
+    );
+    expect(oral).toMatchObject({
+      commerciallySelectable: true,
+      publiclyMarketed: true,
+    });
+    expect(isPubliclyServedMarketingPath(oral!.marketingPath)).toBe(true);
     for (const id of UNRELEASED) {
       const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
       expect(entry?.commerciallySelectable).toBe(false);

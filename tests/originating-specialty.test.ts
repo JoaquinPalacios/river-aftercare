@@ -30,15 +30,15 @@ describe("originating specialty attribution", () => {
     localStorage.clear();
   });
 
-  it("accepts the four public specialties and discards the unreleased ones", () => {
+  it("accepts the five public specialties and discards the unreleased ones", () => {
     expect(parseOriginatingSpecialty(" dental ")).toBe("dental");
     expect(parseOriginatingSpecialty("PHYSIOTHERAPY")).toBe("physiotherapy");
     expect(parseOriginatingSpecialty("chiropractic")).toBe("chiropractic");
     expect(parseOriginatingSpecialty("cosmetic-clinics")).toBe(
       "cosmetic-clinics"
     );
+    expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
     for (const slug of [
-      "oral-surgery",
       "podiatry",
       "dermatology",
       "ophthalmology",
@@ -74,7 +74,7 @@ describe("originating specialty attribution", () => {
   it("does not store or emit an unreleased specialty", () => {
     storeOriginatingSpecialty("dental", 1_700_000_000_000);
     const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
-    expect(rememberSpecialtyAcquisition("oral-surgery")).toBeNull();
+    expect(rememberSpecialtyAcquisition("podiatry")).toBeNull();
     expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
       stored
     );
@@ -158,12 +158,26 @@ describe("originating specialty attribution", () => {
   it("sends the registration source only for a public specialty and a catalogue plan", () => {
     trackRegistrationSource("dental", "practice", "yearly");
     trackRegistrationSource("oral-surgery", "practice", "monthly");
+    trackRegistrationSource("podiatry", "essential", "monthly");
     trackRegistrationSource("dental", "group", "monthly");
-    expect(tracked).toHaveBeenCalledTimes(1);
-    expect(tracked).toHaveBeenCalledWith("Registration submission source", {
-      specialty: "dental",
-      plan: "practice",
-      interval: "yearly",
-    });
+    expect(tracked).toHaveBeenCalledTimes(2);
+    expect(tracked).toHaveBeenNthCalledWith(
+      1,
+      "Registration submission source",
+      {
+        specialty: "dental",
+        plan: "practice",
+        interval: "yearly",
+      }
+    );
+    expect(tracked).toHaveBeenNthCalledWith(
+      2,
+      "Registration submission source",
+      {
+        specialty: "oral-surgery",
+        plan: "practice",
+        interval: "monthly",
+      }
+    );
   });
 });

@@ -184,6 +184,19 @@ describe("registration routes", () => {
     );
     expect(held.status).toBe(200);
     await expect(held.json()).resolves.toMatchObject({
+      originatingSpecialty: "oral-surgery",
+    });
+    expect(requestRegistrationVerification).toHaveBeenCalledOnce();
+
+    requestRegistrationVerification.mockClear();
+    const unreleased = await register(
+      formRequest("/api/auth/register", {
+        ...validFields,
+        originatingSpecialty: "podiatry",
+      })
+    );
+    expect(unreleased.status).toBe(200);
+    await expect(unreleased.json()).resolves.toMatchObject({
       originatingSpecialty: null,
     });
     expect(requestRegistrationVerification).toHaveBeenCalledOnce();

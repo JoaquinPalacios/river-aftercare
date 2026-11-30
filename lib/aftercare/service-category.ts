@@ -45,8 +45,8 @@ export const SERVICE_CATEGORY_CATALOGUE = [
     label: "Oral surgery",
     marketingPath: "/oral-surgery",
     group: "DENTAL_AND_ORAL_HEALTH",
-    commerciallySelectable: false,
-    publiclyMarketed: false,
+    commerciallySelectable: true,
+    publiclyMarketed: true,
   },
   {
     id: "PHYSIOTHERAPY",

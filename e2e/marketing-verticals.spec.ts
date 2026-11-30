@@ -1,9 +1,16 @@
+import { mkdirSync, readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 import { expectOneH1 } from "./helpers/assertions";
 import { expectNoSeriousAxeViolations } from "./helpers/axe";
 import { expectNoHorizontalOverflow } from "./helpers/layout";
-import { marketingUrl, tenantUrl, DEMO_TENANT_SLUG } from "./helpers/origins";
+import {
+  marketingUrl,
+  staffUrl,
+  tenantUrl,
+  DEMO_TENANT_SLUG,
+} from "./helpers/origins";
 
 const VERTICALS = [
   {
@@ -61,6 +68,22 @@ const VERTICALS = [
     unique:
       "does not currently provide live clinical monitoring, treatment monitoring or emergency triage",
     absent: ["injectables", "Riverside Dental Demo"],
+  },
+  {
+    path: "/oral-surgery",
+    h1: "Postoperative instructions patients can reopen after they leave.",
+    title: "Oral Surgery Aftercare Software | River Aftercare",
+    description:
+      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+    ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
+    ogDescription:
+      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+    unique: "Your expertise. Your aftercare instructions.",
+    absent: [
+      "coming soon",
+      "oral-soft-tissue-biopsy",
+      "dental-implant-surgery",
+    ],
   },
 ] as const;
 
@@ -324,7 +347,7 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(example).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  test("homepage and footer discover the four clinic pages", async ({
+  test("homepage and footer discover the five public clinic pages", async ({
     page,
   }) => {
     await page.goto(marketingUrl("/"), { waitUntil: "domcontentloaded" });
@@ -333,6 +356,12 @@ test.describe("clinic vertical acquisition pages", () => {
         name: "One aftercare platform. Different clinic workflows.",
       })
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Oral surgery practices/ })
+    ).toHaveAttribute("href", "/oral-surgery");
+    await expect(
+      page.getByRole("link", { name: /Podiatry practices/ })
+    ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: /Dental practices/ })
     ).toHaveAttribute("href", "/dental");
@@ -393,17 +422,21 @@ test.describe("clinic vertical acquisition pages", () => {
   test("unreleased specialty routes stay out of navigation, sitemap, and the public site", async ({
     page,
   }) => {
-    for (const path of [
-      "/oral-surgery",
-      "/podiatry",
-      "/dermatology",
-      "/ophthalmology",
-    ]) {
+    const oral = await page.goto(marketingUrl("/oral-surgery"), {
+      waitUntil: "domcontentloaded",
+    });
+    expect(oral?.status()).toBe(200);
+
+    for (const path of ["/podiatry", "/dermatology", "/ophthalmology"]) {
       const response = await page.goto(marketingUrl(path), {
         waitUntil: "domcontentloaded",
       });
       expect(response?.status()).toBe(404);
     }
+    const preview = await page.goto(marketingUrl("/specialty-preview"), {
+      waitUntil: "domcontentloaded",
+    });
+    expect(preview?.status()).toBe(404);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(marketingUrl("/"), { waitUntil: "load" });
@@ -415,7 +448,7 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(panel.getByText("Medical & aesthetic")).toBeVisible();
     await expect(
       header.getByRole("link", { name: "Oral surgery" })
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "/oral-surgery");
     await expect(header.getByRole("link", { name: "Podiatry" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Dermatology" })).toHaveCount(
       0
@@ -427,14 +460,15 @@ test.describe("clinic vertical acquisition pages", () => {
 
     const sitemap = await page.goto(marketingUrl("/sitemap.xml"));
     const sitemapBody = (await sitemap?.text()) ?? "";
-    expect(sitemapBody).not.toContain("/oral-surgery");
+    expect(sitemapBody).toContain("/oral-surgery");
+    expect(sitemapBody.split("/oral-surgery").length - 1).toBe(1);
     expect(sitemapBody).not.toContain("/podiatry");
     expect(sitemapBody).not.toContain("/dermatology");
     expect(sitemapBody).not.toContain("/ophthalmology");
 
     const llms = await page.goto(marketingUrl("/llms.txt"));
     const llmsBody = (await llms?.text()) ?? "";
-    expect(llmsBody).not.toContain("/oral-surgery");
+    expect(llmsBody).toContain("/oral-surgery");
     expect(llmsBody).not.toContain("/podiatry");
     expect(llmsBody).toContain("/dental");
   });
@@ -449,6 +483,7 @@ test.describe("clinic vertical acquisition pages", () => {
     for (const path of [
       "/clinics",
       "/dental",
+      "/oral-surgery",
       "/physiotherapy",
       "/chiropractic",
       "/cosmetic-clinics",
@@ -715,6 +750,169 @@ test.describe("clinic vertical acquisition pages", () => {
     });
     await page.locator("footer").screenshot({
       path: "test-results/artifacts/vertical-qa/shared-footer-1440.png",
+    });
+  });
+
+  test("oral surgery activation is public, static, and disclosed", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const manifest = JSON.parse(
+      readFileSync(".next-e2e/prerender-manifest.json", "utf8")
+    ) as { routes: Record<string, unknown> };
+    const routeKeys = Object.keys(manifest.routes);
+    expect(
+      routeKeys.some(
+        (key) => key === "/oral-surgery" || key.endsWith("/oral-surgery")
+      )
+    ).toBe(true);
+
+    const response = await page.goto(marketingUrl("/oral-surgery"), {
+      waitUntil: "load",
+    });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      marketingUrl("/oral-surgery")
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/marketing\/og\/oral-surgery\.png$/
+    );
+    await expect(page.getByText("Your postoperative guide")).toBeVisible();
+    await expect(
+      page.getByRole("complementary", {
+        name: "Demonstration of the patient page. Not a published clinical template.",
+      })
+    ).toBeVisible();
+    const templateDisclosure = page
+      .getByText(
+        "Ready-made oral surgery templates are not currently available."
+      )
+      .first();
+    await templateDisclosure.scrollIntoViewIfNeeded();
+    await expect(templateDisclosure).toBeVisible();
+    const positioning = page.getByText(
+      "Your expertise. Your aftercare instructions."
+    );
+    await positioning.scrollIntoViewIfNeeded();
+    await expect(positioning).toBeVisible();
+
+    await page.getByRole("link", { name: "See how it works" }).first().click();
+    await expect(page).toHaveURL(/\/oral-surgery#workflow$/);
+    await expect(page.locator("#workflow")).toBeVisible();
+
+    await page.getByRole("link", { name: "View plans" }).first().click();
+    await expect(page).toHaveURL(marketingUrl("/pricing"));
+
+    const shotDir = "test-results/artifacts/oral-surgery-activation";
+    mkdirSync(shotDir, { recursive: true });
+
+    async function showScheme(scheme: "light" | "dark") {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await page.evaluate((mode) => {
+        document.documentElement.setAttribute("data-theme-mode", mode);
+        document.documentElement.setAttribute("data-mk-motion", "reduce");
+        try {
+          window.localStorage.setItem("aftercare-guide-marketing-theme", mode);
+        } catch {
+          // Theme storage is optional.
+        }
+      }, scheme);
+    }
+
+    for (const scheme of ["light", "dark"] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(marketingUrl("/oral-surgery"), { waitUntil: "load" });
+      await showScheme(scheme);
+      await page.screenshot({
+        path: `${shotDir}/landing-1440-${scheme}.png`,
+        fullPage: true,
+      });
+      const header = page.getByRole("navigation", { name: "Marketing" });
+      await header.getByRole("button", { name: "For clinics" }).click();
+      await header.locator("[data-layout]").screenshot({
+        path: `${shotDir}/clinics-nav-1440-${scheme}.png`,
+      });
+      await page.keyboard.press("Escape");
+      await page.locator("footer").screenshot({
+        path: `${shotDir}/footer-1440-${scheme}.png`,
+      });
+
+      await page.goto(marketingUrl("/"), { waitUntil: "load" });
+      await showScheme(scheme);
+      await page.locator("#clinic-types").screenshot({
+        path: `${shotDir}/homepage-specialties-1440-${scheme}.png`,
+      });
+
+      await page.goto(marketingUrl("/clinics"), { waitUntil: "load" });
+      await showScheme(scheme);
+      await page.locator("#clinic-types").screenshot({
+        path: `${shotDir}/clinics-hub-1440-${scheme}.png`,
+      });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(marketingUrl("/oral-surgery"), { waitUntil: "load" });
+      await showScheme(scheme);
+      await page.screenshot({
+        path: `${shotDir}/landing-390-${scheme}.png`,
+        fullPage: false,
+      });
+      await page.getByRole("button", { name: "Site menu" }).click();
+      await page.screenshot({
+        path: `${shotDir}/clinics-nav-390-${scheme}.png`,
+        fullPage: false,
+      });
+      await page.keyboard.press("Escape");
+
+      await page.goto(marketingUrl("/"), { waitUntil: "load" });
+      await showScheme(scheme);
+      await page.locator("#clinic-types").screenshot({
+        path: `${shotDir}/homepage-specialties-390-${scheme}.png`,
+      });
+      await page.locator("footer").screenshot({
+        path: `${shotDir}/footer-390-${scheme}.png`,
+      });
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto(staffUrl("/register?plan=essential&interval=monthly"), {
+      waitUntil: "load",
+    });
+    await page.evaluate(() => {
+      window.localStorage.setItem("aftercare-guide-portal-theme", "light");
+    });
+    await page.reload({ waitUntil: "load" });
+    await expect(
+      page.getByRole("checkbox", { name: "Oral surgery" })
+    ).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Podiatry" })).toHaveCount(
+      0
+    );
+    await page.getByRole("checkbox", { name: "Oral surgery" }).check();
+    await expect(
+      page.getByText(
+        "Ready-made oral surgery templates are not currently available."
+      )
+    ).toBeVisible();
+    await page.screenshot({
+      path: `${shotDir}/registration-disclosure-1440-light.png`,
+      fullPage: true,
+    });
+    await page.evaluate(() => {
+      window.localStorage.setItem("aftercare-guide-portal-theme", "dark");
+    });
+    await page.reload({ waitUntil: "load" });
+    await page.getByRole("checkbox", { name: "Oral surgery" }).check();
+    await expect(
+      page.getByText(
+        "Ready-made oral surgery templates are not currently available."
+      )
+    ).toBeVisible();
+    await page.screenshot({
+      path: `${shotDir}/registration-disclosure-1440-dark.png`,
+      fullPage: true,
     });
   });
 });

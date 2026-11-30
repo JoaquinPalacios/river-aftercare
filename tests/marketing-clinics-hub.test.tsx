@@ -14,6 +14,8 @@ import MarketingClinicsPage from "@/app/(marketing)/%5Fmarketing/clinics/page";
 import {
   CLINICS_HUB_CARDS,
   CLINICS_HUB_COPY,
+  CLINICS_HUB_OTHER_COUNTS_BODY,
+  CLINICS_HUB_OTHER_COUNTS_EYEBROW,
 } from "@/lib/marketing/clinics-hub";
 import { DEFAULT_MARKETING_PAGE_SEO } from "@/lib/seo/defaults";
 import { resolveMarketingSeo } from "@/lib/seo/resolve-marketing-seo";
@@ -39,10 +41,8 @@ describe("clinics overview hub", () => {
 
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toContain("Aftercare built around the way your clinic works.");
-    expect(html).toContain(CLINICS_HUB_COPY.hero.body);
-    expect(html).toContain(
-      "From dental procedures and cosmetic treatments to physiotherapy and chiropractic care, River Aftercare helps clinics deliver consistent, branded patient instructions beyond the appointment."
-    );
+    expect(html).toContain(CLINICS_HUB_OTHER_COUNTS_BODY);
+    expect(html).not.toContain(CLINICS_HUB_COPY.hero.body);
     expect(html).toContain("For clinics &amp; practices");
     expect(html).toContain("Request a demo");
     expect(html).toContain("Explore clinic types");
@@ -70,14 +70,20 @@ describe("clinics overview hub", () => {
     expect(html).toContain("clinicsHubPlatformIntro");
     expect(html).toContain("clinicsHubPlatformBody");
     expect(html).toContain("Dental practices");
+    expect(html).toContain("Oral surgery practices");
     expect(html).toContain("Physiotherapy clinics");
     expect(html).toContain("Chiropractic practices");
     expect(html).toContain("Cosmetic &amp; aesthetic clinics");
     expect(html).toContain('href="/dental"');
+    expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain('href="/physiotherapy"');
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');
     expect(html).toContain("Explore dental aftercare");
+    expect(html).toContain("Explore oral surgery aftercare");
+    expect(html).toContain(CLINICS_HUB_OTHER_COUNTS_EYEBROW);
+    expect(html).not.toContain("Beyond these four");
+    expect(html).not.toContain("Podiatry practices");
     expect(html).toContain("Explore physiotherapy aftercare");
     expect(html).toContain("Explore chiropractic aftercare");
     expect(html).toContain("Explore cosmetic &amp; aesthetic aftercare");

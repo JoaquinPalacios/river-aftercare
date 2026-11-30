@@ -145,6 +145,10 @@ describe("marketing homepage", () => {
       "One aftercare platform. Different clinic workflows."
     );
     expect(html).toContain('href="/dental"');
+    expect(html).toContain('href="/oral-surgery"');
+    expect(html).toContain("Oral surgery practices");
+    expect(html).toContain("Dental &amp; oral health");
+    expect(html).not.toContain("Podiatry practices");
     expect(html).toContain('href="/physiotherapy"');
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');

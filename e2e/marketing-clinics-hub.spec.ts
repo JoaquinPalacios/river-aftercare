@@ -39,7 +39,7 @@ test.describe("clinics overview hub", () => {
     );
     await expect(
       page.getByText(
-        "From dental procedures and cosmetic treatments to physiotherapy and chiropractic care, River Aftercare helps clinics deliver consistent, branded patient instructions beyond the appointment."
+        "River Aftercare helps treatment-based clinics deliver consistent, branded patient instructions beyond the appointment."
       )
     ).toBeVisible();
 
@@ -72,6 +72,11 @@ test.describe("clinics overview hub", () => {
         name: "Different kinds of care. The same need for clear aftercare.",
       })
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Explore oral surgery aftercare/ })
+    ).toHaveAttribute("href", "/oral-surgery");
+    await expect(page.getByText("Beyond these four")).toHaveCount(0);
+    await expect(page.getByText("Other practices")).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Explore dental aftercare/ })
     ).toHaveAttribute("href", "/dental");
