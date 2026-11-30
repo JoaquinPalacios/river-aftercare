@@ -338,8 +338,16 @@ describe("oral surgery commercial release candidate", () => {
     expect(copy).not.toMatch(
       /reviewed template library|clinically approved templates/i
     );
-    expect(ORAL_SURGERY_LANDING.phonePreview?.title).toBe(
-      "Your postoperative guide"
+    expect(
+      ORAL_SURGERY_LANDING.hero.panel.items.map((item) => item.title)
+    ).toEqual([
+      "Clinic approved",
+      "Practice branded",
+      "Reopen after leaving",
+      "No app or login",
+    ]);
+    expect(ORAL_SURGERY_LANDING.hero.panel.items[0]?.body).toBe(
+      "Instructions your practice chooses to publish"
     );
   });
 
@@ -360,9 +368,9 @@ describe("oral surgery commercial release candidate", () => {
     expect(enabled).toContain('href="/pricing"');
     expect(enabled).not.toContain("Request a demo");
     expect(enabled).toContain(ORAL_SURGERY_LANDING.hero.h1);
-    expect(enabled).toContain(
-      "Demonstration of the patient page. Not a published clinical template."
-    );
+    expect(enabled).toContain("How patients receive oral surgery instructions");
+    expect(enabled).toContain("Clinic approved");
+    expect(enabled).not.toContain("Your postoperative guide");
 
     process.env.REGISTRATION_ENABLED = "false";
     const assisted = renderToStaticMarkup(

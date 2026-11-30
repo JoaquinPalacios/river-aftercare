@@ -236,7 +236,7 @@ Trial activation is the Stripe subscription reaching `trialing` after Checkout a
 
 ### Demonstration phones
 
-Oral surgery, Podiatry, Dermatology, and Ophthalmology heroes render the existing iPhone frame with a demonstration patient-page layout: a sample practice name, a guide title, and three structural lines. The copy does not come from the held candidates. The shell is `aria-hidden`. The hero aside says it is a demonstration and not a published clinical template. The numbered pathway remains in the content model and is still what the original four heroes show. No new patient URL, seed row, or production `demodental` change is involved. The frame file is the existing `/marketing/iphone-frame.webp`.
+All eight specialty heroes use the shared numbered pathway panel. Oral surgery, Podiatry, Dermatology, and Ophthalmology keep the pathway copy from the specialty landing content. They do not render the homepage iPhone frame. The homepage product preview still uses `/marketing/iphone-frame.webp`. No new patient URL, seed row, or production `demodental` change is involved.
 
 ### Originating specialty
 

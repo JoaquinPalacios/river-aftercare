@@ -779,12 +779,14 @@ test.describe("clinic vertical acquisition pages", () => {
       "content",
       /\/marketing\/og\/oral-surgery\.png$/
     );
-    await expect(page.getByText("Your postoperative guide")).toBeVisible();
-    await expect(
-      page.getByRole("complementary", {
-        name: "Demonstration of the patient page. Not a published clinical template.",
-      })
-    ).toBeVisible();
+    const pathway = page.getByRole("complementary", {
+      name: "How patients receive oral surgery instructions",
+    });
+    await expect(pathway).toBeVisible();
+    await expect(pathway.getByText("Clinic approved")).toBeVisible();
+    await expect(pathway.getByText("01")).toBeVisible();
+    await expect(pathway.getByText("04")).toBeVisible();
+    await expect(page.getByText("Your postoperative guide")).toHaveCount(0);
     const templateDisclosure = page
       .getByText(
         "Ready-made oral surgery templates are not currently available."

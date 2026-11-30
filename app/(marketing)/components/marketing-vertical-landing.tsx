@@ -11,7 +11,6 @@ import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-p
 import { marketingPrimaryClassName } from "@/app/(marketing)/components/marketing-primary-class";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
-import { MarketingSpecialtyPhone } from "@/app/(marketing)/components/marketing-specialty-phone";
 import { SpecialtyAcquisitionLink } from "@/app/(marketing)/components/specialty-acquisition-link";
 import {
   MarketingVerticalHero,
@@ -139,11 +138,6 @@ export function MarketingVerticalLanding({
               : content.hero.primaryCtaLabel
           }
           primary={acquisitionLink() ?? undefined}
-          visual={
-            content.phonePreview ? (
-              <MarketingSpecialtyPhone preview={content.phonePreview} />
-            ) : undefined
-          }
           secondary={currentSecondary}
           extra={
             registration.enabled

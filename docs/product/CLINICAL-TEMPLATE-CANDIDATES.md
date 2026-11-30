@@ -147,7 +147,7 @@ Reviewer: ophthalmologist, preferably one who operates on eyelids.
 
 ## Marketing
 
-The four landing heroes show a demonstration phone: sample practice, a guide title, and three structural lines. That copy is not taken from these candidates. The numbered pathway remains in the content model. The original four heroes are unchanged. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. The pages still return 404 while `publiclyMarketed` is false, so those images are not the public share cards until a later release. An operator SEO override can still replace the image path.
+All eight specialty heroes use the numbered pathway. That pathway copy is not taken from these candidates. The homepage iPhone preview is unchanged. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. Podiatry, Dermatology, and Ophthalmology still return 404 while `publiclyMarketed` is false. An operator SEO override can still replace the image path.
 
 ## Clinical review checklist
 
@@ -196,6 +196,6 @@ Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-S
 - Confirmation that `demodental` was not given the four new specialties.
 - A separate decision for `commerciallySelectable` and another for `publiclyMarketed`.
 - Production QA of an unpublished draft before any flag is turned on.
-- The demonstration phone may stay until a reviewed preview replaces it. Do not put unreviewed candidate text in that phone.
+- Do not put unreviewed candidate text on a public hero, Open Graph image, or homepage phone.
 - Recheck of the Open Graph cards against the final public claim.
 - No production Neon access and no production import until that list is accepted.
