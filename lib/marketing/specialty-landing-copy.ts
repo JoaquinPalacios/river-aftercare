@@ -112,7 +112,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
     steps: [
       {
         title: "Prepare the instructions",
-        body: `Start from an available ${PRODUCT_NAME} template, or from instructions your practice has already approved.`,
+        body: "Start from the postoperative instructions your practice has already approved.",
       },
       {
         title: "Adapt them to the practice",

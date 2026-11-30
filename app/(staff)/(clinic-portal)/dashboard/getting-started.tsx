@@ -68,7 +68,8 @@ export function GettingStarted({ summary }: { summary: OwnerSetupSummary }) {
                     className="mt-1 text-sm text-staff-muted"
                     data-empty-category={group.serviceCategory}
                   >
-                    No published template is available for {group.label}.
+                    No published template is available for {group.label}. Create
+                    a custom guide. This practice writes that content.
                   </p>
                 ) : (
                   <ul className="mt-2 flex flex-col gap-2">

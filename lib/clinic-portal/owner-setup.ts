@@ -123,6 +123,11 @@ function practiceDetail(
   return missing.map((item) => item.detail).join(" ");
 }
 
+function emptyLibrarySubject(categories: readonly ServiceCategory[]): string {
+  const only = categories.length === 1 ? categories[0] : undefined;
+  return only ? categoryLabel(only) : "these categories";
+}
+
 function guideDetail(input: {
   guides: OwnerSetupGuide[];
   templates: OwnerSetupInput["templates"];
@@ -134,9 +139,10 @@ function guideDetail(input: {
   }
   if (input.guides.length === 0) {
     if (input.templates.length === 0) {
+      const subject = emptyLibrarySubject(input.categories);
       return input.customGuidePermitted
-        ? "No published template is available for these categories. Create a custom guide. The clinic writes that clinical content."
-        : "No published template is available for these categories. This plan has no custom-guide place available.";
+        ? `No published template is available for ${subject}. Create a custom guide. The clinic writes that clinical content.`
+        : `No published template is available for ${subject}. This plan has no custom-guide place available.`;
     }
     const count = input.templates.length;
     return count === 1

@@ -188,7 +188,7 @@ The desktop For clinics gap assertion stays at least 2px. The intermittent resul
 
 ## Phase 4 launch checklist
 
-Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-SPECIALTY-EXPANSION.md). It does not lift a hold and it does not turn a release flag on. A specialty launch still needs the items below.
+Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-SPECIALTY-EXPANSION.md). Phase 4B, the Oral surgery release candidate, is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md). Neither lifts a hold or turns a release flag on. Publishing a candidate still needs the items below. Launching Oral surgery without a published canonical template is a separate product-owner decision and is not clinical approval.
 
 - A named clinical reviewer for each candidate, with the outstanding questions above answered and the placeholders replaced.
 - Product-owner acceptance that technical validation is not that review.

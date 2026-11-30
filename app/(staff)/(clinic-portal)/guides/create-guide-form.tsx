@@ -125,8 +125,8 @@ export function CreateGuideForm({
         ) : templates.length === 0 ? (
           <p className="mt-4 text-sm text-staff-muted">
             {isDemoTenant
-              ? "No sample templates are available yet."
-              : "No published templates are available yet."}
+              ? "No sample template is available for this demo. Create a custom guide. This demo writes that content."
+              : "No published template is available for this practice. Create a custom guide. Your practice writes that content."}
           </p>
         ) : (
           <>

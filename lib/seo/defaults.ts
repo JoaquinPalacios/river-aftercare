@@ -175,7 +175,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/oral-surgery.png",
     index: true,
     follow: true,
-    lastModified: "2026-11-29",
+    lastModified: "2026-11-30",
   },
   "/podiatry": {
     seoTitle: "Podiatry Patient Aftercare Software | River Aftercare",
