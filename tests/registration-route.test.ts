@@ -209,6 +209,19 @@ describe("registration routes", () => {
     );
     expect(unreleased.status).toBe(200);
     await expect(unreleased.json()).resolves.toMatchObject({
+      originatingSpecialty: "podiatry",
+    });
+    expect(requestRegistrationVerification).toHaveBeenCalledOnce();
+
+    requestRegistrationVerification.mockClear();
+    const ophthalmology = await register(
+      formRequest("/api/auth/register", {
+        ...validFields,
+        originatingSpecialty: "ophthalmology",
+      })
+    );
+    expect(ophthalmology.status).toBe(200);
+    await expect(ophthalmology.json()).resolves.toMatchObject({
       originatingSpecialty: null,
     });
     expect(requestRegistrationVerification).toHaveBeenCalledOnce();

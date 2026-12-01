@@ -41,6 +41,7 @@ const RELEASED = [
   "ORAL_SURGERY",
   "PHYSIOTHERAPY",
   "CHIROPRACTIC",
+  "PODIATRY",
   "COSMETIC_AESTHETIC",
   "DERMATOLOGY",
 ] as const;
@@ -52,7 +53,7 @@ const ADDED = [
   "OPHTHALMOLOGY",
 ] as const;
 
-const UNRELEASED = ["PODIATRY", "OPHTHALMOLOGY"] as const;
+const UNRELEASED = ["OPHTHALMOLOGY"] as const;
 
 describe("practice specialty catalogue", () => {
   it("keeps the original identifiers and labels and appends four specialties", () => {
@@ -102,7 +103,7 @@ describe("practice specialty catalogue", () => {
     expect(SERVICE_CATEGORY_GROUP_LABELS.ALLIED_HEALTH).toBe("Allied health");
   });
 
-  it("offers six specialties for onboarding and public marketing", () => {
+  it("offers seven specialties for onboarding and public marketing", () => {
     expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     for (const category of RELEASED) {
@@ -129,7 +130,7 @@ describe("practice specialty catalogue", () => {
     expect(urls).toContain("https://riveraftercare.com.au/oral-surgery");
     expect(urls).toContain("https://riveraftercare.com.au/cosmetic-clinics");
     expect(urls).toContain("https://riveraftercare.com.au/dermatology");
-    expect(urls).not.toContain("https://riveraftercare.com.au/podiatry");
+    expect(urls).toContain("https://riveraftercare.com.au/podiatry");
     expect(urls).not.toContain("https://riveraftercare.com.au/ophthalmology");
   });
 
@@ -146,7 +147,7 @@ describe("practice specialty catalogue", () => {
       ownerName: "River Owner",
       practiceName: "River Practice",
       slug: "specialty-gate",
-      serviceCategories: ["PODIATRY"],
+      serviceCategories: ["OPHTHALMOLOGY"],
       commercialPlan: "ESSENTIAL",
       billingInterval: "MONTHLY",
     });
@@ -158,6 +159,20 @@ describe("practice specialty catalogue", () => {
         message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
       },
     });
+    const podiatry = validateRegistrationInput({
+      email: "specialty-gate@example.test",
+      password: "registration-secret-1",
+      ownerName: "River Owner",
+      practiceName: "River Practice",
+      slug: "specialty-gate",
+      serviceCategories: ["PODIATRY"],
+      commercialPlan: "ESSENTIAL",
+      billingInterval: "MONTHLY",
+    });
+    expect(podiatry.ok).toBe(true);
+    if (podiatry.ok) {
+      expect(podiatry.value.serviceCategories).toEqual(["PODIATRY"]);
+    }
 
     const oral = validateRegistrationInput({
       email: "specialty-gate@example.test",
@@ -177,7 +192,7 @@ describe("practice specialty catalogue", () => {
     const clinic = createOperatorClinicSchema.safeParse({
       name: "Harbour Foot Clinic",
       slug: "harbour-foot",
-      serviceCategories: ["PODIATRY"],
+      serviceCategories: ["OPHTHALMOLOGY"],
     });
     expect(clinic.success).toBe(false);
     if (!clinic.success) {
@@ -195,9 +210,14 @@ describe("practice specialty catalogue", () => {
 
     expect(
       siteServiceCategoriesSchema.safeParse({
-        serviceCategories: ["PODIATRY"],
+        serviceCategories: ["OPHTHALMOLOGY"],
       }).success
     ).toBe(false);
+    expect(
+      siteServiceCategoriesSchema.safeParse({
+        serviceCategories: ["PODIATRY"],
+      }).success
+    ).toBe(true);
     const siteFields = {
       locationDisplayName: "",
       phone: "",
@@ -309,28 +329,42 @@ describe("practice specialty catalogue", () => {
     expect(
       mergeSiteServiceCategoryEdit(
         ["PHYSIOTHERAPY"],
-        ["DENTAL", "ORAL_SURGERY", "PODIATRY"]
+        ["DENTAL", "ORAL_SURGERY", "OPHTHALMOLOGY"]
       )
     ).toEqual({
       ok: true,
-      categories: ["PHYSIOTHERAPY", "PODIATRY"],
+      categories: ["PHYSIOTHERAPY", "OPHTHALMOLOGY"],
     });
     expect(
       mergeSiteServiceCategoryEdit(["DENTAL"], ["DENTAL", "CHIROPRACTIC"])
     ).toEqual({ ok: true, categories: ["DENTAL"] });
-    expect(mergeSiteServiceCategoryEdit([], ["PODIATRY"])).toEqual({
+    expect(mergeSiteServiceCategoryEdit([], ["OPHTHALMOLOGY"])).toEqual({
+      ok: true,
+      categories: ["OPHTHALMOLOGY"],
+    });
+    expect(mergeSiteServiceCategoryEdit(["PODIATRY"], ["DENTAL"])).toEqual({
       ok: true,
       categories: ["PODIATRY"],
+    });
+    expect(
+      mergeSiteServiceCategoryEdit(["PODIATRY"], ["DENTAL", "OPHTHALMOLOGY"])
+    ).toEqual({
+      ok: true,
+      categories: ["PODIATRY", "OPHTHALMOLOGY"],
+    });
+    expect(mergeSiteServiceCategoryEdit([], ["PODIATRY"])).toEqual({
+      ok: true,
+      categories: [],
     });
     expect(mergeSiteServiceCategoryEdit(["DERMATOLOGY"], ["DENTAL"])).toEqual({
       ok: true,
       categories: ["DERMATOLOGY"],
     });
     expect(
-      mergeSiteServiceCategoryEdit(["DERMATOLOGY"], ["DENTAL", "PODIATRY"])
+      mergeSiteServiceCategoryEdit(["DERMATOLOGY"], ["DENTAL", "OPHTHALMOLOGY"])
     ).toEqual({
       ok: true,
-      categories: ["PODIATRY", "DERMATOLOGY"],
+      categories: ["DERMATOLOGY", "OPHTHALMOLOGY"],
     });
     expect(
       mergeSiteServiceCategoryEdit(["DENTAL", "DERMATOLOGY"], ["DENTAL"])

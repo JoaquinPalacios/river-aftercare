@@ -61,6 +61,7 @@ const RELEASED = [
   "ORAL_SURGERY",
   "PHYSIOTHERAPY",
   "CHIROPRACTIC",
+  "PODIATRY",
   "COSMETIC_AESTHETIC",
   "DERMATOLOGY",
 ] as const;
@@ -157,19 +158,20 @@ describe("dermatology commercial release candidate", () => {
       commerciallySelectable: true,
       publiclyMarketed: true,
     });
-    for (const id of ["PODIATRY", "OPHTHALMOLOGY"] as const) {
-      expect(
-        SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
-      ).toMatchObject({
-        commerciallySelectable: false,
-        publiclyMarketed: false,
-      });
-      expect(
-        isPubliclyServedMarketingPath(
-          id === "PODIATRY" ? "/podiatry" : "/ophthalmology"
-        )
-      ).toBe(false);
-    }
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "PODIATRY")
+    ).toMatchObject({
+      commerciallySelectable: true,
+      publiclyMarketed: true,
+    });
+    expect(isPubliclyServedMarketingPath("/podiatry")).toBe(true);
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "OPHTHALMOLOGY")
+    ).toMatchObject({
+      commerciallySelectable: false,
+      publiclyMarketed: false,
+    });
+    expect(isPubliclyServedMarketingPath("/ophthalmology")).toBe(false);
     expect(isPubliclyServedMarketingPath("/dermatology")).toBe(true);
     expect([...CLINICAL_REVIEW_HOLD_SLUGS]).toEqual([
       "oral-soft-tissue-biopsy",
@@ -202,6 +204,7 @@ describe("dermatology commercial release candidate", () => {
     );
     expect(PRACTITIONER_AUTHORED_SPECIALTIES).toEqual([
       "ORAL_SURGERY",
+      "PODIATRY",
       "DERMATOLOGY",
     ]);
     expect(emptyLibraryNotice("PHYSIOTHERAPY")).toBeNull();
@@ -232,23 +235,22 @@ describe("dermatology commercial release candidate", () => {
         "DERMATOLOGY",
       ]);
     }
-    for (const category of ["PODIATRY", "OPHTHALMOLOGY"] as const) {
-      expect(registration("ESSENTIAL", "MONTHLY", [category])).toEqual({
-        ok: false,
-        error: {
-          status: "invalid",
-          field: "serviceCategories",
-          message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
-        },
-      });
-    }
+    expect(registration("ESSENTIAL", "MONTHLY", ["PODIATRY"]).ok).toBe(true);
+    expect(registration("ESSENTIAL", "MONTHLY", ["OPHTHALMOLOGY"])).toEqual({
+      ok: false,
+      error: {
+        status: "invalid",
+        field: "serviceCategories",
+        message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
+      },
+    });
     expect(parseOriginatingSpecialty("dermatology")).toBe("dermatology");
-    expect(parseOriginatingSpecialty("podiatry")).toBeNull();
+    expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
     expect(parseOriginatingSpecialty("ophthalmology")).toBeNull();
     expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
   });
 
-  it("uses the six-specialty column layout and keeps the two unpublished routes out", () => {
+  it("uses the seven-specialty column layout and keeps ophthalmology unpublished", () => {
     const live = specialtyDirectory("/");
     expect(live.layout).toBe("columns");
     expect(
@@ -263,7 +265,7 @@ describe("dermatology commercial release candidate", () => {
       },
       {
         label: "Allied health",
-        hrefs: ["/physiotherapy", "/chiropractic"],
+        hrefs: ["/physiotherapy", "/chiropractic", "/podiatry"],
       },
       {
         label: "Medical & aesthetic",
@@ -271,9 +273,8 @@ describe("dermatology commercial release candidate", () => {
       },
     ]);
     expect(live.groups.every((group) => group.items.length > 0)).toBe(true);
-    expect(live.items.map((item) => item.href)).not.toEqual(
-      expect.arrayContaining(["/podiatry", "/ophthalmology"])
-    );
+    expect(live.items.map((item) => item.href)).toContain("/podiatry");
+    expect(live.items.map((item) => item.href)).not.toContain("/ophthalmology");
   });
 
   it("discloses only the selected specialties that have no ready-made templates", () => {
@@ -444,7 +445,7 @@ describe("dermatology commercial release candidate", () => {
     expect(held.robots.index).toBe(false);
 
     expect(ROBOTS_ALLOW_PUBLIC).toContain("/dermatology");
-    expect(ROBOTS_ALLOW_PUBLIC).not.toContain("/podiatry");
+    expect(ROBOTS_ALLOW_PUBLIC).toContain("/podiatry");
     expect(ROBOTS_ALLOW_PUBLIC).not.toContain("/ophthalmology");
     expect(ROBOTS_DISALLOW_INTERNAL).toEqual(
       expect.arrayContaining(["/login", "/register", "/_sites"])
@@ -454,7 +455,7 @@ describe("dermatology commercial release candidate", () => {
       origin: "https://riveraftercare.com.au",
     });
     expect(llms).toContain("https://riveraftercare.com.au/dermatology");
-    expect(llms).not.toContain("https://riveraftercare.com.au/podiatry");
+    expect(llms).toContain("https://riveraftercare.com.au/podiatry");
     expect(llms).not.toContain("https://riveraftercare.com.au/ophthalmology");
 
     restoreEnv("NODE_ENV", "production");

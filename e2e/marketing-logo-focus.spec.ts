@@ -61,7 +61,7 @@ test.describe("about practice cards and header logo focus", () => {
         });
 
       expect(metrics.gap, `${width}px gap`).toBe("12px");
-      expect(metrics.items, `${width}px cards`).toHaveLength(7);
+      expect(metrics.items, `${width}px cards`).toHaveLength(8);
       expect(metrics.overflow, `${width}px overflow`).toBeLessThanOrEqual(1);
       const left = metrics.items[0]?.left ?? 0;
       for (const item of metrics.items) {

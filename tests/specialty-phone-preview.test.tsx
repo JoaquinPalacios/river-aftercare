@@ -74,6 +74,7 @@ describe("specialty hero pathways", () => {
       "ORAL_SURGERY",
       "PHYSIOTHERAPY",
       "CHIROPRACTIC",
+      "PODIATRY",
       "COSMETIC_AESTHETIC",
       "DERMATOLOGY",
     ]);

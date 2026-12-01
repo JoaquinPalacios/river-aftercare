@@ -28,7 +28,10 @@ describe("llms.txt", () => {
     expect(body).toContain(
       "Oral surgery practices: clinic-branded postoperative instructions"
     );
-    expect(body).not.toContain("https://example.test/podiatry");
+    expect(body).toContain("https://example.test/podiatry");
+    expect(body).toContain(
+      "Podiatry practices: clinic-branded post-treatment and home-care guidance"
+    );
     expect(body).toContain("https://example.test/physiotherapy");
     expect(body).toContain("https://example.test/chiropractic");
     expect(body).toContain("https://example.test/cosmetic-clinics");
@@ -71,6 +74,7 @@ describe("marketing sitemap builder", () => {
       "http://localhost/oral-surgery",
       "http://localhost/physiotherapy",
       "http://localhost/chiropractic",
+      "http://localhost/podiatry",
       "http://localhost/cosmetic-clinics",
       "http://localhost/dermatology",
     ]);

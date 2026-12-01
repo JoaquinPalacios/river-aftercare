@@ -285,7 +285,7 @@ The four combinations, from the catalogue flags:
 
 | commerciallySelectable | publiclyMarketed | What a visitor gets                                                                                                                                                             |
 | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of Podiatry and Ophthalmology.                                                                         |
+| false                  | false            | No public route, no sitemap entry, no registration choice. Current state of Ophthalmology.                                                                                      |
 | true                   | false            | Onboarding can store the specialty. The public page stays 404. Use this only when the empty library and the registration form are acceptable without a public page.             |
 | false                  | true             | The page is public, but a new clinic cannot select the specialty. A marketing visitor can be offered a plan and then be unable to classify the clinic. Avoid this for a launch. |
 | true                   | true             | Public page and new selection. Still does not publish clinical templates.                                                                                                       |
@@ -294,7 +294,7 @@ Recommended sequence for one specialty, after clinical review and product-owner 
 
 ### Empty library
 
-A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. A specialty that is not on the practitioner-authored list still uses "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. Podiatry and Ophthalmology landing pages still say template availability is confirmed during onboarding. Oral surgery and Dermatology use the practitioner-authored disclosure and do not name a date. The shared list is `PRACTITIONER_AUTHORED_SPECIALTIES`. Commercial selection does not add a specialty to that list. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. The runbooks are [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md) and [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md).
+A new specialty can be platform-supported with no published canonical template. Owner setup names that specialty and says to create a custom guide. A specialty that is not on the practitioner-authored list still uses "No published template is available for this practice. Create a custom guide. Your practice writes that content." Held candidates stay out of clinic template discovery. The Ophthalmology landing page still says template availability is confirmed during onboarding. Oral surgery, Podiatry, and Dermatology use the practitioner-authored disclosure and do not name a date. The shared list is `PRACTITIONER_AUTHORED_SPECIALTIES`. Commercial selection does not add a specialty to that list. That empty catalogue leaves the editable-template allowance unused. It does not block custom guides. The runbooks are [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md), [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md), and [PODIATRY-RELEASE.md](../launch/PODIATRY-RELEASE.md).
 
 ## Phase 4B.1 — Oral surgery commercial activation
 
@@ -313,3 +313,13 @@ Dermatology uses the same practitioner-authored disclosure shape as Oral surgery
 Essential can publish up to 2 original custom guides with an empty Dermatology library. Practice can publish up to 30. The matching editable-template places stay unused until a canonical template is published. That is a commercial limitation, not a reason to change the allowances.
 
 Both flags are true in the same commit. The runbook is [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md). Production deployment has not happened from this candidate.
+
+## Phase 4B.3 — Podiatry commercial activation
+
+Podiatry is commercially selectable and publicly marketed. Ophthalmology stays off. All eight clinical holds stay, including `ingrown-toenail-procedure` and `orthotic-home-care`. No schema, price, trial, entitlement, or Stripe change.
+
+Podiatry uses the same practitioner-authored disclosure shape as Oral surgery and Dermatology. The sentences are specialty-specific. A clinic that selects more than one of those three sees each selected disclosure. A clinic that selects none of them sees none. A published template for another selected specialty stays listed. The Getting started group and the create-guide form name the Podiatry gap on its own.
+
+Essential can publish up to 2 original custom guides with an empty Podiatry library. Practice can publish up to 30. The matching editable-template places stay unused until a canonical template is published. That is a commercial limitation, not a reason to change the allowances.
+
+Both flags are true in the same commit. The public specialty groups are Dental and Oral surgery, Physiotherapy and Chiropractic and Podiatry, and Cosmetic & Aesthetic and Dermatology. The runbook is [PODIATRY-RELEASE.md](../launch/PODIATRY-RELEASE.md). Production deployment has not happened from this candidate.

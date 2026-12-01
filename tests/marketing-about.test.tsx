@@ -77,6 +77,7 @@ describe("marketing about page", () => {
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');
     expect(html).toContain('href="/dermatology"');
+    expect(html).toContain('href="/podiatry"');
     expect(html).toContain("Other appropriate allied health");
     expect(html).toContain("Publishing &amp; content-management technology");
     expect(html).toContain("Approves and owns clinical instructions");
@@ -107,6 +108,7 @@ describe("marketing about page", () => {
     expect(html).toContain('data-vertical="chiropractic"');
     expect(html).toContain('data-vertical="cosmetic"');
     expect(html).toContain('data-vertical="dermatology"');
+    expect(html).toContain('data-vertical="podiatry"');
     expect(html).toContain("Other appropriate allied health");
     expect(html).toMatch(
       /<span[^>]*aboutClinicMuted[^>]*>\s*Other appropriate allied health\s*<\/span>/

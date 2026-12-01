@@ -36,6 +36,7 @@ export const ROBOTS_ALLOW_PUBLIC = [
   "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
+  "/podiatry",
   "/cosmetic-clinics",
   "/dermatology",
   "/llms.txt",

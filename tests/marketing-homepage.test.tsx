@@ -148,7 +148,9 @@ describe("marketing homepage", () => {
     expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain("Oral surgery practices");
     expect(html).toContain("Dental &amp; oral health");
-    expect(html).not.toContain("Podiatry practices");
+    expect(html).toContain("Podiatry practices");
+    expect(html).toContain('href="/podiatry"');
+    expect(html).toContain('data-vertical="podiatry"');
     expect(html).toContain('href="/physiotherapy"');
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');

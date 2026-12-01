@@ -36,6 +36,7 @@ const PUBLIC_PATHS = [
   "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
+  "/podiatry",
   "/cosmetic-clinics",
   "/dermatology",
 ] as const;
@@ -52,6 +53,7 @@ const INDEXABLE_SITEMAP_PATHS = [
   "/oral-surgery",
   "/physiotherapy",
   "/chiropractic",
+  "/podiatry",
   "/cosmetic-clinics",
   "/dermatology",
 ] as const;
@@ -191,6 +193,7 @@ describe("marketing sitemap lastmod", () => {
       "/oral-surgery",
       "/physiotherapy",
       "/chiropractic",
+      "/podiatry",
       "/cosmetic-clinics",
       "/dermatology",
     ]);

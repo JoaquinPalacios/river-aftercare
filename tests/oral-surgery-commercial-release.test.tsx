@@ -54,7 +54,15 @@ const FIVE = [
   "COSMETIC_AESTHETIC",
 ] as const;
 
-const SIX = [...FIVE, "DERMATOLOGY"] as const;
+const SEVEN = [
+  "DENTAL",
+  "ORAL_SURGERY",
+  "PHYSIOTHERAPY",
+  "CHIROPRACTIC",
+  "PODIATRY",
+  "COSMETIC_AESTHETIC",
+  "DERMATOLOGY",
+] as const;
 
 function catalogueWith(
   id: "ORAL_SURGERY",
@@ -99,15 +107,15 @@ describe("oral surgery commercial release candidate", () => {
   });
 
   it("enables oral surgery and keeps the other release safeguards in place", () => {
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...SIX]);
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...SIX]);
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...SEVEN]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...SEVEN]);
     expect(
       SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "ORAL_SURGERY")
     ).toMatchObject({
       commerciallySelectable: true,
       publiclyMarketed: true,
     });
-    for (const id of ["PODIATRY", "OPHTHALMOLOGY"] as const) {
+    for (const id of ["OPHTHALMOLOGY"] as const) {
       expect(
         SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
       ).toMatchObject({
@@ -169,7 +177,7 @@ describe("oral surgery commercial release candidate", () => {
         ownerName: "Harbour Owner",
         practiceName: "Harbour Oral Surgery",
         slug: "harbour-oral",
-        serviceCategories: ["PODIATRY"],
+        serviceCategories: ["OPHTHALMOLOGY"],
         commercialPlan: "ESSENTIAL",
         billingInterval: "MONTHLY",
       })
@@ -182,7 +190,8 @@ describe("oral surgery commercial release candidate", () => {
       },
     });
     expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
-    expect(parseOriginatingSpecialty("podiatry")).toBeNull();
+    expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
+    expect(parseOriginatingSpecialty("ophthalmology")).toBeNull();
     expect(parseOriginatingSpecialty("dental")).toBe("dental");
   });
 

@@ -71,7 +71,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
   await page.getByRole("link", { name: "View plans" }).first().click();
   await expect(page).toHaveURL(marketingUrl("/pricing"));
 
-  for (const path of ["/podiatry", "/ophthalmology", "/specialty-preview"]) {
+  for (const path of ["/ophthalmology", "/specialty-preview"]) {
     const missing = await page.goto(marketingUrl(path), {
       waitUntil: "domcontentloaded",
     });
@@ -81,12 +81,12 @@ test("dermatology is public and the six-specialty layout holds", async ({
   const sitemap = await page.goto(marketingUrl("/sitemap.xml"));
   const sitemapBody = (await sitemap?.text()) ?? "";
   expect(sitemapBody).toContain("/dermatology");
-  expect(sitemapBody).not.toContain("/podiatry");
+  expect(sitemapBody).toContain("/podiatry");
   expect(sitemapBody).not.toContain("/ophthalmology");
   const llms = await page.goto(marketingUrl("/llms.txt"));
   const llmsBody = (await llms?.text()) ?? "";
   expect(llmsBody).toContain("/dermatology");
-  expect(llmsBody).not.toContain("/podiatry");
+  expect(llmsBody).toContain("/podiatry");
   expect(llmsBody).not.toContain("/ophthalmology");
 
   for (const scheme of ["light", "dark"] as const) {
@@ -105,7 +105,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
     await expect(
       panel.getByRole("link", { name: "Dermatology" })
     ).toBeVisible();
-    await expect(panel.getByRole("link", { name: "Podiatry" })).toHaveCount(0);
+    await expect(panel.getByRole("link", { name: "Podiatry" })).toBeVisible();
     await expect(
       panel.getByRole("link", { name: "Ophthalmology" })
     ).toHaveCount(0);
@@ -144,7 +144,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
     ).toBeVisible();
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Podiatry" })
-    ).toHaveCount(0);
+    ).toBeVisible();
 
     await page.goto(marketingUrl("/clinics"), { waitUntil: "load" });
     await showScheme(page, scheme);
@@ -233,7 +233,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
   await page.getByRole("checkbox", { name: "Oral surgery" }).uncheck();
   await page.getByRole("checkbox", { name: "Dental" }).check();
   await expect(page.locator("[data-template-disclosure]")).toHaveCount(0);
-  await expect(page.getByRole("checkbox", { name: "Podiatry" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "Podiatry" })).toBeVisible();
   await expect(
     page.getByRole("checkbox", { name: "Ophthalmology" })
   ).toHaveCount(0);
