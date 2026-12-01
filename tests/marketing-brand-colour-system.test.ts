@@ -126,6 +126,7 @@ describe("marketing brand colour hierarchy", () => {
       "podiatry",
       "cosmetic",
       "dermatology",
+      "ophthalmology",
     ]);
 
     expect(styles).toContain('data-vertical="dental"');

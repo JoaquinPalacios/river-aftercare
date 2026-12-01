@@ -166,10 +166,12 @@ export interface SpecialtyDirectory {
   layout: "stack" | "columns";
 }
 
-type CatalogueSource = readonly Pick<
-  ServiceCategoryDefinition,
-  "id" | "publiclyMarketed" | "group" | "marketingPath"
->[];
+type CatalogueSource = readonly {
+  id: ServiceCategory;
+  publiclyMarketed: boolean;
+  group: ServiceCategoryDefinition["group"];
+  marketingPath: ServiceCategoryDefinition["marketingPath"];
+}[];
 
 export function specialtyMarketingProfile(
   category: ServiceCategory

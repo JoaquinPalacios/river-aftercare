@@ -21,7 +21,7 @@ test.beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true });
 });
 
-test("podiatry is public and the seven-specialty layout holds", async ({
+test("podiatry is public and the eight-specialty layout holds", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -72,22 +72,24 @@ test("podiatry is public and the seven-specialty layout holds", async ({
   await page.getByRole("link", { name: "View plans" }).first().click();
   await expect(page).toHaveURL(marketingUrl("/pricing"));
 
-  for (const path of ["/ophthalmology", "/specialty-preview"]) {
-    const missing = await page.goto(marketingUrl(path), {
-      waitUntil: "domcontentloaded",
-    });
-    expect(missing?.status()).toBe(404);
-  }
+  const ophthalmology = await page.goto(marketingUrl("/ophthalmology"), {
+    waitUntil: "domcontentloaded",
+  });
+  expect(ophthalmology?.status()).toBe(200);
+  const preview = await page.goto(marketingUrl("/specialty-preview"), {
+    waitUntil: "domcontentloaded",
+  });
+  expect(preview?.status()).toBe(404);
 
   const sitemap = await page.goto(marketingUrl("/sitemap.xml"));
   const sitemapBody = (await sitemap?.text()) ?? "";
   expect(sitemapBody).toContain("/podiatry");
   expect(sitemapBody.split("/podiatry").length - 1).toBe(1);
-  expect(sitemapBody).not.toContain("/ophthalmology");
+  expect(sitemapBody).toContain("/ophthalmology");
   const llms = await page.goto(marketingUrl("/llms.txt"));
   const llmsBody = (await llms?.text()) ?? "";
   expect(llmsBody).toContain("/podiatry");
-  expect(llmsBody).not.toContain("/ophthalmology");
+  expect(llmsBody).toContain("/ophthalmology");
 
   for (const scheme of ["light", "dark"] as const) {
     await showScheme(page, scheme);
@@ -119,7 +121,7 @@ test("podiatry is public and the seven-specialty layout holds", async ({
     ).toBeVisible();
     await expect(
       panel.getByRole("link", { name: "Ophthalmology" })
-    ).toHaveCount(0);
+    ).toBeVisible();
     await page.keyboard.press("Tab");
     await panel.screenshot({
       path: `${ARTIFACTS}/nav-desktop-1440-${scheme}.png`,
@@ -151,7 +153,7 @@ test("podiatry is public and the seven-specialty layout holds", async ({
     ).toBeVisible();
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Ophthalmology" })
-    ).toHaveCount(0);
+    ).toBeVisible();
 
     await page.goto(marketingUrl("/clinics"), { waitUntil: "load" });
     await showScheme(page, scheme);
@@ -185,7 +187,7 @@ test("podiatry is public and the seven-specialty layout holds", async ({
     page
       .getByRole("navigation", { name: "Marketing" })
       .getByRole("link", { name: "Ophthalmology" })
-  ).toHaveCount(0);
+  ).toBeVisible();
   await page.keyboard.press("Escape");
 
   for (const width of WIDTHS) {
@@ -199,7 +201,7 @@ test("podiatry is public and the seven-specialty layout holds", async ({
       const groups = [
         ["DENTAL_AND_ORAL_HEALTH", 2],
         ["ALLIED_HEALTH", 3],
-        ["MEDICAL_AND_AESTHETIC", 2],
+        ["MEDICAL_AND_AESTHETIC", 3],
       ] as const;
       for (const [id, count] of groups) {
         const section = page.locator(
@@ -256,7 +258,7 @@ test("podiatry is public and the seven-specialty layout holds", async ({
   await expect(page.locator("[data-template-disclosure]")).toHaveCount(0);
   await expect(
     page.getByRole("checkbox", { name: "Ophthalmology" })
-  ).toHaveCount(0);
+  ).toBeVisible();
 });
 
 test("podiatry registration reaches billing, an empty library, and a published guide", async ({

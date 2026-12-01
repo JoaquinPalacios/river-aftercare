@@ -77,6 +77,7 @@ describe("specialty hero pathways", () => {
       "PODIATRY",
       "COSMETIC_AESTHETIC",
       "DERMATOLOGY",
+      "OPHTHALMOLOGY",
     ]);
     expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual(
       PUBLICLY_MARKETED_SERVICE_CATEGORIES

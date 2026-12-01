@@ -93,8 +93,8 @@ export const SERVICE_CATEGORY_CATALOGUE = [
     label: "Ophthalmology",
     marketingPath: "/ophthalmology",
     group: "MEDICAL_AND_AESTHETIC",
-    commerciallySelectable: false,
-    publiclyMarketed: false,
+    commerciallySelectable: true,
+    publiclyMarketed: true,
   },
 ] as const;
 
@@ -221,16 +221,16 @@ export function isServiceCategory(value: string): value is ServiceCategory {
 export function isCommerciallySelectableServiceCategory(
   value: string
 ): value is (typeof COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES)[number] {
-  return (
-    COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES as readonly string[]
-  ).includes(value);
+  return SERVICE_CATEGORY_CATALOGUE.some(
+    (item) => item.id === value && item.commerciallySelectable
+  );
 }
 
 export function isPubliclyMarketedServiceCategory(
   value: string
 ): value is (typeof PUBLICLY_MARKETED_SERVICE_CATEGORIES)[number] {
-  return (PUBLICLY_MARKETED_SERVICE_CATEGORIES as readonly string[]).includes(
-    value
+  return SERVICE_CATEGORY_CATALOGUE.some(
+    (item) => item.id === value && item.publiclyMarketed
   );
 }
 

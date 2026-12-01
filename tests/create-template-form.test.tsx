@@ -211,7 +211,7 @@ describe("create template form", () => {
     expect(formData.get("next")).toBe("");
   });
 
-  it("offers every platform specialty, including those not yet commercially selectable", () => {
+  it("offers every platform specialty to the operator template form", () => {
     const values = [
       ...container.querySelectorAll<HTMLOptionElement>(
         "#serviceCategory option"

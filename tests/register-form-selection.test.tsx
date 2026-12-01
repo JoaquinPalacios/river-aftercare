@@ -187,7 +187,7 @@ describe("registration form selection", () => {
     vi.unstubAllGlobals();
   });
 
-  it("copies a marketed specialty into the registration form and drops an unreleased one", async () => {
+  it("copies each marketed specialty into the registration form", async () => {
     storeOriginatingSpecialty("dental");
     await render({});
     expect(
@@ -230,7 +230,7 @@ describe("registration form selection", () => {
       container.querySelector<HTMLInputElement>(
         'input[name="originatingSpecialty"]'
       )?.value
-    ).toBe("");
+    ).toBe("ophthalmology");
   });
 
   it("does not record registration or clear the specialty when the server rejects the form", async () => {

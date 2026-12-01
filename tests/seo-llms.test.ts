@@ -39,7 +39,10 @@ describe("llms.txt", () => {
     expect(body).toContain(
       "Dermatology practices: clinic-approved guidance after skin procedures."
     );
-    expect(body).not.toContain("https://example.test/ophthalmology");
+    expect(body).toContain("https://example.test/ophthalmology");
+    expect(body).toContain(
+      "Ophthalmology practices: clinician-approved recovery guidance"
+    );
     expect(body).toContain("post-treatment instructions");
     expect(body).toContain("recovery, home-care");
     expect(body).toContain("home-care and post-appointment");
@@ -77,6 +80,7 @@ describe("marketing sitemap builder", () => {
       "http://localhost/podiatry",
       "http://localhost/cosmetic-clinics",
       "http://localhost/dermatology",
+      "http://localhost/ophthalmology",
     ]);
     expect(entries.map((entry) => entry.url).join(" ")).toContain("/privacy");
     expect(entries.map((entry) => entry.url).join(" ")).toContain("/terms");

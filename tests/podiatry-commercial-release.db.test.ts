@@ -175,9 +175,7 @@ describeDb("podiatry empty-library customer workflow", () => {
     await cleanup();
     clearTransactionalEmailMemoryInbox();
     expect(isCommerciallySelectableServiceCategory("PODIATRY")).toBe(true);
-    expect(isCommerciallySelectableServiceCategory("OPHTHALMOLOGY")).toBe(
-      false
-    );
+    expect(isCommerciallySelectableServiceCategory("OPHTHALMOLOGY")).toBe(true);
 
     for (const [plan, interval, slug] of COMBINATIONS) {
       const email = `${slug}@example.test`;

@@ -35,6 +35,7 @@ import {
   validateRegistrationInput,
 } from "@/lib/auth/registration-intent";
 import { DEFAULT_MARKETING_PAGE_SEO } from "@/lib/seo/defaults";
+import { withServiceCategoryFlags } from "./helpers/service-category-flag-fixture";
 
 const HELD_CLINICAL_WORDS =
   /biopsy|implant|toenail|orthotic|excision|cataract|eyelid|oral-soft-tissue|dental-implant/;
@@ -54,7 +55,7 @@ const FIVE = [
   "COSMETIC_AESTHETIC",
 ] as const;
 
-const SEVEN = [
+const EIGHT = [
   "DENTAL",
   "ORAL_SURGERY",
   "PHYSIOTHERAPY",
@@ -62,6 +63,7 @@ const SEVEN = [
   "PODIATRY",
   "COSMETIC_AESTHETIC",
   "DERMATOLOGY",
+  "OPHTHALMOLOGY",
 ] as const;
 
 function catalogueWith(
@@ -107,22 +109,20 @@ describe("oral surgery commercial release candidate", () => {
   });
 
   it("enables oral surgery and keeps the other release safeguards in place", () => {
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...SEVEN]);
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...SEVEN]);
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...EIGHT]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...EIGHT]);
     expect(
       SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "ORAL_SURGERY")
     ).toMatchObject({
       commerciallySelectable: true,
       publiclyMarketed: true,
     });
-    for (const id of ["OPHTHALMOLOGY"] as const) {
-      expect(
-        SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
-      ).toMatchObject({
-        commerciallySelectable: false,
-        publiclyMarketed: false,
-      });
-    }
+    expect(
+      SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "OPHTHALMOLOGY")
+    ).toMatchObject({
+      commerciallySelectable: true,
+      publiclyMarketed: true,
+    });
     for (const id of ORIGINAL_FOUR) {
       expect(
         SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
@@ -180,8 +180,29 @@ describe("oral surgery commercial release candidate", () => {
         serviceCategories: ["OPHTHALMOLOGY"],
         commercialPlan: "ESSENTIAL",
         billingInterval: "MONTHLY",
-      })
-    ).toEqual({
+      }).ok
+    ).toBe(true);
+    expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
+    expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
+    expect(parseOriginatingSpecialty("ophthalmology")).toBe("ophthalmology");
+    expect(parseOriginatingSpecialty("dental")).toBe("dental");
+    expect(parseOriginatingSpecialty("not-a-specialty")).toBeNull();
+    const disabled = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { commerciallySelectable: false, publiclyMarketed: false },
+      () =>
+        validateRegistrationInput({
+          email: "harbour-oral@example.test",
+          password: "registration-secret-1",
+          ownerName: "Harbour Owner",
+          practiceName: "Harbour Oral Surgery",
+          slug: "harbour-oral",
+          serviceCategories: ["OPHTHALMOLOGY"],
+          commercialPlan: "ESSENTIAL",
+          billingInterval: "MONTHLY",
+        })
+    );
+    expect(disabled).toEqual({
       ok: false,
       error: {
         status: "invalid",
@@ -189,10 +210,13 @@ describe("oral surgery commercial release candidate", () => {
         message: REGISTRATION_CATEGORY_INVALID_MESSAGE,
       },
     });
-    expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
-    expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
-    expect(parseOriginatingSpecialty("ophthalmology")).toBeNull();
-    expect(parseOriginatingSpecialty("dental")).toBe("dental");
+    expect(
+      withServiceCategoryFlags(
+        "OPHTHALMOLOGY",
+        { publiclyMarketed: false },
+        () => parseOriginatingSpecialty("ophthalmology")
+      )
+    ).toBeNull();
   });
 
   it("describes the four release combinations and the five-specialty layout", () => {

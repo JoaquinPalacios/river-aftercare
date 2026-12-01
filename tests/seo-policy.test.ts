@@ -153,6 +153,7 @@ describe("launch SEO policy", () => {
         "http://localhost/podiatry",
         "http://localhost/cosmetic-clinics",
         "http://localhost/dermatology",
+        "http://localhost/ophthalmology",
       ]);
       expect(urls.join(" ")).toContain("/privacy");
       expect(urls.join(" ")).toContain("/terms");

@@ -37,7 +37,8 @@ describe("marketing clinics navigation", () => {
     expect(html).toContain('data-layout="columns"');
     expect(html).toContain("Podiatry");
     expect(html).toContain('href="/podiatry"');
-    expect(html).not.toContain("Ophthalmology");
+    expect(html).toContain("Ophthalmology");
+    expect(html).toContain('href="/ophthalmology"');
     expect(html).toContain("navClinicsKicker");
     expect(html).toContain("navClinicsList");
     expect(html.indexOf('href="/clinics"')).toBeLessThan(

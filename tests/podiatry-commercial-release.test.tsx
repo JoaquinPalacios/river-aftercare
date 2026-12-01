@@ -58,6 +58,7 @@ import {
   ROBOTS_DISALLOW_INTERNAL,
 } from "@/lib/seo/robots-policy";
 import { buildMarketingSitemap } from "@/lib/seo/sitemap";
+import { withServiceCategoryFlags } from "./helpers/service-category-flag-fixture";
 
 const RELEASED = [
   "DENTAL",
@@ -67,6 +68,7 @@ const RELEASED = [
   "PODIATRY",
   "COSMETIC_AESTHETIC",
   "DERMATOLOGY",
+  "OPHTHALMOLOGY",
 ] as const;
 
 function restoreEnv(name: string, value: string | undefined) {
@@ -152,7 +154,7 @@ describe("podiatry commercial release candidate", () => {
     restoreEnv("RIVER_MARKETING_SPECIALTY_PREVIEW", previousPreview);
   });
 
-  it("enables podiatry beside the six released specialties and keeps ophthalmology off", () => {
+  it("enables podiatry beside the other released specialties", () => {
     expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(
@@ -165,11 +167,11 @@ describe("podiatry commercial release candidate", () => {
     expect(
       SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "OPHTHALMOLOGY")
     ).toMatchObject({
-      commerciallySelectable: false,
-      publiclyMarketed: false,
+      commerciallySelectable: true,
+      publiclyMarketed: true,
     });
     expect(isPubliclyServedMarketingPath("/podiatry")).toBe(true);
-    expect(isPubliclyServedMarketingPath("/ophthalmology")).toBe(false);
+    expect(isPubliclyServedMarketingPath("/ophthalmology")).toBe(true);
     expect([...CLINICAL_REVIEW_HOLD_SLUGS]).toEqual([
       "oral-soft-tissue-biopsy",
       "dental-implant-surgery",
@@ -203,14 +205,25 @@ describe("podiatry commercial release candidate", () => {
       "ORAL_SURGERY",
       "PODIATRY",
       "DERMATOLOGY",
+      "OPHTHALMOLOGY",
     ]);
     expect(emptyLibraryNotice("PODIATRY")).toBe(PODIATRY_EMPTY_LIBRARY);
     expect(emptyLibraryNotice("PHYSIOTHERAPY")).toBeNull();
     expect(emptyLibraryNotice("CHIROPRACTIC")).toBeNull();
     expect(emptyLibraryNotice("DENTAL")).toBeNull();
-    expect(mergeSiteServiceCategoryEdit([], ["OPHTHALMOLOGY"])).toEqual({
+    expect(
+      withServiceCategoryFlags(
+        "OPHTHALMOLOGY",
+        { commerciallySelectable: false },
+        () => mergeSiteServiceCategoryEdit([], ["OPHTHALMOLOGY"])
+      )
+    ).toEqual({
       ok: true,
       categories: ["OPHTHALMOLOGY"],
+    });
+    expect(mergeSiteServiceCategoryEdit([], ["OPHTHALMOLOGY"])).toEqual({
+      ok: true,
+      categories: [],
     });
     expect(mergeSiteServiceCategoryEdit([], ["PODIATRY"])).toEqual({
       ok: true,
@@ -243,7 +256,16 @@ describe("podiatry commercial release candidate", () => {
         "DERMATOLOGY",
       ]);
     }
-    expect(registration("ESSENTIAL", "MONTHLY", ["OPHTHALMOLOGY"])).toEqual({
+    expect(registration("ESSENTIAL", "MONTHLY", ["OPHTHALMOLOGY"]).ok).toBe(
+      true
+    );
+    expect(
+      withServiceCategoryFlags(
+        "OPHTHALMOLOGY",
+        { commerciallySelectable: false },
+        () => registration("ESSENTIAL", "MONTHLY", ["OPHTHALMOLOGY"])
+      )
+    ).toEqual({
       ok: false,
       error: {
         status: "invalid",
@@ -252,11 +274,11 @@ describe("podiatry commercial release candidate", () => {
       },
     });
     expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
-    expect(parseOriginatingSpecialty("ophthalmology")).toBeNull();
+    expect(parseOriginatingSpecialty("ophthalmology")).toBe("ophthalmology");
     expect(parseOriginatingSpecialty("dermatology")).toBe("dermatology");
   });
 
-  it("groups seven public specialties as 2, 3, and 2", () => {
+  it("groups eight public specialties as 2, 3, and 3", () => {
     const live = specialtyDirectory("/");
     expect(live.layout).toBe("columns");
     expect(
@@ -275,11 +297,11 @@ describe("podiatry commercial release candidate", () => {
       },
       {
         label: "Medical & aesthetic",
-        hrefs: ["/cosmetic-clinics", "/dermatology"],
+        hrefs: ["/cosmetic-clinics", "/dermatology", "/ophthalmology"],
       },
     ]);
     expect(live.groups.every((group) => group.items.length > 0)).toBe(true);
-    expect(live.items.map((item) => item.href)).not.toContain("/ophthalmology");
+    expect(live.items.map((item) => item.href)).toContain("/ophthalmology");
   });
 
   it("names only the practitioner-authored specialties a clinic selected", () => {
@@ -451,25 +473,30 @@ describe("podiatry commercial release candidate", () => {
       "Podiatry Patient Aftercare Software | River Aftercare"
     );
 
-    const held = resolveMarketingSeo({
-      path: "/ophthalmology",
-      origin: "https://riveraftercare.com.au",
-      page: {
-        path: "/ophthalmology",
-        ...marketingPageSeoFields("/ophthalmology"),
-        index: true,
-        follow: true,
-        updatedAt: null,
-      },
-    });
+    const held = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { publiclyMarketed: false },
+      () =>
+        resolveMarketingSeo({
+          path: "/ophthalmology",
+          origin: "https://riveraftercare.com.au",
+          page: {
+            path: "/ophthalmology",
+            ...marketingPageSeoFields("/ophthalmology"),
+            index: true,
+            follow: true,
+            updatedAt: null,
+          },
+        })
+    );
     expect(held.robots.index).toBe(false);
     const urls = buildMarketingSitemap({
       origin: "https://riveraftercare.com.au",
     }).map((entry) => entry.url);
     expect(urls).toContain("https://riveraftercare.com.au/podiatry");
-    expect(urls).not.toContain("https://riveraftercare.com.au/ophthalmology");
+    expect(urls).toContain("https://riveraftercare.com.au/ophthalmology");
     expect(ROBOTS_ALLOW_PUBLIC).toContain("/podiatry");
-    expect(ROBOTS_ALLOW_PUBLIC).not.toContain("/ophthalmology");
+    expect(ROBOTS_ALLOW_PUBLIC).toContain("/ophthalmology");
     expect(ROBOTS_DISALLOW_INTERNAL).toEqual(
       expect.arrayContaining(["/login", "/register", "/_sites", "/operator"])
     );
@@ -478,12 +505,12 @@ describe("podiatry commercial release candidate", () => {
       origin: "https://riveraftercare.com.au",
     });
     expect(llms).toContain("https://riveraftercare.com.au/podiatry");
-    expect(llms).not.toContain("https://riveraftercare.com.au/ophthalmology");
+    expect(llms).toContain("https://riveraftercare.com.au/ophthalmology");
 
     restoreEnv("NODE_ENV", "production");
     process.env.RIVER_MARKETING_SPECIALTY_PREVIEW = "1";
     expect(marketingSpecialtyPreviewEnabled()).toBe(false);
-    expect(isPubliclyServedMarketingPath("/ophthalmology")).toBe(false);
+    expect(isPubliclyServedMarketingPath("/ophthalmology")).toBe(true);
   });
 
   it("uses View plans and See how it works when registration is enabled", () => {

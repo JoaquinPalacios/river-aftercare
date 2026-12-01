@@ -61,6 +61,8 @@ Once the migration is recorded in production, a later Production build of a SHA 
 
 ## Notes for later implementation
 
-Public pages, grouped navigation, and operator SEO rows for the new paths are implemented and stay unpublished while `publiclyMarketed` is false. The release gate is `isPubliclyServedMarketingPath()`, applied before resolved indexing. `/specialty-preview` is a non-production inspection route. A production build returns HTTP 404 for it, and for each unpublished specialty path, even if `RIVER_MARKETING_SPECIALTY_PREVIEW=1` is set. The Clinics hub keeps its four-specialty wording only for the original four public paths. See [PRACTICE-SPECIALTY-EXPANSION.md](../product/PRACTICE-SPECIALTY-EXPANSION.md).
+Public pages, grouped navigation, and operator SEO rows for the new paths are implemented. While `publiclyMarketed` is false, a specialty stays unpublished. The release gate is `isPubliclyServedMarketingPath()`, applied before resolved indexing. `/specialty-preview` is a non-production inspection route. A production build returns HTTP 404 for it, and for each unpublished specialty path, even if `RIVER_MARKETING_SPECIALTY_PREVIEW=1` is set. The Clinics hub keeps its four-specialty wording only for the original four public paths. See [PRACTICE-SPECIALTY-EXPANSION.md](../product/PRACTICE-SPECIALTY-EXPANSION.md).
+
+Later commercial activations, recorded in that expansion note and not in this 29 November 2026 decision, set both flags for Oral surgery, Podiatry, Dermatology, and Ophthalmology. The Ophthalmology activation is a release candidate. Its production deployment is still pending owner review and merge. The two flags stay independent. This decision is not rewritten.
 
 Clinical templates are a separate change. Do not copy Dental or Cosmetic instructions into another specialty. Oral surgery may later reference a Dental template only with its clinical context intact. Do not assign templates to existing clinics automatically.

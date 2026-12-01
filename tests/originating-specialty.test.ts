@@ -20,6 +20,7 @@ import {
   trackRegistrationSource,
   trackSpecialtyInterest,
 } from "@/lib/telemetry/commercial-analytics";
+import { withServiceCategoryFlags } from "./helpers/service-category-flag-fixture";
 
 const tracked = vi.mocked(track);
 
@@ -30,7 +31,7 @@ describe("originating specialty attribution", () => {
     localStorage.clear();
   });
 
-  it("accepts the seven public specialties and discards the unreleased one", () => {
+  it("accepts the eight public specialties and discards an invalid slug", () => {
     expect(parseOriginatingSpecialty(" dental ")).toBe("dental");
     expect(parseOriginatingSpecialty("PHYSIOTHERAPY")).toBe("physiotherapy");
     expect(parseOriginatingSpecialty("chiropractic")).toBe("chiropractic");
@@ -40,9 +41,24 @@ describe("originating specialty attribution", () => {
     expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
     expect(parseOriginatingSpecialty("dermatology")).toBe("dermatology");
     expect(parseOriginatingSpecialty("podiatry")).toBe("podiatry");
-    for (const slug of ["ophthalmology", "dental/../admin", "", null, 4]) {
+    expect(parseOriginatingSpecialty(" ophthalmology ")).toBe("ophthalmology");
+    for (const slug of ["dental/../admin", "not-a-specialty", "", null, 4]) {
       expect(parseOriginatingSpecialty(slug)).toBeNull();
     }
+  });
+
+  it("discards a specialty while its public flag is off", () => {
+    withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { publiclyMarketed: false, commerciallySelectable: false },
+      () => {
+        expect(parseOriginatingSpecialty("ophthalmology")).toBeNull();
+        expect(rememberSpecialtyAcquisition("ophthalmology")).toBeNull();
+        expect(parseOriginatingSpecialty("dental")).toBe("dental");
+      }
+    );
+    expect(parseOriginatingSpecialty("ophthalmology")).toBe("ophthalmology");
+    expect(tracked).not.toHaveBeenCalled();
   });
 
   it("replaces the tab value when a later public specialty CTA is used", () => {
@@ -65,10 +81,10 @@ describe("originating specialty attribution", () => {
     });
   });
 
-  it("does not store or emit an unreleased specialty", () => {
+  it("does not store or emit an invalid specialty", () => {
     storeOriginatingSpecialty("dental", 1_700_000_000_000);
     const stored = sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY);
-    expect(rememberSpecialtyAcquisition("ophthalmology")).toBeNull();
+    expect(rememberSpecialtyAcquisition("not-a-specialty")).toBeNull();
     expect(sessionStorage.getItem(ORIGINATING_SPECIALTY_STORAGE_KEY)).toBe(
       stored
     );
@@ -154,8 +170,9 @@ describe("originating specialty attribution", () => {
     trackRegistrationSource("oral-surgery", "practice", "monthly");
     trackRegistrationSource("podiatry", "essential", "monthly");
     trackRegistrationSource("ophthalmology", "essential", "monthly");
+    trackRegistrationSource("not-a-specialty", "essential", "monthly");
     trackRegistrationSource("dental", "group", "monthly");
-    expect(tracked).toHaveBeenCalledTimes(3);
+    expect(tracked).toHaveBeenCalledTimes(4);
     expect(tracked).toHaveBeenNthCalledWith(
       1,
       "Registration submission source",
@@ -179,6 +196,15 @@ describe("originating specialty attribution", () => {
       "Registration submission source",
       {
         specialty: "podiatry",
+        plan: "essential",
+        interval: "monthly",
+      }
+    );
+    expect(tracked).toHaveBeenNthCalledWith(
+      4,
+      "Registration submission source",
+      {
+        specialty: "ophthalmology",
         plan: "essential",
         interval: "monthly",
       }

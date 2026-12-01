@@ -39,7 +39,9 @@ export function buildLlmsTxt(input: {
   const hubUrl = marketingCanonicalUrl(CLINIC_HUB_PATH, input.origin);
   const verticals = [
     `- [Clinics overview](${hubUrl}) — ${HUB_LLMS_BLURB}`,
-    ...CLINIC_VERTICAL_NAV.map((item) => {
+    ...CLINIC_VERTICAL_NAV.filter((item) =>
+      isPubliclyServedMarketingPath(item.path)
+    ).map((item) => {
       const url = marketingCanonicalUrl(item.path, input.origin);
       return `- [${item.cardTitle}](${url}) — ${specialtyLlmsBlurb(item.path)}`;
     }),

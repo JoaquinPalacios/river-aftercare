@@ -21,7 +21,7 @@ test.beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true });
 });
 
-test("dermatology is public and the six-specialty layout holds", async ({
+test("dermatology is public and the eight-specialty layout holds", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -71,23 +71,25 @@ test("dermatology is public and the six-specialty layout holds", async ({
   await page.getByRole("link", { name: "View plans" }).first().click();
   await expect(page).toHaveURL(marketingUrl("/pricing"));
 
-  for (const path of ["/ophthalmology", "/specialty-preview"]) {
-    const missing = await page.goto(marketingUrl(path), {
-      waitUntil: "domcontentloaded",
-    });
-    expect(missing?.status()).toBe(404);
-  }
+  const ophthalmology = await page.goto(marketingUrl("/ophthalmology"), {
+    waitUntil: "domcontentloaded",
+  });
+  expect(ophthalmology?.status()).toBe(200);
+  const preview = await page.goto(marketingUrl("/specialty-preview"), {
+    waitUntil: "domcontentloaded",
+  });
+  expect(preview?.status()).toBe(404);
 
   const sitemap = await page.goto(marketingUrl("/sitemap.xml"));
   const sitemapBody = (await sitemap?.text()) ?? "";
   expect(sitemapBody).toContain("/dermatology");
   expect(sitemapBody).toContain("/podiatry");
-  expect(sitemapBody).not.toContain("/ophthalmology");
+  expect(sitemapBody).toContain("/ophthalmology");
   const llms = await page.goto(marketingUrl("/llms.txt"));
   const llmsBody = (await llms?.text()) ?? "";
   expect(llmsBody).toContain("/dermatology");
   expect(llmsBody).toContain("/podiatry");
-  expect(llmsBody).not.toContain("/ophthalmology");
+  expect(llmsBody).toContain("/ophthalmology");
 
   for (const scheme of ["light", "dark"] as const) {
     await showScheme(page, scheme);
@@ -108,7 +110,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
     await expect(panel.getByRole("link", { name: "Podiatry" })).toBeVisible();
     await expect(
       panel.getByRole("link", { name: "Ophthalmology" })
-    ).toHaveCount(0);
+    ).toBeVisible();
     await page.keyboard.press("Tab");
     await panel.screenshot({
       path: `${ARTIFACTS}/nav-desktop-1440-${scheme}.png`,
@@ -193,8 +195,11 @@ test("dermatology is public and the six-specialty layout holds", async ({
         .evaluateAll((nodes) =>
           nodes.map((node) => Math.round(node.getBoundingClientRect().width))
         );
-      expect(widths).toHaveLength(2);
-      expect(Math.abs(widths[0]! - widths[1]!)).toBeLessThanOrEqual(1);
+      expect(widths).toHaveLength(3);
+      const first = widths[0] ?? 0;
+      for (const cardWidth of widths) {
+        expect(Math.abs(cardWidth - first)).toBeLessThanOrEqual(2);
+      }
       await page.keyboard.press("Escape");
     }
   }
@@ -236,7 +241,7 @@ test("dermatology is public and the six-specialty layout holds", async ({
   await expect(page.getByRole("checkbox", { name: "Podiatry" })).toBeVisible();
   await expect(
     page.getByRole("checkbox", { name: "Ophthalmology" })
-  ).toHaveCount(0);
+  ).toBeVisible();
 });
 
 test("dermatology registration reaches billing, an empty library, and a published guide", async ({

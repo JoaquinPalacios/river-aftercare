@@ -13,11 +13,13 @@ export const ORIGINATING_SPECIALTY_FIELD = "originatingSpecialty";
 export const ORIGINATING_SPECIALTY_STORAGE_KEY = "river-originating-specialty";
 export const ORIGINATING_SPECIALTY_TTL_MS = 60 * 60 * 1000;
 
-const PUBLIC_SPECIALTY_SLUGS = new Set(
-  SERVICE_CATEGORY_CATALOGUE.flatMap((item) =>
-    item.publiclyMarketed ? [item.marketingPath.slice(1)] : []
-  )
-);
+function publicSpecialtySlugs(): Set<string> {
+  return new Set(
+    SERVICE_CATEGORY_CATALOGUE.flatMap((item) =>
+      item.publiclyMarketed ? [item.marketingPath.slice(1)] : []
+    )
+  );
+}
 
 type StoredAttribution = {
   slug: string;
@@ -33,7 +35,7 @@ export function parseOriginatingSpecialty(value: unknown): string | null {
     return null;
   }
   const slug = value.trim().toLowerCase();
-  if (!PUBLIC_SPECIALTY_SLUGS.has(slug)) {
+  if (!publicSpecialtySlugs().has(slug)) {
     return null;
   }
   return slug;
