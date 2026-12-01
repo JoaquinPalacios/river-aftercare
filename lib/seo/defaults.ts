@@ -211,7 +211,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/ophthalmology.png",
     index: true,
     follow: true,
-    lastModified: "2026-11-29",
+    lastModified: "2026-12-01",
   },
 };
 

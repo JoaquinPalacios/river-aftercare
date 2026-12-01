@@ -75,6 +75,7 @@ describe("marketing crawl files", () => {
       "http://localhost/podiatry",
       "http://localhost/cosmetic-clinics",
       "http://localhost/dermatology",
+      "http://localhost/ophthalmology",
     ]);
     expect(urls.join(" ")).toContain("/privacy");
     expect(urls.join(" ")).toContain("/terms");
@@ -102,6 +103,7 @@ describe("marketing crawl files", () => {
         "/podiatry",
         "/cosmetic-clinics",
         "/dermatology",
+        "/ophthalmology",
         "/llms.txt",
       ],
       disallow: expect.arrayContaining([

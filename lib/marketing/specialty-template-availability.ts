@@ -5,12 +5,15 @@ import type { ServiceCategory } from "@/lib/aftercare/service-category";
  *
  * This list is explicit. Commercial selection does not imply a canonical
  * template library, and it does not imply the absence of one. Add a specialty
- * here only when that release has no ready-made template.
+ * here only when that release has no ready-made template. Revisit this list
+ * when an approved canonical template becomes available, and remove the
+ * specialty before the product describes that library as ready-made.
  */
 export const PRACTITIONER_AUTHORED_SPECIALTIES = [
   "ORAL_SURGERY",
   "PODIATRY",
   "DERMATOLOGY",
+  "OPHTHALMOLOGY",
 ] as const satisfies readonly ServiceCategory[];
 
 export type PractitionerAuthoredSpecialty =
@@ -37,16 +40,24 @@ export const DERMATOLOGY_EMPTY_LIBRARY =
 export const PODIATRY_EMPTY_LIBRARY =
   "Ready-made podiatry templates are not currently available. Create a custom guide using your practice's own approved instructions.";
 
+export const OPHTHALMOLOGY_TEMPLATE_DISCLOSURE =
+  "Ready-made ophthalmology templates are not currently available. Create and publish digital aftercare guides using your practice's own approved instructions. River Aftercare provides the publishing, branding and sharing tools.";
+
+export const OPHTHALMOLOGY_EMPTY_LIBRARY =
+  "Ready-made ophthalmology templates are not currently available. Create a custom guide using your practice's own approved instructions.";
+
 const TEMPLATE_DISCLOSURE: Record<PractitionerAuthoredSpecialty, string> = {
   ORAL_SURGERY: ORAL_SURGERY_TEMPLATE_DISCLOSURE,
   PODIATRY: PODIATRY_TEMPLATE_DISCLOSURE,
   DERMATOLOGY: DERMATOLOGY_TEMPLATE_DISCLOSURE,
+  OPHTHALMOLOGY: OPHTHALMOLOGY_TEMPLATE_DISCLOSURE,
 };
 
 const EMPTY_LIBRARY: Record<PractitionerAuthoredSpecialty, string> = {
   ORAL_SURGERY: ORAL_SURGERY_EMPTY_LIBRARY,
   PODIATRY: PODIATRY_EMPTY_LIBRARY,
   DERMATOLOGY: DERMATOLOGY_EMPTY_LIBRARY,
+  OPHTHALMOLOGY: OPHTHALMOLOGY_EMPTY_LIBRARY,
 };
 
 export function isPractitionerAuthoredSpecialty(

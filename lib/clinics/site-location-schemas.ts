@@ -2,7 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 
-import { COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES } from "@/lib/aftercare/service-category";
+import {
+  COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES,
+  isCommerciallySelectableServiceCategory,
+} from "@/lib/aftercare/service-category";
 import { isValidCareGuideSlug } from "@/lib/aftercare/slug";
 import { toSafeHttpHref, toTelHref } from "@/lib/aftercare/safe-href";
 import { INSTRUCTION_TERMINOLOGY } from "@/lib/aftercare/instruction-terminology";
@@ -104,6 +107,12 @@ export const siteSlugSchema = z
     }
   );
 
+const selectableServiceCategorySchema = z
+  .enum(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES)
+  .refine((value) => isCommerciallySelectableServiceCategory(value), {
+    message: "Choose only supported service categories.",
+  });
+
 export const createSiteSchema = z.object({
   siteName: z.string().trim().min(1, "Enter a site name.").max(80),
   siteSlug: siteSlugSchema,
@@ -125,7 +134,7 @@ export const createSiteSchema = z.object({
   bookingUrl: httpUrl("Booking URL must use http or https."),
   emergencyInstructions: optionalText(2000),
   serviceCategories: z
-    .array(z.enum(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES))
+    .array(selectableServiceCategorySchema)
     .optional()
     .transform((value) => [...new Set(value ?? [])]),
 });
@@ -134,7 +143,7 @@ export type CreateSiteInput = z.infer<typeof createSiteSchema>;
 
 export const siteServiceCategoriesSchema = z.object({
   serviceCategories: z
-    .array(z.enum(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES))
+    .array(selectableServiceCategorySchema)
     .transform((value) => [...new Set(value)]),
 });
 

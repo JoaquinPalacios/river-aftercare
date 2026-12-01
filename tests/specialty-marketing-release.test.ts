@@ -24,6 +24,7 @@ import {
 import { buildLlmsTxt } from "@/lib/seo/llms-txt";
 import { resolveMarketingSeo } from "@/lib/seo/resolve-marketing-seo";
 import { buildMarketingSitemap } from "@/lib/seo/sitemap";
+import { withServiceCategoryFlags } from "./helpers/service-category-flag-fixture";
 
 const NEW_LANDINGS = [
   "/oral-surgery",
@@ -31,8 +32,6 @@ const NEW_LANDINGS = [
   "/dermatology",
   "/ophthalmology",
 ] as const;
-
-const UNRELEASED = ["/ophthalmology"] as const;
 
 const RELEASED = [
   "DENTAL",
@@ -42,17 +41,18 @@ const RELEASED = [
   "PODIATRY",
   "COSMETIC_AESTHETIC",
   "DERMATOLOGY",
+  "OPHTHALMOLOGY",
 ] as const;
 
 describe("specialty marketing release gate", () => {
-  it("markets seven specialties and keeps ophthalmology unreleased", () => {
+  it("markets all eight specialties", () => {
     expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...RELEASED]);
     expect(CLINIC_VERTICAL_PATHS).toContain("/oral-surgery");
-    for (const path of UNRELEASED) {
-      expect(CLINIC_VERTICAL_PATHS).not.toContain(path);
-      expect(VERTICAL_LANDINGS[path].hero.h1.length).toBeGreaterThan(10);
-    }
+    expect(CLINIC_VERTICAL_PATHS).toContain("/ophthalmology");
+    expect(VERTICAL_LANDINGS["/ophthalmology"].hero.h1.length).toBeGreaterThan(
+      10
+    );
     expect(
       new Set(NEW_LANDINGS.map((path) => VERTICAL_LANDINGS[path].hero.h1)).size
     ).toBe(4);
@@ -74,7 +74,7 @@ describe("specialty marketing release gate", () => {
     ).toEqual([
       ["Dental", "Oral surgery"],
       ["Physiotherapy", "Chiropractic", "Podiatry"],
-      ["Cosmetic & aesthetic", "Dermatology"],
+      ["Cosmetic & aesthetic", "Dermatology", "Ophthalmology"],
     ]);
     expect(directory.items.map((item) => item.href)).toEqual([
       ...CLINIC_VERTICAL_PATHS,
@@ -85,7 +85,7 @@ describe("specialty marketing release gate", () => {
     expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).toContain(
       "Podiatry"
     );
-    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).not.toContain(
+    expect(CLINIC_VERTICAL_NAV.map((item) => item.navLabel)).toContain(
       "Ophthalmology"
     );
   });
@@ -138,16 +138,21 @@ describe("specialty marketing release gate", () => {
     expect(directory.items.map((item) => item.href)).toContain(
       "/ophthalmology"
     );
-    const registration = validateRegistrationInput({
-      email: "ophthalmology-gate@example.test",
-      password: "registration-secret-1",
-      ownerName: "River Owner",
-      practiceName: "Harbour Eye Clinic",
-      slug: "harbour-eye",
-      serviceCategories: ["OPHTHALMOLOGY"],
-      commercialPlan: "ESSENTIAL",
-      billingInterval: "MONTHLY",
-    });
+    const registration = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { commerciallySelectable: false, publiclyMarketed: true },
+      () =>
+        validateRegistrationInput({
+          email: "ophthalmology-gate@example.test",
+          password: "registration-secret-1",
+          ownerName: "River Owner",
+          practiceName: "Harbour Eye Clinic",
+          slug: "harbour-eye",
+          serviceCategories: ["OPHTHALMOLOGY"],
+          commercialPlan: "ESSENTIAL",
+          billingInterval: "MONTHLY",
+        })
+    );
     expect(registration).toEqual({
       ok: false,
       error: {
@@ -241,63 +246,90 @@ describe("specialty marketing release gate", () => {
       "https://riveraftercare.com.au/oral-surgery"
     );
 
-    const held = resolveMarketingSeo({
+    const published = resolveMarketingSeo({
       path: "/ophthalmology",
       origin: "https://riveraftercare.com.au",
-      page: {
-        path: "/ophthalmology",
-        ...marketingPageSeoFields("/ophthalmology"),
-        index: true,
-        follow: true,
-        updatedAt: null,
-      },
     });
+    expect(published.robots.index).toBe(true);
+
+    const held = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { publiclyMarketed: false, commerciallySelectable: false },
+      () =>
+        resolveMarketingSeo({
+          path: "/ophthalmology",
+          origin: "https://riveraftercare.com.au",
+          page: {
+            path: "/ophthalmology",
+            ...marketingPageSeoFields("/ophthalmology"),
+            index: true,
+            follow: true,
+            updatedAt: null,
+          },
+        })
+    );
     expect(held.robots.index).toBe(false);
 
-    const urls = buildMarketingSitemap({
-      origin: "https://riveraftercare.com.au",
-      paths: ["/", "/oral-surgery", "/dental", "/podiatry", "/ophthalmology"],
-      pages: [
-        {
-          path: "/oral-surgery",
-          ...marketingPageSeoFields("/oral-surgery"),
-          index: false,
-          follow: true,
-          updatedAt: null,
-        },
-        {
-          path: "/podiatry",
-          ...marketingPageSeoFields("/podiatry"),
-          index: true,
-          follow: true,
-          updatedAt: null,
-        },
-        {
-          path: "/ophthalmology",
-          ...marketingPageSeoFields("/ophthalmology"),
-          index: true,
-          follow: true,
-          updatedAt: null,
-        },
-      ],
-    }).map((entry) => entry.url);
+    const urls = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { publiclyMarketed: false, commerciallySelectable: false },
+      () =>
+        buildMarketingSitemap({
+          origin: "https://riveraftercare.com.au",
+          paths: [
+            "/",
+            "/oral-surgery",
+            "/dental",
+            "/podiatry",
+            "/ophthalmology",
+          ],
+          pages: [
+            {
+              path: "/oral-surgery",
+              ...marketingPageSeoFields("/oral-surgery"),
+              index: false,
+              follow: true,
+              updatedAt: null,
+            },
+            {
+              path: "/podiatry",
+              ...marketingPageSeoFields("/podiatry"),
+              index: true,
+              follow: true,
+              updatedAt: null,
+            },
+            {
+              path: "/ophthalmology",
+              ...marketingPageSeoFields("/ophthalmology"),
+              index: true,
+              follow: true,
+              updatedAt: null,
+            },
+          ],
+        }).map((entry) => entry.url)
+    );
     expect(urls).toEqual([
       "https://riveraftercare.com.au/",
       "https://riveraftercare.com.au/dental",
       "https://riveraftercare.com.au/podiatry",
     ]);
 
-    const llms = buildLlmsTxt({
-      identity: DEFAULT_PLATFORM_SEO,
-      origin: "https://riveraftercare.com.au",
-      publishedPaths: [
-        "/",
-        "/dental",
-        "/oral-surgery",
-        "/podiatry",
-        "/ophthalmology",
-      ],
-    });
+    const llms = withServiceCategoryFlags(
+      "OPHTHALMOLOGY",
+      { publiclyMarketed: false },
+      () =>
+        buildLlmsTxt({
+          identity: DEFAULT_PLATFORM_SEO,
+          origin: "https://riveraftercare.com.au",
+          publishedPaths: [
+            "/",
+            "/dental",
+            "/oral-surgery",
+            "/podiatry",
+            "/ophthalmology",
+          ],
+        })
+    );
     expect(llms).toContain("/dental");
     expect(llms).toContain("/oral-surgery");
     expect(llms).toContain("/podiatry");

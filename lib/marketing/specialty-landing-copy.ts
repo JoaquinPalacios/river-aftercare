@@ -5,6 +5,7 @@ import {
 } from "@/lib/marketing/oral-surgery-availability";
 import {
   DERMATOLOGY_TEMPLATE_DISCLOSURE,
+  OPHTHALMOLOGY_TEMPLATE_DISCLOSURE,
   PODIATRY_TEMPLATE_DISCLOSURE,
 } from "@/lib/marketing/specialty-template-availability";
 import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
@@ -580,7 +581,7 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
   },
   solution: {
     h2: "A single page for the recovery guidance you approve",
-    body: `${PRODUCT_NAME} publishes the post-procedure instructions your ophthalmology practice approves. Patients and carers reopen that page from a link or QR code. It uses the same clear type and spacing as other ${PRODUCT_NAME} patient pages. It does not add a separate large-print product or medication schedule.`,
+    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} publishes the post-procedure instructions your ophthalmology practice approves. Patients and carers reopen that page from a link or QR code. It uses the same clear type and spacing as other ${PRODUCT_NAME} patient pages. It does not add a separate large-print product or medication schedule.`,
     benefits: [
       {
         title: "One page to return to",
@@ -611,14 +612,14 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
       "the clinic phone number and other contact details",
     ],
     boundary: `${PRODUCT_NAME} does not schedule eye drops, send medication reminders, monitor recovery, or give patient-specific treatment advice. Those instructions, if you want them written down, are authored by your practice.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} Ophthalmology template availability is confirmed during onboarding. If no suitable template is available, your practice can publish its own approved guidance within its plan.`,
+    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${OPHTHALMOLOGY_TEMPLATE_DISCLOSURE}`,
   },
   workflow: {
     h2: "From the consultation to a page that can be opened again",
     steps: [
       {
         title: "Prepare the guidance",
-        body: `Use an available ${PRODUCT_NAME} template, or the recovery instructions your practice already gives.`,
+        body: "Start from the recovery instructions your ophthalmology practice has already approved.",
       },
       {
         title: "Adapt it to the clinic",
@@ -678,9 +679,8 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
         answer: `No. Patient pages use ${PRODUCT_NAME}'s existing type, spacing and contrast, including Light, Dark and System presentation. This is not a separate accessibility product, and it has not been certified for low vision.`,
       },
       {
-        question: "Are ophthalmology templates already available?",
-        answer:
-          "Template availability is confirmed during onboarding. This page does not mean a cataract, eyelid or other guide is already published.",
+        question: "Are ready-made ophthalmology templates available?",
+        answer: `No. ${OPHTHALMOLOGY_TEMPLATE_DISCLOSURE}`,
       },
       {
         question: `Does ${PRODUCT_NAME} replace our practice software or clinical record?`,

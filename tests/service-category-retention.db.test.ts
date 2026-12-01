@@ -1,9 +1,10 @@
 import "dotenv/config";
 
 import { GuideRevisionStatus, type PrismaClient } from "@prisma/client";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { uniqueServiceCategories } from "@/lib/aftercare/service-category";
+import { applyServiceCategoryFlags } from "./helpers/service-category-flag-fixture";
 import { countAppendedSpecialtyUsage } from "@/lib/aftercare/specialty-release-usage";
 import { DUMMY_PASSWORD_HASH } from "@/lib/auth/password";
 import { createCustomPracticeGuide } from "@/lib/clinic-portal/create-practice-guide";
@@ -41,6 +42,17 @@ function deferred() {
 describeDb(
   "persisted specialties survive a commercial-selection change",
   () => {
+    let restoreFlags = () => undefined as void;
+    beforeEach(() => {
+      restoreFlags = applyServiceCategoryFlags("OPHTHALMOLOGY", {
+        commerciallySelectable: false,
+        publiclyMarketed: false,
+      });
+    });
+    afterEach(() => {
+      restoreFlags();
+    });
+
     let prisma: PrismaClient | null = null;
 
     function db(): PrismaClient {

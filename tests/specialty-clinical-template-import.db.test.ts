@@ -16,6 +16,7 @@ import {
   assignPrimarySiteServiceCategories,
 } from "@/lib/clinics/site-service-categories";
 import { getPrisma } from "@/lib/prisma";
+import { withServiceCategoryFlagsAsync } from "./helpers/service-category-flag-fixture";
 
 const hasDatabase = Boolean(process.env.DATABASE_URL?.trim());
 const describeDb = hasDatabase ? describe : describe.skip;
@@ -125,9 +126,17 @@ describeDb("specialty candidate draft import", () => {
       },
     });
     await ensurePrimarySiteForClinic(prisma, CLINIC_ID);
-    await expect(
-      assignPrimarySiteServiceCategories(prisma, CLINIC_ID, ["OPHTHALMOLOGY"])
-    ).rejects.toThrow(SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE);
+    await withServiceCategoryFlagsAsync(
+      "OPHTHALMOLOGY",
+      { commerciallySelectable: false },
+      async () => {
+        await expect(
+          assignPrimarySiteServiceCategories(prisma, CLINIC_ID, [
+            "OPHTHALMOLOGY",
+          ])
+        ).rejects.toThrow(SITE_SERVICE_CATEGORY_UNSUPPORTED_MESSAGE);
+      }
+    );
     await assignPrimarySiteServiceCategories(prisma, CLINIC_ID, [
       "ORAL_SURGERY",
     ]);

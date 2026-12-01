@@ -80,8 +80,6 @@ const CANDIDATES = [
   },
 ] as const;
 
-const UNRELEASED = ["OPHTHALMOLOGY"] as const;
-
 const PLACEHOLDER = "Practitioner review placeholder.";
 const DOSE = /\b\d+(?:\.\d+)?\s*mg\b/i;
 const COPIED_REGIMEN =
@@ -256,26 +254,25 @@ describe("specialty clinical template candidates", () => {
     }
   });
 
-  it("does not seed or auto-import candidates, and keeps unreleased specialties off", () => {
+  it("does not seed or auto-import candidates, and keeps every specialty commercially on", () => {
     const seed = readFileSync(path.join(ROOT, "prisma/seed.mjs"), "utf8");
     const packageJson = readFileSync(path.join(ROOT, "package.json"), "utf8");
     for (const candidate of CANDIDATES) {
       expect(seed).not.toContain(candidate.slug);
     }
     expect(packageJson).not.toContain("content/canonical-templates");
-    for (const id of ["ORAL_SURGERY", "PODIATRY", "DERMATOLOGY"] as const) {
+    for (const id of [
+      "ORAL_SURGERY",
+      "PODIATRY",
+      "DERMATOLOGY",
+      "OPHTHALMOLOGY",
+    ] as const) {
       const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
       expect(entry).toMatchObject({
         commerciallySelectable: true,
         publiclyMarketed: true,
       });
       expect(isPubliclyServedMarketingPath(entry!.marketingPath)).toBe(true);
-    }
-    for (const id of UNRELEASED) {
-      const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
-      expect(entry?.commerciallySelectable).toBe(false);
-      expect(entry?.publiclyMarketed).toBe(false);
-      expect(isPubliclyServedMarketingPath(entry!.marketingPath)).toBe(false);
     }
   });
 

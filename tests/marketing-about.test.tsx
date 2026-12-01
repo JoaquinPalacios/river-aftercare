@@ -78,6 +78,7 @@ describe("marketing about page", () => {
     expect(html).toContain('href="/cosmetic-clinics"');
     expect(html).toContain('href="/dermatology"');
     expect(html).toContain('href="/podiatry"');
+    expect(html).toContain('href="/ophthalmology"');
     expect(html).toContain("Other appropriate allied health");
     expect(html).toContain("Publishing &amp; content-management technology");
     expect(html).toContain("Approves and owns clinical instructions");

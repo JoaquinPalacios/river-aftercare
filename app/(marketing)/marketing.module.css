@@ -827,9 +827,7 @@ html[data-theme-mode="dark"] .wordmarkName {
     100dvh - var(--mk-header-height) - 1rem - env(safe-area-inset-bottom, 0px)
   );
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--mk-brand) 16%, var(--mk-card-line));
   border-radius: 1.05rem;
   background: light-dark(
@@ -874,6 +872,8 @@ html[data-theme-mode="dark"] .wordmarkName {
   padding: 0.05rem 0 0.15rem;
   list-style: none;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .navMenuGroup {
@@ -924,10 +924,8 @@ html[data-theme-mode="dark"] .wordmarkName {
 
 .navMenuMeta {
   display: grid;
+  flex-shrink: 0;
   gap: 0.12rem;
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
   margin: 0.15rem 0 0;
   padding: 0.45rem 0.15rem 0.1rem;
   border-top: 1px solid var(--mk-line);

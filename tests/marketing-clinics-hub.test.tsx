@@ -78,6 +78,8 @@ describe("clinics overview hub", () => {
     expect(html).toContain('href="/dermatology"');
     expect(html).toContain("Podiatry practices");
     expect(html).toContain('href="/podiatry"');
+    expect(html).toContain("Ophthalmology practices");
+    expect(html).toContain('href="/ophthalmology"');
     expect(html).toContain('href="/dental"');
     expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain('href="/physiotherapy"');
