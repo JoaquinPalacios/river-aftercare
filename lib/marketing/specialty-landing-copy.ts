@@ -3,6 +3,7 @@ import {
   ORAL_SURGERY_POSITIONING,
   ORAL_SURGERY_TEMPLATE_DISCLOSURE,
 } from "@/lib/marketing/oral-surgery-availability";
+import { DERMATOLOGY_TEMPLATE_DISCLOSURE } from "@/lib/marketing/specialty-template-availability";
 import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 
@@ -436,14 +437,14 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
       "practice contact details and when to call",
     ],
     boundary: `${PRODUCT_NAME} does not diagnose skin conditions, recommend treatment, or assess a wound from a photo. Cosmetic and aesthetic aftercare has its own page and is not this one.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} Dermatology template availability is confirmed during onboarding. If no suitable template is available, your practice can publish its own approved instructions within its plan.`,
+    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${DERMATOLOGY_TEMPLATE_DISCLOSURE} This is separate from cosmetic treatment aftercare.`,
   },
   workflow: {
     h2: "From clinic-approved instructions to a page patients can revisit",
     steps: [
       {
         title: "Prepare the guidance",
-        body: `Use an available ${PRODUCT_NAME} template, or the procedure instructions your dermatology practice already gives.`,
+        body: "Start from the procedure instructions your dermatology practice has already approved.",
       },
       {
         title: "Adapt it to the practice",
@@ -504,9 +505,8 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
         answer: `No. ${PRODUCT_NAME} publishes written instructions. It does not diagnose, recommend treatment, or assess a wound remotely.`,
       },
       {
-        question: "Are dermatology templates already available?",
-        answer:
-          "Template availability is confirmed during onboarding. Nothing on this page means a biopsy, excision or other guide is already published for patients.",
+        question: "Are ready-made dermatology templates available?",
+        answer: `No. ${DERMATOLOGY_TEMPLATE_DISCLOSURE}`,
       },
       {
         question: `Does ${PRODUCT_NAME} replace our practice software or record?`,

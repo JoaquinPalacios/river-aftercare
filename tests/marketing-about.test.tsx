@@ -72,9 +72,11 @@ describe("marketing about page", () => {
     expect(html).toContain("Request a demo");
     expect(html).toContain("View pricing");
     expect(html).toContain('href="/dental"');
+    expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain('href="/physiotherapy"');
     expect(html).toContain('href="/chiropractic"');
     expect(html).toContain('href="/cosmetic-clinics"');
+    expect(html).toContain('href="/dermatology"');
     expect(html).toContain("Other appropriate allied health");
     expect(html).toContain("Publishing &amp; content-management technology");
     expect(html).toContain("Approves and owns clinical instructions");
@@ -100,9 +102,11 @@ describe("marketing about page", () => {
     expect(html).toContain("aboutClinicLink");
     expect(html).toContain("aboutClinicMuted");
     expect(html).toContain('data-vertical="dental"');
+    expect(html).toContain('data-vertical="oral-surgery"');
     expect(html).toContain('data-vertical="physiotherapy"');
     expect(html).toContain('data-vertical="chiropractic"');
     expect(html).toContain('data-vertical="cosmetic"');
+    expect(html).toContain('data-vertical="dermatology"');
     expect(html).toContain("Other appropriate allied health");
     expect(html).toMatch(
       /<span[^>]*aboutClinicMuted[^>]*>\s*Other appropriate allied health\s*<\/span>/

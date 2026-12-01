@@ -80,7 +80,7 @@ const CANDIDATES = [
   },
 ] as const;
 
-const UNRELEASED = ["PODIATRY", "DERMATOLOGY", "OPHTHALMOLOGY"] as const;
+const UNRELEASED = ["PODIATRY", "OPHTHALMOLOGY"] as const;
 
 const PLACEHOLDER = "Practitioner review placeholder.";
 const DOSE = /\b\d+(?:\.\d+)?\s*mg\b/i;
@@ -263,14 +263,14 @@ describe("specialty clinical template candidates", () => {
       expect(seed).not.toContain(candidate.slug);
     }
     expect(packageJson).not.toContain("content/canonical-templates");
-    const oral = SERVICE_CATEGORY_CATALOGUE.find(
-      (item) => item.id === "ORAL_SURGERY"
-    );
-    expect(oral).toMatchObject({
-      commerciallySelectable: true,
-      publiclyMarketed: true,
-    });
-    expect(isPubliclyServedMarketingPath(oral!.marketingPath)).toBe(true);
+    for (const id of ["ORAL_SURGERY", "DERMATOLOGY"] as const) {
+      const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
+      expect(entry).toMatchObject({
+        commerciallySelectable: true,
+        publiclyMarketed: true,
+      });
+      expect(isPubliclyServedMarketingPath(entry!.marketingPath)).toBe(true);
+    }
     for (const id of UNRELEASED) {
       const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
       expect(entry?.commerciallySelectable).toBe(false);

@@ -90,6 +90,12 @@ test.describe("clinics overview hub", () => {
       page.getByRole("link", { name: /Explore cosmetic & aesthetic aftercare/ })
     ).toHaveAttribute("href", "/cosmetic-clinics");
     await expect(
+      page.getByRole("link", { name: /Explore dermatology aftercare/ })
+    ).toHaveAttribute("href", "/dermatology");
+    await expect(
+      page.getByRole("link", { name: /Explore podiatry aftercare/ })
+    ).toHaveCount(0);
+    await expect(
       page.getByRole("heading", {
         name: "What stays consistent across every clinic",
       })

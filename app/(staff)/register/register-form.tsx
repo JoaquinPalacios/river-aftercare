@@ -29,7 +29,10 @@ import {
   registrationSlugPolicyMessage,
 } from "@/lib/auth/registration-copy";
 import { CONTACT_HONEYPOT_FIELD } from "@/lib/marketing/contact-fields";
-import { ORAL_SURGERY_TEMPLATE_DISCLOSURE } from "@/lib/marketing/oral-surgery-availability";
+import {
+  practitionerAuthoredSelection,
+  templateAvailabilityDisclosure,
+} from "@/lib/marketing/specialty-template-availability";
 import {
   formatAudInclGst,
   PLAN_PRICES,
@@ -462,14 +465,18 @@ export function RegisterForm({
           <span>{priceLabel(selectedAmount)}</span>
           <span className="staffRegistrationCadence">{selectedCadence}</span>
         </p>
-        {categories.includes("ORAL_SURGERY") ? (
+        {practitionerAuthoredSelection(categories).map((category) => (
           <p
+            key={category}
             className="staffRegistrationDisclosure"
-            data-oral-surgery-templates="unavailable"
+            data-template-disclosure={category}
+            {...(category === "ORAL_SURGERY"
+              ? { "data-oral-surgery-templates": "unavailable" }
+              : {})}
           >
-            {ORAL_SURGERY_TEMPLATE_DISCLOSURE}
+            {templateAvailabilityDisclosure(category)}
           </p>
-        ) : null}
+        ))}
         <p className="staffRegistrationDisclosure">
           {PUBLIC_TRIAL_SELECTION_NOTE}
         </p>

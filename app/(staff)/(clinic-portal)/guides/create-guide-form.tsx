@@ -23,7 +23,10 @@ import {
   serviceCategoryLabel,
   type ServiceCategory,
 } from "@/lib/aftercare/service-category";
-import { ORAL_SURGERY_EMPTY_LIBRARY } from "@/lib/marketing/oral-surgery-availability";
+import {
+  emptyLibraryNotice,
+  practitionerAuthoredLibraryDetail,
+} from "@/lib/marketing/specialty-template-availability";
 
 const initialState: GuideActionState = {};
 
@@ -127,10 +130,8 @@ export function CreateGuideForm({
           <p className="mt-4 text-sm text-staff-muted">
             {isDemoTenant
               ? "No sample template is available for this demo. Create a custom guide. This demo writes that content."
-              : serviceCategories.length === 1 &&
-                  serviceCategories[0] === "ORAL_SURGERY"
-                ? ORAL_SURGERY_EMPTY_LIBRARY
-                : "No published template is available for this practice. Create a custom guide. Your practice writes that content."}
+              : (practitionerAuthoredLibraryDetail(serviceCategories) ??
+                "No published template is available for this practice. Create a custom guide. Your practice writes that content.")}
           </p>
         ) : (
           <>
@@ -167,7 +168,23 @@ export function CreateGuideForm({
                   (template) => template.serviceCategory === category
                 );
                 if (group.length === 0) {
-                  return null;
+                  const notice = emptyLibraryNotice(category);
+                  if (!notice) {
+                    return null;
+                  }
+                  return (
+                    <div key={category} className="mt-4">
+                      <h3 className="text-sm font-semibold">
+                        {SERVICE_CATEGORY_LABELS[category]}
+                      </h3>
+                      <p
+                        className="mt-1 text-sm text-staff-muted"
+                        data-empty-category={category}
+                      >
+                        {notice}
+                      </p>
+                    </div>
+                  );
                 }
                 return (
                   <div key={category} className="mt-4">
@@ -191,6 +208,11 @@ export function CreateGuideForm({
                 pendingTemplateId={pendingTemplateId}
                 onSubmit={startTemplateCreate}
                 error={templateState.error}
+                emptyMessage={
+                  categoryFilter === "ALL"
+                    ? undefined
+                    : (emptyLibraryNotice(categoryFilter) ?? undefined)
+                }
               />
             )}
           </>
@@ -366,17 +388,19 @@ function TemplateList({
   pendingTemplateId,
   onSubmit,
   error,
+  emptyMessage,
 }: {
   templates: CanonicalGuideTemplateOption[];
   action: (payload: FormData) => void;
   pendingTemplateId: string | null;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   error?: string;
+  emptyMessage?: string;
 }) {
   if (templates.length === 0) {
     return (
       <p className="mt-4 text-sm text-staff-muted">
-        No templates in this service.
+        {emptyMessage ?? "No templates in this service."}
       </p>
     );
   }

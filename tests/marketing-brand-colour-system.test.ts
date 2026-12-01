@@ -124,6 +124,7 @@ describe("marketing brand colour hierarchy", () => {
       "physiotherapy",
       "chiropractic",
       "cosmetic",
+      "dermatology",
     ]);
 
     expect(styles).toContain('data-vertical="dental"');

@@ -74,6 +74,8 @@ describe("clinics overview hub", () => {
     expect(html).toContain("Physiotherapy clinics");
     expect(html).toContain("Chiropractic practices");
     expect(html).toContain("Cosmetic &amp; aesthetic clinics");
+    expect(html).toContain("Dermatology practices");
+    expect(html).toContain('href="/dermatology"');
     expect(html).toContain('href="/dental"');
     expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain('href="/physiotherapy"');
@@ -87,6 +89,7 @@ describe("clinics overview hub", () => {
     expect(html).toContain("Explore physiotherapy aftercare");
     expect(html).toContain("Explore chiropractic aftercare");
     expect(html).toContain("Explore cosmetic &amp; aesthetic aftercare");
+    expect(html).toContain("Explore dermatology aftercare");
     expect(html).toContain("What stays consistent across every clinic");
     expect(html).toContain("Shared foundation");
     expect(html).toContain("headingBlock");

@@ -186,6 +186,18 @@ describe("registration routes", () => {
     await expect(held.json()).resolves.toMatchObject({
       originatingSpecialty: "oral-surgery",
     });
+
+    requestRegistrationVerification.mockClear();
+    const dermatology = await register(
+      formRequest("/api/auth/register", {
+        ...validFields,
+        originatingSpecialty: "dermatology",
+      })
+    );
+    expect(dermatology.status).toBe(200);
+    await expect(dermatology.json()).resolves.toMatchObject({
+      originatingSpecialty: "dermatology",
+    });
     expect(requestRegistrationVerification).toHaveBeenCalledOnce();
 
     requestRegistrationVerification.mockClear();

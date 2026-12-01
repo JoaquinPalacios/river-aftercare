@@ -37,6 +37,7 @@ export const ROBOTS_ALLOW_PUBLIC = [
   "/physiotherapy",
   "/chiropractic",
   "/cosmetic-clinics",
+  "/dermatology",
   "/llms.txt",
 ] as const;
 

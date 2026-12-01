@@ -30,7 +30,7 @@ describe("originating specialty attribution", () => {
     localStorage.clear();
   });
 
-  it("accepts the five public specialties and discards the unreleased ones", () => {
+  it("accepts the six public specialties and discards the unreleased ones", () => {
     expect(parseOriginatingSpecialty(" dental ")).toBe("dental");
     expect(parseOriginatingSpecialty("PHYSIOTHERAPY")).toBe("physiotherapy");
     expect(parseOriginatingSpecialty("chiropractic")).toBe("chiropractic");
@@ -38,9 +38,9 @@ describe("originating specialty attribution", () => {
       "cosmetic-clinics"
     );
     expect(parseOriginatingSpecialty("oral-surgery")).toBe("oral-surgery");
+    expect(parseOriginatingSpecialty("dermatology")).toBe("dermatology");
     for (const slug of [
       "podiatry",
-      "dermatology",
       "ophthalmology",
       "dental/../admin",
       "",

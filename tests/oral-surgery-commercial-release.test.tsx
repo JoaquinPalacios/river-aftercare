@@ -54,6 +54,8 @@ const FIVE = [
   "COSMETIC_AESTHETIC",
 ] as const;
 
+const SIX = [...FIVE, "DERMATOLOGY"] as const;
+
 function catalogueWith(
   id: "ORAL_SURGERY",
   flags: { commerciallySelectable: boolean; publiclyMarketed: boolean }
@@ -97,15 +99,15 @@ describe("oral surgery commercial release candidate", () => {
   });
 
   it("enables oral surgery and keeps the other release safeguards in place", () => {
-    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...FIVE]);
-    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...FIVE]);
+    expect(COMMERCIALLY_SELECTABLE_SERVICE_CATEGORIES).toEqual([...SIX]);
+    expect(PUBLICLY_MARKETED_SERVICE_CATEGORIES).toEqual([...SIX]);
     expect(
       SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === "ORAL_SURGERY")
     ).toMatchObject({
       commerciallySelectable: true,
       publiclyMarketed: true,
     });
-    for (const id of ["PODIATRY", "DERMATOLOGY", "OPHTHALMOLOGY"] as const) {
+    for (const id of ["PODIATRY", "OPHTHALMOLOGY"] as const) {
       expect(
         SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id)
       ).toMatchObject({
