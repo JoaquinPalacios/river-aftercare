@@ -361,7 +361,7 @@ test.describe("clinic vertical acquisition pages", () => {
     ).toHaveAttribute("href", "/oral-surgery");
     await expect(
       page.getByRole("link", { name: /Podiatry practices/ })
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "/podiatry");
     await expect(
       page.getByRole("link", { name: /Dental practices/ })
     ).toHaveAttribute("href", "/dental");
@@ -432,7 +432,7 @@ test.describe("clinic vertical acquisition pages", () => {
     });
     expect(dermatology?.status()).toBe(200);
 
-    for (const path of ["/podiatry", "/ophthalmology"]) {
+    for (const path of ["/ophthalmology"]) {
       const response = await page.goto(marketingUrl(path), {
         waitUntil: "domcontentloaded",
       });
@@ -454,7 +454,9 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(
       header.getByRole("link", { name: "Oral surgery" })
     ).toHaveAttribute("href", "/oral-surgery");
-    await expect(header.getByRole("link", { name: "Podiatry" })).toHaveCount(0);
+    await expect(
+      header.getByRole("link", { name: "Podiatry" })
+    ).toHaveAttribute("href", "/podiatry");
     await expect(
       header.getByRole("link", { name: "Dermatology" })
     ).toHaveAttribute("href", "/dermatology");
@@ -470,14 +472,15 @@ test.describe("clinic vertical acquisition pages", () => {
     expect(sitemapBody.split("/oral-surgery").length - 1).toBe(1);
     expect(sitemapBody).toContain("/dermatology");
     expect(sitemapBody.split("/dermatology").length - 1).toBe(1);
-    expect(sitemapBody).not.toContain("/podiatry");
+    expect(sitemapBody).toContain("/podiatry");
+    expect(sitemapBody.split("/podiatry").length - 1).toBe(1);
     expect(sitemapBody).not.toContain("/ophthalmology");
 
     const llms = await page.goto(marketingUrl("/llms.txt"));
     const llmsBody = (await llms?.text()) ?? "";
     expect(llmsBody).toContain("/oral-surgery");
     expect(llmsBody).toContain("/dermatology");
-    expect(llmsBody).not.toContain("/podiatry");
+    expect(llmsBody).toContain("/podiatry");
     expect(llmsBody).not.toContain("/ophthalmology");
     expect(llmsBody).toContain("/dental");
   });
@@ -495,6 +498,7 @@ test.describe("clinic vertical acquisition pages", () => {
       "/oral-surgery",
       "/physiotherapy",
       "/chiropractic",
+      "/podiatry",
       "/cosmetic-clinics",
       "/dermatology",
     ]) {
@@ -899,9 +903,12 @@ test.describe("clinic vertical acquisition pages", () => {
     await expect(
       page.getByRole("checkbox", { name: "Oral surgery" })
     ).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Podiatry" })).toHaveCount(
-      0
-    );
+    await expect(
+      page.getByRole("checkbox", { name: "Podiatry" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Ophthalmology" })
+    ).toHaveCount(0);
     await page.getByRole("checkbox", { name: "Oral surgery" }).check();
     await expect(
       page.getByText(

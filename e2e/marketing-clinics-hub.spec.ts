@@ -94,7 +94,7 @@ test.describe("clinics overview hub", () => {
     ).toHaveAttribute("href", "/dermatology");
     await expect(
       page.getByRole("link", { name: /Explore podiatry aftercare/ })
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "/podiatry");
     await expect(
       page.getByRole("heading", {
         name: "What stays consistent across every clinic",

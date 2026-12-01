@@ -150,6 +150,7 @@ describe("launch SEO policy", () => {
         "http://localhost/oral-surgery",
         "http://localhost/physiotherapy",
         "http://localhost/chiropractic",
+        "http://localhost/podiatry",
         "http://localhost/cosmetic-clinics",
         "http://localhost/dermatology",
       ]);

@@ -80,7 +80,7 @@ const CANDIDATES = [
   },
 ] as const;
 
-const UNRELEASED = ["PODIATRY", "OPHTHALMOLOGY"] as const;
+const UNRELEASED = ["OPHTHALMOLOGY"] as const;
 
 const PLACEHOLDER = "Practitioner review placeholder.";
 const DOSE = /\b\d+(?:\.\d+)?\s*mg\b/i;
@@ -263,7 +263,7 @@ describe("specialty clinical template candidates", () => {
       expect(seed).not.toContain(candidate.slug);
     }
     expect(packageJson).not.toContain("content/canonical-templates");
-    for (const id of ["ORAL_SURGERY", "DERMATOLOGY"] as const) {
+    for (const id of ["ORAL_SURGERY", "PODIATRY", "DERMATOLOGY"] as const) {
       const entry = SERVICE_CATEGORY_CATALOGUE.find((item) => item.id === id);
       expect(entry).toMatchObject({
         commerciallySelectable: true,

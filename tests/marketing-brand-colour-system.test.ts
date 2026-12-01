@@ -123,6 +123,7 @@ describe("marketing brand colour hierarchy", () => {
       "oral-surgery",
       "physiotherapy",
       "chiropractic",
+      "podiatry",
       "cosmetic",
       "dermatology",
     ]);

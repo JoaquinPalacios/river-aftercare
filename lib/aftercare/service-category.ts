@@ -69,8 +69,8 @@ export const SERVICE_CATEGORY_CATALOGUE = [
     label: "Podiatry",
     marketingPath: "/podiatry",
     group: "ALLIED_HEALTH",
-    commerciallySelectable: false,
-    publiclyMarketed: false,
+    commerciallySelectable: true,
+    publiclyMarketed: true,
   },
   {
     id: "COSMETIC_AESTHETIC",

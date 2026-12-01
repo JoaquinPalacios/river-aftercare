@@ -6,7 +6,7 @@ They are not approved patient instructions. Technical validation of the JSON is 
 
 Publishing any of these eight slugs is refused in `assertCanonicalTemplateRevisionPublishable`, which single publish and bulk publish both use. The refusal stays after placeholder text is removed. Local import can still create a private draft. Remote and production import of these slugs is refused before a write. Removing a slug from `CLINICAL_REVIEW_HOLD_SLUGS` is an engineering change. It is not a clinical approval record. A hand-authored copy under a different slug is outside this hold. Deploying this repository does not import or publish the files.
 
-Commercial release flags do not lift these holds. Oral surgery and Dermatology can be publicly marketed while `oral-soft-tissue-biopsy`, `dental-implant-surgery`, `punch-biopsy-skin-lesion`, and `skin-lesion-excision` stay unpublished. Podiatry and Ophthalmology stay unpublished.
+Commercial release flags do not lift these holds. Oral surgery, Podiatry, and Dermatology can be publicly marketed while `oral-soft-tissue-biopsy`, `dental-implant-surgery`, `ingrown-toenail-procedure`, `orthotic-home-care`, `punch-biopsy-skin-lesion`, and `skin-lesion-excision` stay unpublished. Ophthalmology stays unpublished.
 
 ## How to read a candidate
 
@@ -147,7 +147,7 @@ Reviewer: ophthalmologist, preferably one who operates on eyelids.
 
 ## Marketing
 
-All eight specialty heroes use the numbered pathway. That pathway copy is not taken from these candidates. The homepage iPhone preview is unchanged. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. Dermatology is publicly marketed and still has no published canonical template. Podiatry and Ophthalmology still return 404 while `publiclyMarketed` is false. An allow-index override cannot publish those two routes. An operator SEO override can still replace an image path.
+All eight specialty heroes use the numbered pathway. That pathway copy is not taken from these candidates. The homepage iPhone preview is unchanged. A phone screenshot of unreviewed clinical text is not a public asset. Specialty Open Graph images are brand cards at 1200×630. They name the specialty and do not show clinical instructions, a template list, or an accreditation. Dermatology and Podiatry are publicly marketed and still have no published canonical template. Ophthalmology still returns 404 while `publiclyMarketed` is false. An allow-index override cannot publish that route. An operator SEO override can still replace an image path.
 
 ## Clinical review checklist
 
@@ -188,7 +188,7 @@ The desktop For clinics gap assertion stays at least 2px. The intermittent resul
 
 ## Phase 4 launch checklist
 
-Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-SPECIALTY-EXPANSION.md). Phase 4B.1, the Oral surgery commercial activation, is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md). Phase 4B.2, the Dermatology commercial activation, is [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md). Those activations turn the matching release flags on. They do not lift a hold, import a candidate, or publish one. Publishing a candidate still needs the items below. Commercial activation is not clinical approval.
+Phase 4A preparation is recorded in [PRACTICE-SPECIALTY-EXPANSION.md](PRACTICE-SPECIALTY-EXPANSION.md). Phase 4B.1, the Oral surgery commercial activation, is [ORAL-SURGERY-RELEASE.md](../launch/ORAL-SURGERY-RELEASE.md). Phase 4B.2, the Dermatology commercial activation, is [DERMATOLOGY-RELEASE.md](../launch/DERMATOLOGY-RELEASE.md). Phase 4B.3, the Podiatry commercial activation, is [PODIATRY-RELEASE.md](../launch/PODIATRY-RELEASE.md). Those activations turn the matching release flags on. They do not lift a hold, import a candidate, or publish one. Publishing a candidate still needs the items below. Commercial activation is not clinical approval.
 
 - A named clinical reviewer for each candidate, with the outstanding questions above answered and the placeholders replaced.
 - Product-owner acceptance that technical validation is not that review.

@@ -218,6 +218,18 @@ describe("registration form selection", () => {
       container.querySelector<HTMLInputElement>(
         'input[name="originatingSpecialty"]'
       )?.value
+    ).toBe("podiatry");
+
+    storeOriginatingSpecialty("ophthalmology");
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await render({});
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[name="originatingSpecialty"]'
+      )?.value
     ).toBe("");
   });
 

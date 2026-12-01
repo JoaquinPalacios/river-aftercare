@@ -72,6 +72,7 @@ describe("marketing crawl files", () => {
       "http://localhost/oral-surgery",
       "http://localhost/physiotherapy",
       "http://localhost/chiropractic",
+      "http://localhost/podiatry",
       "http://localhost/cosmetic-clinics",
       "http://localhost/dermatology",
     ]);
@@ -98,6 +99,7 @@ describe("marketing crawl files", () => {
         "/oral-surgery",
         "/physiotherapy",
         "/chiropractic",
+        "/podiatry",
         "/cosmetic-clinics",
         "/dermatology",
         "/llms.txt",

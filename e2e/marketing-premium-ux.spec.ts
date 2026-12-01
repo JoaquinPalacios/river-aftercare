@@ -559,7 +559,7 @@ test.describe("premium marketing UX", () => {
     ).toHaveAttribute("href", "/oral-surgery");
     await expect(
       clinicNav.getByRole("link", { name: "Podiatry", exact: true })
-    ).toHaveCount(0);
+    ).toHaveAttribute("href", "/podiatry");
     await expect(
       clinicNav.getByRole("link", { name: "Physiotherapy", exact: true })
     ).toHaveAttribute("href", "/physiotherapy");

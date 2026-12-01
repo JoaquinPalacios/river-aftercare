@@ -3,7 +3,10 @@ import {
   ORAL_SURGERY_POSITIONING,
   ORAL_SURGERY_TEMPLATE_DISCLOSURE,
 } from "@/lib/marketing/oral-surgery-availability";
-import { DERMATOLOGY_TEMPLATE_DISCLOSURE } from "@/lib/marketing/specialty-template-availability";
+import {
+  DERMATOLOGY_TEMPLATE_DISCLOSURE,
+  PODIATRY_TEMPLATE_DISCLOSURE,
+} from "@/lib/marketing/specialty-template-availability";
 import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 
@@ -233,7 +236,7 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
   },
   solution: {
     h2: "A branded place for the guidance you want patients to reread",
-    body: `${PRODUCT_NAME} publishes the post-treatment and home-care guidance your practice approves. Patients reopen it from a link or QR code between appointments. The page carries your branding and contact details.`,
+    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} publishes the post-treatment and home-care guidance your practice approves. Patients reopen it from a link or QR code between appointments. The page carries your branding and contact details.`,
     benefits: [
       {
         title: "Written home-care guidance",
@@ -264,14 +267,14 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
       "practice contact and escalation details",
     ],
     boundary: `${PRODUCT_NAME} does not prescribe exercises, analyse gait, or monitor a patient's progress. It publishes the written guidance your practice approves.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} Podiatry template availability is confirmed during onboarding. If no suitable template is available, your practice can publish its own approved guidance within its plan.`,
+    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${PODIATRY_TEMPLATE_DISCLOSURE}`,
   },
   workflow: {
     h2: "From the appointment to a page patients can revisit",
     steps: [
       {
         title: "Prepare the guidance",
-        body: `Use an available ${PRODUCT_NAME} template, or the home-care instructions your practice already uses.`,
+        body: "Start from the home-care instructions your podiatry practice has already approved.",
       },
       {
         title: "Adapt it to your clinic",
@@ -327,9 +330,8 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
         answer: `No. ${PRODUCT_NAME} publishes written guidance. It does not prescribe exercises, analyse gait, or monitor how a patient moves between appointments.`,
       },
       {
-        question: "Are podiatry templates already available?",
-        answer:
-          "Template availability is confirmed during onboarding. This page does not mean a particular procedure guide is already published. Your practice can still publish its own approved guidance within its plan.",
+        question: "Are ready-made podiatry templates available?",
+        answer: `No. ${PODIATRY_TEMPLATE_DISCLOSURE}`,
       },
       {
         question: `Can ${PRODUCT_NAME} carry our practice branding?`,

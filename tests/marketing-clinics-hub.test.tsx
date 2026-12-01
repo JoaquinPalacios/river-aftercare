@@ -76,6 +76,8 @@ describe("clinics overview hub", () => {
     expect(html).toContain("Cosmetic &amp; aesthetic clinics");
     expect(html).toContain("Dermatology practices");
     expect(html).toContain('href="/dermatology"');
+    expect(html).toContain("Podiatry practices");
+    expect(html).toContain('href="/podiatry"');
     expect(html).toContain('href="/dental"');
     expect(html).toContain('href="/oral-surgery"');
     expect(html).toContain('href="/physiotherapy"');
@@ -85,7 +87,7 @@ describe("clinics overview hub", () => {
     expect(html).toContain("Explore oral surgery aftercare");
     expect(html).toContain(CLINICS_HUB_OTHER_COUNTS_EYEBROW);
     expect(html).not.toContain("Beyond these four");
-    expect(html).not.toContain("Podiatry practices");
+    expect(html).toContain("Explore podiatry aftercare");
     expect(html).toContain("Explore physiotherapy aftercare");
     expect(html).toContain("Explore chiropractic aftercare");
     expect(html).toContain("Explore cosmetic &amp; aesthetic aftercare");
