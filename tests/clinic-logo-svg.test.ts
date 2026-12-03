@@ -60,6 +60,38 @@ describe("sanitizeClinicLogoSvg", () => {
     expect(sanitizeClinicLogoSvg(huge).ok).toBe(false);
   });
 
+  it("keeps a legitimate clinic mark with a path and text", () => {
+    const result = sanitizeClinicLogoSvg(
+      encode(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>River mark</title><path d="M8 40c8-16 16-16 24 0" fill="none" stroke="#155e75" stroke-width="4"/><text x="8" y="58" font-size="8" fill="#155e75">RA</text></svg>`
+      )
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const text = new TextDecoder().decode(result.bytes);
+      expect(text).toContain("<path");
+      expect(text).toContain("River mark");
+      expect(text).toContain(">RA<");
+      expect(text).toContain('stroke="#155e75"');
+    }
+  });
+
+  it("does not preserve active content from a template-expression payload", () => {
+    const result = sanitizeClinicLogoSvg(
+      encode(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><form><div>{</form><form>{constructor.constructor('alert(1)')()}</form>}</svg>`
+      )
+    );
+    if (!result.ok) {
+      return;
+    }
+    const text = new TextDecoder().decode(result.bytes);
+    expect(text).not.toMatch(/<script/i);
+    expect(text).not.toMatch(/<form/i);
+    expect(text).not.toMatch(/javascript:/i);
+    expect(text).not.toMatch(/\son[a-z]+\s*=/i);
+  });
+
   it("does not keep CSS url() references in sanitized output", () => {
     const result = sanitizeClinicLogoSvg(
       encode(
