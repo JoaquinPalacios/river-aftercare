@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { geistSans } from "@/lib/branding/fonts";
 import { PRODUCT_HEAD_METADATA } from "@/lib/seo/icons";
 import { TENANT_LAUNCH_ROBOTS } from "@/lib/seo/robots-policy";
+import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
 import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
 import "./aftercare.css";
@@ -30,7 +30,7 @@ export default function AftercareRootLayout({
       <body>
         {children}
         <VercelWebAnalytics />
-        <SpeedInsights />
+        <VercelSpeedInsights />
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { geistSans } from "@/lib/branding/fonts";
 import { HOME_METADATA, marketingMetadataBase } from "@/lib/marketing/metadata";
@@ -14,6 +13,7 @@ import {
 } from "@/lib/branding/theme-preference";
 import { getRootDomain } from "@/lib/tenancy/root-domain";
 import { NavigationProgress } from "@/app/components/navigation-progress";
+import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
 import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
 import "./marketing.css";
@@ -71,7 +71,7 @@ export default function MarketingRootLayout({
         <NavigationProgress />
         {children}
         <VercelWebAnalytics />
-        <SpeedInsights />
+        <VercelSpeedInsights />
       </body>
     </html>
   );

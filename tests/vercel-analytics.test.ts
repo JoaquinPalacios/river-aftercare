@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { BeforeSendEvent } from "@vercel/analytics/next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { vercelSpeedInsightsBeforeSend } from "@/lib/telemetry/vercel-speed-insights";
 import { vercelWebAnalyticsBeforeSend } from "@/lib/telemetry/vercel-web-analytics";
 
 const ROOT_LAYOUTS = [
@@ -24,10 +25,11 @@ describe("Vercel platform telemetry", () => {
         'from "@/lib/telemetry/vercel-web-analytics"'
       );
       expect(source, path).toContain(
-        'import { SpeedInsights } from "@vercel/speed-insights/next"'
+        'from "@/lib/telemetry/vercel-speed-insights"'
       );
       expect(source, path).toContain("<VercelWebAnalytics />");
-      expect(source, path).toContain("<SpeedInsights />");
+      expect(source, path).toContain("<VercelSpeedInsights />");
+      expect(source, path).not.toContain("@vercel/speed-insights/next");
       expect(source, path).not.toMatch(/['"]use client['"]/);
     }
   });
@@ -43,6 +45,72 @@ describe("Vercel platform telemetry", () => {
     expect(source).toContain("beforeSend={vercelWebAnalyticsBeforeSend}");
     expect(source).toContain('localStorage.getItem("va-disable") === "1"');
     expect(source).not.toContain("SpeedInsights");
+  });
+
+  it("strips Speed Insights URL fragments through the official beforeSend API", () => {
+    const source = readFileSync(
+      "lib/telemetry/vercel-speed-insights.tsx",
+      "utf8"
+    );
+    expect(source).toContain(
+      'import { SpeedInsights } from "@vercel/speed-insights/next"'
+    );
+    expect(source).toContain("beforeSend={vercelSpeedInsightsBeforeSend}");
+  });
+});
+
+describe("vercelSpeedInsightsBeforeSend", () => {
+  it("drops authentication fragments and keeps the path and query", () => {
+    expect(
+      vercelSpeedInsightsBeforeSend({
+        type: "vital",
+        url: "https://app.example.test/reset-password#token=synthetic-reset-token",
+        route: "/reset-password",
+      })
+    ).toEqual({
+      type: "vital",
+      url: "https://app.example.test/reset-password",
+      route: "/reset-password",
+    });
+
+    expect(
+      vercelSpeedInsightsBeforeSend({
+        type: "vital",
+        url: "https://app.example.test/accept-invitation#token=synthetic-invite",
+      }).url
+    ).toBe("https://app.example.test/accept-invitation");
+
+    expect(
+      vercelSpeedInsightsBeforeSend({
+        type: "vital",
+        url: "https://app.example.test/confirm-email-change#token=synthetic-email",
+      }).url
+    ).toBe("https://app.example.test/confirm-email-change");
+
+    expect(
+      vercelSpeedInsightsBeforeSend({
+        type: "vital",
+        url: "https://app.example.test/verify-registration#token=synthetic-registration",
+      }).url
+    ).toBe("https://app.example.test/verify-registration");
+
+    expect(
+      vercelSpeedInsightsBeforeSend({
+        type: "vital",
+        url: "https://riveraftercare.com.au/pricing?plan=practice#plans",
+      })
+    ).toEqual({
+      type: "vital",
+      url: "https://riveraftercare.com.au/pricing?plan=practice",
+    });
+  });
+
+  it("leaves a vital unchanged when the URL has no fragment", () => {
+    const event = {
+      type: "vital" as const,
+      url: "https://riveraftercare.com.au/",
+    };
+    expect(vercelSpeedInsightsBeforeSend(event)).toBe(event);
   });
 });
 

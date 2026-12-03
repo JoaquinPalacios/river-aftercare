@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { geistMono, geistSans } from "@/lib/branding/fonts";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
@@ -15,6 +14,7 @@ import {
 } from "@/lib/branding/theme-preference";
 import { getRootDomain } from "@/lib/tenancy/root-domain";
 import { NavigationProgress } from "@/app/components/navigation-progress";
+import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
 import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
 import "./staff.css";
@@ -54,7 +54,7 @@ export default function RootLayout({
         <NavigationProgress />
         {children}
         <VercelWebAnalytics />
-        <SpeedInsights />
+        <VercelSpeedInsights />
       </body>
     </html>
   );
