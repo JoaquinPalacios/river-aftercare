@@ -495,7 +495,11 @@ describe("clinic invitation lifecycle", () => {
     const pendingLogin = await loginPost(
       new Request("http://app.localhost:3000/api/auth/login", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          host: "app.example.com",
+          origin: "https://app.example.com",
+        },
         body: JSON.stringify({
           email: `${PREFIX}accept@example.test`,
           password: "abcdefghijkl",
@@ -580,7 +584,11 @@ describe("clinic invitation lifecycle", () => {
     const login = await loginPost(
       new Request("http://app.localhost:3000/api/auth/login", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          host: "app.example.com",
+          origin: "https://app.example.com",
+        },
         body: JSON.stringify({
           email: `${PREFIX}accept@example.test`,
           password: "abcdefghijkl",
@@ -736,7 +744,11 @@ describe("clinic invitation lifecycle", () => {
     const login = await loginPost(
       new Request("http://app.localhost:3000/api/auth/login", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          host: "app.example.com",
+          origin: "https://app.example.com",
+        },
         body: JSON.stringify({
           email: orphan.email,
           password: "orphan-pass-12",
@@ -844,7 +856,11 @@ describe("clinic invitation lifecycle", () => {
     const login = await loginPost(
       new Request("http://app.localhost:3000/api/auth/login", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          host: "app.example.com",
+          origin: "https://app.example.com",
+        },
         body: JSON.stringify({
           email: `${PREFIX}remove@example.test`,
           password: "remove-pass-12",
@@ -878,7 +894,11 @@ describe("clinic invitation lifecycle", () => {
     const restoredLogin = await loginPost(
       new Request("http://app.localhost:3000/api/auth/login", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          host: "app.example.com",
+          origin: "https://app.example.com",
+        },
         body: JSON.stringify({
           email: `${PREFIX}remove@example.test`,
           password: "remove-pass-12",
@@ -1077,9 +1097,8 @@ describe("clinic invitation lifecycle", () => {
       })
     ).toEqual({ valid: false });
     expect(
-      (
-        await prisma.accountToken.findUnique({ where: { id: tokenRow!.id } })
-      )?.consumedAt
+      (await prisma.accountToken.findUnique({ where: { id: tokenRow!.id } }))
+        ?.consumedAt
     ).toBeNull();
 
     const revokedInvite = await inviteClinicUser({

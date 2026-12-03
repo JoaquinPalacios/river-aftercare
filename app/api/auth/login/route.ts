@@ -13,8 +13,13 @@ import {
 } from "@/lib/auth/session-cookie";
 import { createDatabaseSession, postLoginPath } from "@/lib/auth/session";
 import { getPrisma } from "@/lib/prisma";
+import { isTrustedStaffAuthMutationRequest } from "@/lib/tenancy/staff-app-origin";
 
 export async function POST(request: Request) {
+  if (!isTrustedStaffAuthMutationRequest(request)) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   let body: unknown;
 
   try {

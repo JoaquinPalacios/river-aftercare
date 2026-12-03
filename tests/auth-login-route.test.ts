@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   LOGIN_EMAIL_MAX_LENGTH,
@@ -57,12 +57,33 @@ import { POST } from "@/app/api/auth/login/route";
 
 const GENERIC_INVALID_CREDENTIALS = { error: "Invalid credentials." };
 
-function loginRequest(body: unknown) {
-  return new Request("http://localhost/api/auth/login", {
+const STAFF_HOST = "app.localhost:3000";
+const STAFF_ORIGIN = "http://app.localhost:3000";
+
+function loginRequest(
+  body: unknown,
+  options: {
+    host?: string;
+    origin?: string | null;
+    headers?: Record<string, string>;
+  } = {}
+) {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    host: options.host ?? STAFF_HOST,
+  });
+  if (options.origin === undefined) {
+    headers.set("origin", STAFF_ORIGIN);
+  } else if (options.origin !== null) {
+    headers.set("origin", options.origin);
+  }
+  for (const [key, value] of Object.entries(options.headers ?? {})) {
+    headers.set(key, value);
+  }
+
+  return new Request(`${STAFF_ORIGIN}/api/auth/login`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -88,11 +109,29 @@ async function expectGeneric401(response: Response) {
 }
 
 describe("POST /api/auth/login", () => {
+  const previousRoot = process.env.CARE_GUIDE_ROOT_DOMAIN;
+  const previousVercelEnv = process.env.VERCEL_ENV;
+
   beforeEach(() => {
     verifyPasswordMock.mockReset();
     createDatabaseSessionMock.mockReset();
     findUniqueMock.mockReset();
     findManyMock.mockReset();
+    process.env.CARE_GUIDE_ROOT_DOMAIN = "localhost";
+    delete process.env.VERCEL_ENV;
+  });
+
+  afterEach(() => {
+    if (previousRoot === undefined) {
+      delete process.env.CARE_GUIDE_ROOT_DOMAIN;
+    } else {
+      process.env.CARE_GUIDE_ROOT_DOMAIN = previousRoot;
+    }
+    if (previousVercelEnv === undefined) {
+      delete process.env.VERCEL_ENV;
+    } else {
+      process.env.VERCEL_ENV = previousVercelEnv;
+    }
   });
 
   it("returns 401 for invalid credentials", async () => {
@@ -141,10 +180,94 @@ describe("POST /api/auth/login", () => {
         email: "admin@care-guide.test",
       },
     });
-    expect(response.headers.get("set-cookie")).toContain(
-      "authjs.session-token=session-token-123"
-    );
+    const setCookie = response.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("authjs.session-token=session-token-123");
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Path=/");
+    expect(setCookie.toLowerCase()).toContain("samesite=lax");
+    expect(setCookie.toLowerCase()).not.toContain("secure");
     expect(createDatabaseSessionMock).toHaveBeenCalledWith("user_1");
+  });
+
+  it("rejects a cross-origin login before checking the password", async () => {
+    const response = await POST(
+      loginRequest(
+        {
+          email: "admin@care-guide.test",
+          password: "CareGuideDemo123!",
+        },
+        { origin: "https://evil.example" }
+      )
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("");
+    expect(findUniqueMock).not.toHaveBeenCalled();
+    expect(verifyPasswordMock).not.toHaveBeenCalled();
+    expect(createDatabaseSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an opaque null origin", async () => {
+    const response = await POST(
+      loginRequest(
+        { email: "admin@care-guide.test", password: "secret" },
+        { origin: "null" }
+      )
+    );
+
+    expect(response.status).toBe(404);
+    expect(findUniqueMock).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a forwarded host as the staff application", async () => {
+    const response = await POST(
+      loginRequest(
+        { email: "admin@care-guide.test", password: "secret" },
+        {
+          host: "evil.example",
+          origin: STAFF_ORIGIN,
+          headers: { "x-forwarded-host": STAFF_HOST },
+        }
+      )
+    );
+
+    expect(response.status).toBe(404);
+    expect(findUniqueMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps a same-origin login when a forwarded host disagrees", async () => {
+    findUniqueMock.mockResolvedValue(staffUser());
+    verifyPasswordMock.mockReturnValue(false);
+
+    const response = await POST(
+      loginRequest(
+        {
+          email: "admin@care-guide.test",
+          password: "wrong-password",
+        },
+        { headers: { "x-forwarded-host": "evil.example" } }
+      )
+    );
+
+    await expectGeneric401(response);
+  });
+
+  it("allows a staff-host login that omits Origin", async () => {
+    findUniqueMock.mockResolvedValue(staffUser());
+    verifyPasswordMock.mockReturnValue(false);
+
+    const response = await POST(
+      loginRequest(
+        {
+          email: "admin@care-guide.test",
+          password: "wrong-password",
+        },
+        { origin: null }
+      )
+    );
+
+    await expectGeneric401(response);
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 
   it("rejects users with multiple clinic memberships", async () => {

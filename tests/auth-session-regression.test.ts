@@ -26,10 +26,12 @@ describe("auth session regressions", () => {
     expect(source).toContain("session({ session, user })");
   });
 
-  it("leaves host enforcement in proxy.ts rather than the login route", () => {
+  it("checks the staff origin without trusting a forwarded host", () => {
     const login = readFileSync("app/api/auth/login/route.ts", "utf8");
     const proxy = readFileSync("proxy.ts", "utf8");
+    expect(login).toContain("isTrustedStaffAuthMutationRequest");
     expect(login).not.toContain("parseHostname");
+    expect(login).not.toContain("x-forwarded-host");
     expect(proxy).toContain("isStaffPath");
     expect(proxy).toContain('classification.kind === "staff"');
   });
