@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { MarketingNavMenu } from "@/app/(marketing)/components/marketing-nav-menu";
+import { MARKETING_COMPACT_NAV_MEDIA_QUERY } from "@/lib/marketing/breakpoints";
+import { specialtyDirectory } from "@/lib/marketing/specialty-directory";
 
 describe("marketing mobile navigation", () => {
-  it("puts About, Pricing, Contact, Sign in, and Theme inside the site menu", () => {
+  it("puts About, Pricing, Contact, and Sign in inside the site menu", () => {
     const html = renderToStaticMarkup(
       <MarketingNavMenu
         staffHref="http://app.localhost:3000/login"
@@ -52,11 +54,10 @@ describe("marketing mobile navigation", () => {
     expect(html).not.toContain("/register");
     expect(html).not.toContain("Staff sign in");
     expect(html).toContain("http://app.localhost:3000/login");
-    expect(html).toContain("Theme");
-    expect(html).toContain("System");
-    expect(html).toContain("Light");
-    expect(html).toContain("Dark");
-    expect(html).toContain("navMenuThemeOption");
+    expect(html).toContain("Switch to light mode");
+    expect(html).toContain("Switch to dark mode");
+    expect(html).not.toContain(">Theme<");
+    expect(html).not.toContain("navMenuThemeOption");
     expect(html).toContain("navMenuRow");
     expect(html).toContain("navMenuMeta");
     expect(html).toContain("navMenuOverview");
@@ -67,6 +68,33 @@ describe("marketing mobile navigation", () => {
     expect(html).toContain('data-vertical="dental"');
     expect(html).not.toContain("How it works");
     expect(html).not.toContain("Clinic preview");
+  });
+
+  it("nests specialties in collapsed catalogue categories", () => {
+    const directory = specialtyDirectory("/dental");
+    const html = renderToStaticMarkup(
+      <MarketingNavMenu
+        staffHref="http://app.localhost:3000/login"
+        items={[{ href: "/about", label: "About" }]}
+        clinicItems={directory.items.map((item) => ({
+          href: item.href,
+          label: item.label,
+          current: item.current,
+          themeId: item.themeId,
+        }))}
+        clinicDirectory={directory}
+      />
+    );
+
+    expect(html).toContain("Dental &amp; oral health");
+    expect(html).toContain("Allied health");
+    expect(html).toContain("Medical &amp; aesthetic");
+    expect(html).toContain('data-section-current="true"');
+    expect(html).toContain('data-group-current="true"');
+    expect(html.match(/aria-expanded="false"/g)?.length).toBeGreaterThanOrEqual(
+      4
+    );
+    expect(html).not.toContain('aria-expanded="true"');
   });
 
   it("adds Get started to the site menu only when a commercial href is provided", () => {
@@ -111,6 +139,9 @@ describe("marketing mobile navigation", () => {
     expect(styles).toContain("grid-template-rows: 1fr");
     expect(styles).toContain("200ms");
     expect(styles).toContain(".navMenuPanel:popover-open");
+    expect(styles).toContain(MARKETING_COMPACT_NAV_MEDIA_QUERY);
+    expect(styles).toContain(".navThemeToggle");
+    expect(styles).toContain(".navMenuCategory");
     expect(styles).toMatch(
       /\.navMenuPanel:popover-open\s*\{[^}]*display:\s*flex/
     );

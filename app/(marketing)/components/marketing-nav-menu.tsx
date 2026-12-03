@@ -3,15 +3,21 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { MarketingNavTheme } from "@/app/(marketing)/components/marketing-nav-theme";
-import { MARKETING_MOBILE_MAX_REM } from "@/lib/marketing/breakpoints";
+import { MARKETING_COMPACT_NAV_MEDIA_QUERY } from "@/lib/marketing/breakpoints";
+import {
+  applyThemePreference,
+  MARKETING_THEME_STORAGE_KEY,
+  parseThemePreference,
+  type ThemePreference,
+} from "@/lib/branding/theme-preference";
 import { lockDocumentScroll } from "@/lib/marketing/document-scroll-lock";
 import { GET_STARTED_LABEL } from "@/lib/marketing/registration-cta";
 import type { SpecialtyDirectory } from "@/lib/marketing/specialty-directory";
+import type { ServiceCategoryGroup } from "@/lib/aftercare/service-category";
 
 import styles from "../marketing.module.css";
 
-const MOBILE_NAV_MEDIA_QUERY = `(max-width: ${MARKETING_MOBILE_MAX_REM}rem)`;
+const MOBILE_NAV_MEDIA_QUERY = MARKETING_COMPACT_NAV_MEDIA_QUERY;
 
 export type MarketingMenuItem = {
   href: string;
@@ -59,12 +65,122 @@ function clearMobileMenuFrame(menu: HTMLElement) {
   menu.style.removeProperty("--mk-nav-viewport-height");
 }
 
+function effectiveTheme(preference: ThemePreference): "light" | "dark" {
+  if (preference === "light" || preference === "dark") {
+    return preference;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function toggleEffectiveTheme() {
+  const stored = parseThemePreference(
+    localStorage.getItem(MARKETING_THEME_STORAGE_KEY)
+  );
+  const fromDom = parseThemePreference(
+    document.documentElement.getAttribute("data-theme-mode")
+  );
+  const next =
+    effectiveTheme(stored ?? fromDom ?? "system") === "dark" ? "light" : "dark";
+  localStorage.setItem(MARKETING_THEME_STORAGE_KEY, next);
+  void applyThemePreference(next, { productCookie: true });
+}
+
+function keepControlInView(menu: HTMLElement, control: HTMLElement) {
+  const align = () => {
+    const maxScroll = Math.max(0, menu.scrollHeight - menu.clientHeight);
+    if (menu.scrollTop > maxScroll) {
+      menu.scrollTop = maxScroll;
+    }
+    const frame = menu.getBoundingClientRect();
+    const box = control.getBoundingClientRect();
+    if (box.top < frame.top + 4) {
+      menu.scrollTop -= frame.top + 4 - box.top;
+    } else if (box.bottom > frame.bottom - 4) {
+      menu.scrollTop += box.bottom - (frame.bottom - 4);
+    }
+  };
+  requestAnimationFrame(align);
+  window.setTimeout(align, 220);
+}
+
+function ThemeActionIcon({ name }: { name: "sun" | "moon" }) {
+  if (name === "sun") {
+    return (
+      <svg
+        className={`${styles.navThemeToggleIcon} ${styles.navThemeToggleIconSun}`}
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="8" cy="8" r="3" fill="currentColor" />
+        <path
+          d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      className={`${styles.navThemeToggleIcon} ${styles.navThemeToggleIconMoon}`}
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M13.2 10.1A5.6 5.6 0 1 1 5.9 2.8 4.6 4.6 0 1 0 13.2 10.1Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function MobileThemeToggle({
+  buttonRef,
+}: {
+  buttonRef: { current: HTMLButtonElement | null };
+}) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      className={styles.navThemeToggle}
+      onClick={toggleEffectiveTheme}
+    >
+      <ThemeActionIcon name="sun" />
+      <ThemeActionIcon name="moon" />
+      <span
+        className={`${styles.navThemeToggleText} ${styles.navThemeToggleToLight}`}
+      >
+        Switch to light mode
+      </span>
+      <span
+        className={`${styles.navThemeToggleText} ${styles.navThemeToggleToDark}`}
+      >
+        Switch to dark mode
+      </span>
+    </button>
+  );
+}
+
 function MobileClinicLinks({
   clinicItems,
   clinicDirectory,
+  openGroup,
+  onToggleGroup,
+  panelId,
 }: {
   clinicItems: MarketingMenuItem[];
   clinicDirectory?: SpecialtyDirectory;
+  openGroup: ServiceCategoryGroup | null;
+  onToggleGroup: (id: ServiceCategoryGroup, control: HTMLButtonElement) => void;
+  panelId: string;
 }) {
   if (clinicDirectory) {
     return (
@@ -78,25 +194,57 @@ function MobileClinicLinks({
             {clinicDirectory.overview.label}
           </Link>
         </li>
-        {clinicDirectory.groups.map((group) => (
-          <li key={group.id}>
-            <p className={styles.navMenuGroupLabel}>{group.label}</p>
-            <ul className={styles.navMenuSublist}>
-              {group.items.map((item) => (
-                <li key={item.href} className={styles.navMenuItem}>
-                  <Link
-                    className={styles.navMenuRow}
-                    href={item.href}
-                    aria-current={item.current ? "page" : undefined}
-                    data-vertical={item.themeId}
+        {clinicDirectory.groups.map((group) => {
+          const expanded = openGroup === group.id;
+          const groupPanelId = `${panelId}-${group.id}`;
+          const current = group.items.some((item) => item.current);
+          return (
+            <li key={group.id}>
+              <button
+                type="button"
+                id={`${groupPanelId}-trigger`}
+                className={`${styles.navMenuRow} ${styles.navMenuDisclosureTrigger} ${styles.navMenuCategory}`}
+                aria-expanded={expanded}
+                aria-controls={groupPanelId}
+                data-group-current={current ? "true" : undefined}
+                onClick={(event) =>
+                  onToggleGroup(group.id, event.currentTarget)
+                }
+              >
+                {group.label}
+                <span className={styles.navMenuChevron} aria-hidden="true" />
+              </button>
+              <div
+                id={groupPanelId}
+                className={styles.navMenuDisclosure}
+                data-open={expanded ? "true" : "false"}
+                inert={expanded ? undefined : true}
+              >
+                <div
+                  className={`${styles.navMenuDisclosureBody} ${styles.navMenuCategoryBody}`}
+                >
+                  <ul
+                    className={styles.navMenuSublist}
+                    aria-label={group.label}
                   >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
+                    {group.items.map((item) => (
+                      <li key={item.href} className={styles.navMenuItem}>
+                        <Link
+                          className={styles.navMenuRow}
+                          href={item.href}
+                          aria-current={item.current ? "page" : undefined}
+                          data-vertical={item.themeId}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     );
   }
@@ -142,12 +290,14 @@ export function MarketingNavMenu({
   const clinicsPanelId = `${menuId}-clinics`;
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const themeRef = useRef<HTMLButtonElement>(null);
   const clinicsTriggerRef = useRef<HTMLButtonElement>(null);
   const clinicsPanelRef = useRef<HTMLDivElement>(null);
   const openIntentRef = useRef<"pointer" | "keyboard">("pointer");
   const onOpenChangeRef = useRef(onOpenChange);
   const [open, setOpen] = useState(false);
   const [clinicsOpen, setClinicsOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<ServiceCategoryGroup | null>(null);
   onOpenChangeRef.current = onOpenChange;
   const clinicsCurrent = sectionIsCurrent(clinicItems, clinicDirectory);
 
@@ -194,6 +344,7 @@ export function MarketingNavMenu({
     const resetMenu = () => {
       menu.scrollTop = 0;
       setClinicsOpen(false);
+      setOpenGroup(null);
       clearMobileMenuFrame(menu);
     };
 
@@ -218,10 +369,17 @@ export function MarketingNavMenu({
       // continue in-menu. Pointer/touch open: park focus on the panel so
       // For clinics is not pre-selected. Visible rings stay on :focus-visible.
       if (openIntentRef.current === "keyboard") {
-        const first = firstMenuFocusable(menu);
-        if (first) {
-          first.focus({ preventScroll: true });
-        }
+        const focusFirst = () => {
+          if (!menu.matches(":popover-open")) {
+            return;
+          }
+          const first = firstMenuFocusable(menu);
+          if (first) {
+            first.focus({ preventScroll: true });
+          }
+        };
+        focusFirst();
+        requestAnimationFrame(focusFirst);
         return;
       }
 
@@ -251,9 +409,28 @@ export function MarketingNavMenu({
     };
 
     const viewport = window.visualViewport;
+    const theme = themeRef.current;
+    const onOutsidePointerDown = (event: PointerEvent) => {
+      if (!menu.matches(":popover-open")) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
+      }
+      if (
+        menu.contains(target) ||
+        trigger.contains(target) ||
+        theme?.contains(target)
+      ) {
+        return;
+      }
+      menu.hidePopover();
+    };
 
     trigger.addEventListener("pointerdown", markPointer);
     trigger.addEventListener("keydown", markKeyboard);
+    document.addEventListener("pointerdown", onOutsidePointerDown);
     menu.addEventListener("toggle", sync);
     mobileNavMedia?.addEventListener("change", onBreakpoint);
     window.addEventListener("resize", onFrameChange);
@@ -263,6 +440,7 @@ export function MarketingNavMenu({
       releaseScroll();
       trigger.removeEventListener("pointerdown", markPointer);
       trigger.removeEventListener("keydown", markKeyboard);
+      document.removeEventListener("pointerdown", onOutsidePointerDown);
       menu.removeEventListener("toggle", sync);
       mobileNavMedia?.removeEventListener("change", onBreakpoint);
       window.removeEventListener("resize", onFrameChange);
@@ -294,11 +472,26 @@ export function MarketingNavMenu({
     ) {
       clinicsTriggerRef.current?.focus();
     }
+    if (clinicsOpen) {
+      setOpenGroup(null);
+    }
     setClinicsOpen((current) => !current);
+  };
+
+  const toggleGroup = (
+    id: ServiceCategoryGroup,
+    control: HTMLButtonElement
+  ) => {
+    setOpenGroup((current) => (current === id ? null : id));
+    const menu = menuRef.current;
+    if (menu) {
+      keepControlInView(menu, control);
+    }
   };
 
   return (
     <div className={styles.navMenu}>
+      <MobileThemeToggle buttonRef={themeRef} />
       <button
         ref={triggerRef}
         type="button"
@@ -319,7 +512,7 @@ export function MarketingNavMenu({
       <div
         ref={menuRef}
         id={menuId}
-        popover="auto"
+        popover="manual"
         tabIndex={-1}
         className={styles.navMenuPanel}
       >
@@ -348,6 +541,9 @@ export function MarketingNavMenu({
                 <MobileClinicLinks
                   clinicItems={clinicItems}
                   clinicDirectory={clinicDirectory}
+                  openGroup={openGroup}
+                  onToggleGroup={toggleGroup}
+                  panelId={clinicsPanelId}
                 />
               </div>
             </div>
@@ -376,7 +572,6 @@ export function MarketingNavMenu({
           <a className={styles.navMenuRow} href={staffHref}>
             Sign in
           </a>
-          <MarketingNavTheme />
         </div>
       </div>
     </div>

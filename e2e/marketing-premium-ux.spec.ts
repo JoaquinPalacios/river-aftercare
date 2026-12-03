@@ -128,16 +128,19 @@ test.describe("premium marketing UX", () => {
       await page.setViewportSize(viewport);
       await page.goto(marketingUrl("/"), { waitUntil: "load" });
       await page.getByRole("button", { name: "Site menu" }).click();
-      const theme = page.getByRole("radiogroup", { name: "Theme" });
+      const theme = page.getByRole("button", {
+        name: /Switch to (light|dark) mode/,
+      });
       await expect(theme).toBeVisible();
       const box = await theme.boundingBox();
       expect(
         box,
         `Theme visible at ${viewport.width}x${viewport.height}`
       ).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
       expect(box!.y).toBeGreaterThanOrEqual(0);
       expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
-      await expect(page.getByRole("radio", { name: "Dark" })).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await page.keyboard.press("Escape");
     }
@@ -146,59 +149,49 @@ test.describe("premium marketing UX", () => {
   test("mobile clinic rows keep independent hover and current surfaces", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(marketingUrl("/physiotherapy"), { waitUntil: "load" });
     await page.getByRole("button", { name: "Site menu" }).click();
 
     const nav = page.getByRole("navigation", { name: "Marketing" });
     await nav.getByRole("button", { name: "For clinics" }).click();
-    const clinicList = nav.getByRole("list", { name: "For clinics" });
+    const allied = nav.getByRole("button", { name: "Allied health" });
+    await expect(allied).toHaveAttribute("data-group-current", "true");
+    await allied.click();
+    const clinicList = nav.getByRole("list", { name: "Allied health" });
     const gap = await clinicList.evaluate((element) => {
       const style = getComputedStyle(element);
       return Number.parseFloat(style.rowGap || style.gap);
     });
-    expect(gap).toBeGreaterThanOrEqual(3);
+    expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThan(8);
 
     const dental = nav.getByRole("link", { name: "Dental", exact: true });
-    const oral = nav.getByRole("link", { name: "Oral surgery", exact: true });
     const physio = nav.getByRole("link", {
       name: "Physiotherapy",
       exact: true,
     });
     const chiro = nav.getByRole("link", { name: "Chiropractic", exact: true });
-    const cosmetic = nav.getByRole("link", {
-      name: "Cosmetic & aesthetic",
-      exact: true,
-    });
+    const podiatry = nav.getByRole("link", { name: "Podiatry", exact: true });
 
     await expect(physio).toHaveAttribute("aria-current", "page");
-    await expect(dental).not.toHaveAttribute("aria-current", "page");
+    await expect(dental).toBeHidden();
     await expect(chiro).not.toHaveAttribute("aria-current", "page");
 
     const boxes = [];
-    for (const row of [dental, oral, physio, chiro, cosmetic]) {
+    for (const row of [physio, chiro, podiatry]) {
       const box = await row.boundingBox();
       expect(box, "clinic row should be visible").not.toBeNull();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       boxes.push(box!);
     }
 
-    const sameGroup = boxes[3]!.y - (boxes[2]!.y + boxes[2]!.height);
-    expect(sameGroup).toBeGreaterThanOrEqual(2);
+    const sameGroup = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
+    expect(sameGroup).toBeGreaterThanOrEqual(0);
     expect(sameGroup).toBeLessThan(10);
 
-    const withinDental = boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height);
-    expect(withinDental).toBeGreaterThanOrEqual(2);
-    expect(withinDental).toBeLessThan(10);
-
-    const acrossGroups = boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height);
-    expect(acrossGroups).toBeGreaterThan(16);
-    expect(acrossGroups).toBeLessThan(48);
-
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    await allied.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(chiro).toBeFocused();
@@ -211,13 +204,22 @@ test.describe("premium marketing UX", () => {
   test("short-height mobile menu keeps every destination reachable", async ({
     page,
   }) => {
-    const labels = [
+    const groups = [
+      {
+        name: "Dental & oral health",
+        labels: ["Dental", "Oral surgery"],
+      },
+      {
+        name: "Allied health",
+        labels: ["Physiotherapy", "Chiropractic"],
+      },
+      {
+        name: "Medical & aesthetic",
+        labels: ["Cosmetic & aesthetic"],
+      },
+    ] as const;
+    const always = [
       "Overview",
-      "Dental",
-      "Oral surgery",
-      "Physiotherapy",
-      "Chiropractic",
-      "Cosmetic & aesthetic",
       "About",
       "Pricing",
       "Contact",
@@ -235,18 +237,8 @@ test.describe("premium marketing UX", () => {
       await page.getByRole("button", { name: "Site menu" }).click();
       const nav = page.getByRole("navigation", { name: "Marketing" });
       await nav.getByRole("button", { name: "For clinics" }).click();
-      const panel = page.locator("[class*='navMenuPanel']");
 
-      const canScroll = await panel.evaluate((element) => {
-        return element.scrollHeight - element.clientHeight > 1;
-      });
-      if (canScroll) {
-        await panel.evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
-      }
-
-      for (const label of labels) {
+      for (const label of always) {
         const link = nav.getByRole("link", { name: label, exact: true });
         await link.scrollIntoViewIfNeeded();
         await expect(
@@ -255,8 +247,23 @@ test.describe("premium marketing UX", () => {
         ).toBeVisible();
       }
 
-      const theme = page.getByRole("radiogroup", { name: "Theme" });
-      await theme.scrollIntoViewIfNeeded();
+      for (const group of groups) {
+        const trigger = nav.getByRole("button", { name: group.name });
+        await trigger.scrollIntoViewIfNeeded();
+        await trigger.click();
+        for (const label of group.labels) {
+          const link = nav.getByRole("link", { name: label, exact: true });
+          await link.scrollIntoViewIfNeeded();
+          await expect(
+            link,
+            `${label} at ${viewport.width}x${viewport.height}`
+          ).toBeVisible();
+        }
+      }
+
+      const theme = page.getByRole("button", {
+        name: /Switch to (light|dark) mode/,
+      });
       await expect(theme).toBeVisible();
       const themeBox = await theme.boundingBox();
       expect(themeBox).not.toBeNull();
@@ -838,11 +845,14 @@ test.describe("premium marketing UX", () => {
       .getByRole("navigation", { name: "Marketing" })
       .getByRole("button", { name: "For clinics" })
       .click();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    await page
+      .getByRole("navigation", { name: "Marketing" })
+      .getByRole("button", { name: "Allied health" })
+      .click();
+    await page
+      .getByRole("navigation", { name: "Marketing" })
+      .getByRole("link", { name: "Chiropractic", exact: true })
+      .focus();
     await expect(
       page
         .getByRole("navigation", { name: "Marketing" })

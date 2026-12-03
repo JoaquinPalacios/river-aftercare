@@ -179,6 +179,10 @@ test("podiatry is public and the eight-specialty layout holds", async ({
     .getByRole("navigation", { name: "Marketing" })
     .getByRole("button", { name: "For clinics" })
     .click();
+  await page
+    .getByRole("navigation", { name: "Marketing" })
+    .getByRole("button", { name: "Allied health" })
+    .click();
   await page.screenshot({
     path: `${ARTIFACTS}/nav-mobile-390-light.png`,
   });
@@ -187,6 +191,15 @@ test("podiatry is public and the eight-specialty layout holds", async ({
       .getByRole("navigation", { name: "Marketing" })
       .getByRole("link", { name: "Podiatry" })
   ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Marketing" })
+    .getByRole("button", { name: "Medical & aesthetic" })
+    .click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Marketing" })
+      .getByRole("link", { name: "Podiatry" })
+  ).toBeHidden();
   await expect(
     page
       .getByRole("navigation", { name: "Marketing" })

@@ -639,7 +639,12 @@ test.describe("marketing conversion routes", () => {
     await expect(headerNav.getByRole("link", { name: "Dental" })).toBeHidden();
     await expect(headerNav.getByRole("link", { name: "About" })).toBeVisible();
     await clinics.click();
+    await expect(headerNav.getByRole("link", { name: "Dental" })).toBeHidden();
+    await headerNav
+      .getByRole("button", { name: "Dental & oral health" })
+      .click();
     await expect(headerNav.getByRole("link", { name: "Dental" })).toBeVisible();
+    await headerNav.getByRole("button", { name: "Allied health" }).click();
     await expect(
       headerNav.getByRole("link", { name: "Physiotherapy" })
     ).toBeVisible();
@@ -654,7 +659,7 @@ test.describe("marketing conversion routes", () => {
       headerNav.getByRole("link", { name: "Sign in", exact: true })
     ).toBeVisible();
     await expect(
-      headerNav.getByRole("radiogroup", { name: "Theme" })
+      page.getByRole("button", { name: /Switch to (light|dark) mode/ })
     ).toBeVisible();
     await expect(
       headerNav.getByRole("link", { name: "How it works" })
@@ -1100,10 +1105,13 @@ test.describe("marketing conversion routes", () => {
     );
     expect(outline).not.toBe("none");
 
-    const theme = page.getByRole("radiogroup", { name: "Theme" });
+    const theme = page.getByRole("button", { name: "Switch to dark mode" });
     await expect(theme).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Light" })).toBeVisible();
-    await page.getByRole("radio", { name: "Dark" }).click();
+    const themeBox = await theme.boundingBox();
+    expect(themeBox).not.toBeNull();
+    expect(themeBox!.width).toBeGreaterThanOrEqual(44);
+    expect(themeBox!.height).toBeGreaterThanOrEqual(44);
+    await theme.click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-theme-mode",
       "dark"

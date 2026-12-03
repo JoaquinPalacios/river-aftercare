@@ -284,7 +284,13 @@ test.describe("Phase 1F.11 story clarity", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await showMarketingScheme(page, "light");
     await page.getByRole("button", { name: "Site menu" }).click();
-    await expect(page.getByRole("radio", { name: "Light" })).toBeVisible();
+    const mobileTheme = page.getByRole("button", {
+      name: "Switch to dark mode",
+    });
+    await expect(mobileTheme).toBeVisible();
+    await expect(
+      page.locator("[class*='navMenuPanel']").getByRole("radio")
+    ).toHaveCount(0);
     const mobilePanel = page.locator("[class*='navMenuPanel']");
     await expect(mobilePanel).toBeVisible();
     const mobileBox = await mobilePanel.boundingBox();

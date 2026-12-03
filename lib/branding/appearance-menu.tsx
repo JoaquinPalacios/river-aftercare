@@ -30,17 +30,24 @@ export function AppearanceMenu({
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const stored = parseThemePreference(localStorage.getItem(storageKey));
-    const fromDom = parseThemePreference(
-      document.documentElement.getAttribute("data-theme-mode")
-    );
-    if (stored) {
-      setPreference(stored);
-      return;
-    }
-    if (fromDom) {
-      setPreference(fromDom);
-    }
+    const sync = () => {
+      const stored = parseThemePreference(localStorage.getItem(storageKey));
+      const fromDom = parseThemePreference(
+        document.documentElement.getAttribute("data-theme-mode")
+      );
+      setPreference(stored ?? fromDom ?? "system");
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme-mode"],
+    });
+    window.addEventListener("storage", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", sync);
+    };
   }, [storageKey]);
 
   useEffect(() => {

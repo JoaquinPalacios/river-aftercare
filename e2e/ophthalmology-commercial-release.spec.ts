@@ -199,6 +199,10 @@ test("ophthalmology is public and the eight-specialty layout holds", async ({
     .getByRole("navigation", { name: "Marketing" })
     .getByRole("button", { name: "For clinics" })
     .click();
+  await page
+    .getByRole("navigation", { name: "Marketing" })
+    .getByRole("button", { name: "Medical & aesthetic" })
+    .click();
   await page.screenshot({
     path: `${ARTIFACTS}/nav-mobile-390-light.png`,
   });
@@ -215,6 +219,10 @@ test("ophthalmology is public and the eight-specialty layout holds", async ({
   await page
     .getByRole("navigation", { name: "Marketing" })
     .getByRole("button", { name: "For clinics" })
+    .click();
+  await page
+    .getByRole("navigation", { name: "Marketing" })
+    .getByRole("button", { name: "Medical & aesthetic" })
     .click();
   await expect(
     page

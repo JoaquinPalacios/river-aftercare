@@ -116,7 +116,10 @@ test.describe("mobile navigation accordion", () => {
     await expect(
       nav.getByRole("link", { name: "Sign in", exact: true })
     ).toBeVisible();
-    await expect(nav.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
+    await expect(nav.getByRole("radiogroup", { name: "Theme" })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Switch to dark mode" })
+    ).toBeVisible();
 
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -129,13 +132,48 @@ test.describe("mobile navigation accordion", () => {
       "/clinics"
     );
     const menu = panel(page);
-    await expect(menu.getByText("Dental & oral health")).toBeVisible();
-    await expect(menu.getByText("Allied health")).toBeVisible();
-    await expect(menu.getByText("Medical & aesthetic")).toBeVisible();
+    const dentalGroup = menu.getByRole("button", {
+      name: "Dental & oral health",
+    });
+    const allied = menu.getByRole("button", { name: "Allied health" });
+    const medical = menu.getByRole("button", { name: "Medical & aesthetic" });
+    await expect(dentalGroup).toHaveAttribute("aria-expanded", "false");
+    await expect(allied).toHaveAttribute("aria-expanded", "false");
+    await expect(medical).toHaveAttribute("aria-expanded", "false");
     for (const name of SPECIALTIES) {
+      await expect(nav.getByRole("link", { name, exact: true })).toBeHidden();
+    }
+
+    await dentalGroup.click();
+    await expect(
+      nav.getByRole("link", { name: "Dental", exact: true })
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Oral surgery", exact: true })
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Physiotherapy", exact: true })
+    ).toBeHidden();
+
+    await allied.click();
+    await expect(dentalGroup).toHaveAttribute("aria-expanded", "false");
+    await expect(
+      nav.getByRole("link", { name: "Dental", exact: true })
+    ).toBeHidden();
+    for (const name of ["Physiotherapy", "Chiropractic", "Podiatry"] as const) {
       const link = nav.getByRole("link", { name, exact: true });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", /.+/);
+    }
+
+    await medical.click();
+    await expect(allied).toHaveAttribute("aria-expanded", "false");
+    for (const name of [
+      "Cosmetic & aesthetic",
+      "Dermatology",
+      "Ophthalmology",
+    ] as const) {
+      await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole("link", { name: "Pricing" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Contact" })).toBeVisible();
@@ -165,15 +203,22 @@ test.describe("mobile navigation accordion", () => {
     ).toBeHidden();
 
     await trigger.click();
+    const allied = marketingNav(page).getByRole("button", {
+      name: "Allied health",
+    });
+    await expect(allied).toHaveAttribute("data-group-current", "true");
+    await expect(allied).toHaveAttribute("aria-expanded", "false");
+    await allied.click();
     const physio = marketingNav(page).getByRole("link", {
       name: "Physiotherapy",
       exact: true,
     });
     await expect(physio).toHaveAttribute("aria-current", "page");
     await expect(physio).toHaveAttribute("data-vertical", "physiotherapy");
-    await expect(
-      marketingNav(page).getByRole("link", { name: "Dental", exact: true })
-    ).not.toHaveAttribute("aria-current", "page");
+    await expect(panel(page).locator('a[href="/dental"]')).not.toHaveAttribute(
+      "aria-current",
+      "page"
+    );
   });
 
   test("scrolls one surface at a short height and reaches the theme control", async ({
@@ -203,6 +248,9 @@ test.describe("mobile navigation accordion", () => {
     expect(pricingHit).toBe(true);
 
     await (await clinicsTrigger(page)).click();
+    await marketingNav(page)
+      .getByRole("button", { name: "Allied health" })
+      .click();
     const metrics = await menu.evaluate((element) => {
       const scrollers = [
         element,
@@ -230,21 +278,30 @@ test.describe("mobile navigation accordion", () => {
       .poll(() => menu.evaluate((element) => element.scrollTop))
       .toBeGreaterThan(24);
 
-    const theme = page.getByRole("radio", { name: "Dark" });
-    await wheelUntilInside(page, theme);
-    const themeHit = await theme.evaluate((element) => {
+    const signIn = marketingNav(page).getByRole("link", {
+      name: "Sign in",
+      exact: true,
+    });
+    await wheelUntilInside(page, signIn);
+    const signInHit = await signIn.evaluate((element) => {
       const box = element.getBoundingClientRect();
       const hit = document.elementFromPoint(
         box.left + box.width / 2,
         box.top + box.height / 2
       );
-      return element === hit;
+      return element === hit || element.contains(hit);
     });
-    expect(themeHit).toBe(true);
+    expect(signInHit).toBe(true);
+    const theme = page.getByRole("button", { name: "Switch to dark mode" });
     await theme.click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-theme-mode",
       "dark"
+    );
+    await expect(panel(page)).toBeVisible();
+    await expect(await clinicsTrigger(page)).toHaveAttribute(
+      "aria-expanded",
+      "true"
     );
 
     const scrolled = await menu.evaluate((element) => element.scrollTop);
@@ -297,16 +354,17 @@ test.describe("mobile navigation accordion", () => {
     await expect(
       marketingNav(page).getByRole("link", { name: "Overview" })
     ).toBeFocused();
-
-    for (let step = 0; step < 12; step += 1) {
-      const name = await page.evaluate(
-        () => document.activeElement?.textContent?.trim() ?? ""
-      );
-      if (name === "Ophthalmology") {
-        break;
-      }
-      await page.keyboard.press("Tab");
-    }
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const medical = marketingNav(page).getByRole("button", {
+      name: "Medical & aesthetic",
+    });
+    await expect(medical).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     const ophthalmology = marketingNav(page).getByRole("link", {
       name: "Ophthalmology",
       exact: true,
@@ -365,10 +423,12 @@ test.describe("mobile navigation accordion", () => {
     await page.goto(marketingUrl("/"), { waitUntil: "load" });
     await openMobileMenu(page);
     const duration = await page
-      .locator("[data-open]")
+      .locator("[class*='navMenuPanel'] [data-open]")
+      .first()
       .evaluate((element) => getComputedStyle(element).transitionDuration);
     const chevron = await page
       .locator("[class*='navMenuChevron']")
+      .first()
       .evaluate((element) => getComputedStyle(element).transitionDuration);
     expect(duration).toBe("0s");
     expect(chevron).toBe("0s");
@@ -382,13 +442,16 @@ test.describe("mobile navigation accordion", () => {
       document.documentElement.setAttribute("data-mk-motion", "enhance");
     });
     await openMobileMenu(page);
-    const duration = await page.locator("[data-open]").evaluate((element) => {
-      const value = getComputedStyle(element).transitionDuration;
-      const seconds = value.endsWith("ms")
-        ? Number.parseFloat(value) / 1000
-        : Number.parseFloat(value);
-      return seconds;
-    });
+    const duration = await page
+      .locator("[class*='navMenuPanel'] [data-open]")
+      .first()
+      .evaluate((element) => {
+        const value = getComputedStyle(element).transitionDuration;
+        const seconds = value.endsWith("ms")
+          ? Number.parseFloat(value) / 1000
+          : Number.parseFloat(value);
+        return seconds;
+      });
     expect(duration).toBeGreaterThanOrEqual(0.18);
     expect(duration).toBeLessThanOrEqual(0.22);
   });
@@ -396,6 +459,30 @@ test.describe("mobile navigation accordion", () => {
   test("keeps the desktop three-column menu and drops the mobile lock on resize", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto(marketingUrl("/"), { waitUntil: "load" });
+    await expect(page.getByRole("button", { name: "Site menu" })).toBeVisible();
+    await openMobileMenu(page);
+    await (await clinicsTrigger(page)).click();
+    await marketingNav(page)
+      .getByRole("button", { name: "Medical & aesthetic" })
+      .click();
+    const landscapeMenu = panel(page);
+    const landscapeSignIn = marketingNav(page).getByRole("link", {
+      name: "Sign in",
+      exact: true,
+    });
+    await scrollPanelBy(page, 400);
+    await expect
+      .poll(() => landscapeMenu.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(20);
+    await landscapeSignIn.scrollIntoViewIfNeeded();
+    await expect(landscapeSignIn).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.getByRole("button", { name: "Site menu" })).toBeHidden();
+
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(marketingUrl("/"), { waitUntil: "load" });
     const header = marketingNav(page);
@@ -432,5 +519,61 @@ test.describe("mobile navigation accordion", () => {
       .not.toBe("fixed");
     await header.getByRole("button", { name: "For clinics" }).click();
     await expect(desktop).toHaveAttribute("data-layout", "columns");
+  });
+
+  test("keeps System until the mobile toggle chooses light or dark", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const key = "aftercare-guide-marketing-theme";
+      if (window.localStorage.getItem(key) == null) {
+        window.localStorage.setItem(key, "system");
+      }
+    });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(marketingUrl("/"), { waitUntil: "load" });
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme-mode",
+      "system"
+    );
+    const toggle = page.getByRole("button", { name: "Switch to light mode" });
+    await expect(toggle).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.localStorage.getItem("aftercare-guide-marketing-theme")
+        )
+      )
+      .toBe("system");
+
+    await openMobileMenu(page);
+    await (await clinicsTrigger(page)).click();
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme-mode",
+      "light"
+    );
+    await expect(panel(page)).toBeVisible();
+    await expect(await clinicsTrigger(page)).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    );
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme-mode",
+      "light"
+    );
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("button", { name: /Change colour theme/ }).click();
+    await expect(
+      page.getByRole("menuitemradio", { name: "Light" })
+    ).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: "System" }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme-mode",
+      "system"
+    );
   });
 });

@@ -414,8 +414,10 @@ test.describe("clinic vertical acquisition pages", () => {
     await page.goto(marketingUrl("/dental"), { waitUntil: "load" });
     await page.getByRole("button", { name: "Site menu" }).click();
     await header.getByRole("button", { name: "For clinics" }).click();
+    await header.getByRole("button", { name: "Dental & oral health" }).click();
     const mobileDental = header.getByRole("link", { name: "Dental" });
     await expect(mobileDental).toHaveAttribute("aria-current", "page");
+    await header.getByRole("button", { name: "Allied health" }).click();
     await header.getByRole("link", { name: "Chiropractic" }).click();
     await expect(page).toHaveURL(marketingUrl("/chiropractic"));
   });

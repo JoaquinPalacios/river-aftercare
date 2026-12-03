@@ -88,7 +88,9 @@ function renderMenu() {
     );
   });
   const menu = container.querySelector("[popover]") as HTMLDivElement;
-  const trigger = container.querySelector("button") as HTMLButtonElement;
+  const trigger = container.querySelector(
+    'button[aria-label="Site menu"]'
+  ) as HTMLButtonElement;
   menu.hidePopover = () => {
     openMenus.delete(menu);
     menu.dispatchEvent(new Event("toggle"));
