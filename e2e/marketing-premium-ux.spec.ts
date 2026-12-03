@@ -151,6 +151,7 @@ test.describe("premium marketing UX", () => {
     await page.getByRole("button", { name: "Site menu" }).click();
 
     const nav = page.getByRole("navigation", { name: "Marketing" });
+    await nav.getByRole("button", { name: "For clinics" }).click();
     const clinicList = nav.getByRole("list", { name: "For clinics" });
     const gap = await clinicList.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -233,6 +234,7 @@ test.describe("premium marketing UX", () => {
       await page.goto(marketingUrl("/"), { waitUntil: "load" });
       await page.getByRole("button", { name: "Site menu" }).click();
       const nav = page.getByRole("navigation", { name: "Marketing" });
+      await nav.getByRole("button", { name: "For clinics" }).click();
       const panel = page.locator("[class*='navMenuPanel']");
 
       const canScroll = await panel.evaluate((element) => {
@@ -832,6 +834,10 @@ test.describe("premium marketing UX", () => {
     await page.locator("[class*='navMenuPanel']").screenshot({
       path: "test-results/artifacts/mobile-nav-dark-390x844.png",
     });
+    await page
+      .getByRole("navigation", { name: "Marketing" })
+      .getByRole("button", { name: "For clinics" })
+      .click();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");

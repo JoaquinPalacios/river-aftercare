@@ -249,7 +249,7 @@ test.describe("about practice cards and header logo focus", () => {
     await page.getByRole("button", { name: "Site menu" }).click();
     await expect(
       page.getByRole("navigation", { name: "Marketing" }).getByRole("link", {
-        name: "Overview",
+        name: "About",
         exact: true,
       })
     ).toBeVisible();

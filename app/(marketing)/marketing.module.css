@@ -810,9 +810,12 @@ html[data-theme-mode="dark"] .wordmarkName {
 }
 
 .navMenuPanel {
+  --mk-nav-anchor-bottom: var(--mk-header-height);
+  --mk-nav-viewport-height: 100svh;
+  --mk-nav-viewport-height: 100dvh;
   box-sizing: border-box;
   inset: auto;
-  top: 3.85rem;
+  top: calc(var(--mk-nav-anchor-bottom) + 0.5rem);
   right: 0.7rem;
   left: 0.7rem;
   bottom: auto;
@@ -822,9 +825,12 @@ html[data-theme-mode="dark"] .wordmarkName {
   width: auto;
   max-width: none;
   height: auto;
-  max-height: calc(100svh - var(--mk-header-height) - 1rem);
   max-height: calc(
-    100dvh - var(--mk-header-height) - 1rem - env(safe-area-inset-bottom, 0px)
+    var(--mk-nav-viewport-height) - var(--mk-nav-anchor-bottom) - 0.75rem
+  );
+  max-height: calc(
+    var(--mk-nav-viewport-height) - var(--mk-nav-anchor-bottom) - 0.75rem -
+      env(safe-area-inset-bottom, 0px)
   );
   min-height: 0;
   overflow: hidden;
@@ -845,6 +851,12 @@ html[data-theme-mode="dark"] .wordmarkName {
 .navMenuPanel:popover-open {
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.4rem;
+  touch-action: pan-y;
+  scrollbar-width: thin;
 }
 
 .navMenuPanel:focus {
@@ -856,24 +868,48 @@ html[data-theme-mode="dark"] .wordmarkName {
   outline-offset: 3px;
 }
 
-@supports (anchor-name: --mk-nav-trigger) {
-  .navMenuPanel {
-    position-anchor: --mk-nav-trigger;
-    top: calc(anchor(bottom) + 0.5rem);
-    right: 0.7rem;
-    left: 0.7rem;
-  }
-}
-
 .navMenuList {
   display: grid;
   gap: 0.08rem;
   margin: 0;
   padding: 0.05rem 0 0.15rem;
   list-style: none;
+}
+
+.navMenuDisclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navMenuDisclosure[data-open="false"] {
+  visibility: hidden;
+}
+
+.navMenuDisclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.navMenuDisclosureBody {
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
+  padding-inline-start: 0.4rem;
+}
+
+.navMenuChevron {
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.08rem) rotate(45deg);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.navMenuDisclosureTrigger[aria-expanded="true"] .navMenuChevron {
+  transform: translateY(0.06rem) rotate(225deg);
 }
 
 .navMenuGroup {
@@ -924,15 +960,10 @@ html[data-theme-mode="dark"] .wordmarkName {
 
 .navMenuMeta {
   display: grid;
-  flex-shrink: 0;
   gap: 0.12rem;
   margin: 0.15rem 0 0;
   padding: 0.45rem 0.15rem 0.1rem;
   border-top: 1px solid var(--mk-line);
-  background: light-dark(
-    color-mix(in srgb, var(--mk-brand) 3%, #fffdf9),
-    color-mix(in srgb, var(--mk-cobalt) 10%, #151922)
-  );
 }
 
 .navMenuRow {
@@ -1035,6 +1066,7 @@ html[data-theme-mode="dark"] .wordmarkName {
 .navMenuRow:focus-visible,
 .navMenuRow:active,
 .navMenuRow[aria-current="page"],
+.navMenuRow[data-section-current="true"],
 .navMenuRow[aria-expanded="true"],
 .navMenuRow[aria-checked="true"] {
   color: var(--mk-ink);
@@ -1052,7 +1084,30 @@ html[data-theme-mode="dark"] .wordmarkName {
   );
 }
 
-.navMenuRow[aria-current="page"] {
+.navMenuRow.navMenuPrimary {
+  justify-content: center;
+  width: auto;
+  margin: 0.1rem 0.15rem 0.05rem;
+  border-radius: 999px;
+  background: var(--mk-brand-strong);
+  color: var(--mk-on-brand);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #0a0d14 8%, transparent),
+    0 8px 18px color-mix(in srgb, var(--mk-brand-strong) 16%, transparent);
+}
+
+.navMenuRow.navMenuPrimary:active {
+  color: var(--mk-on-brand);
+  background: var(--mk-brand-active);
+}
+
+.navMenuRow.navMenuPrimary:focus-visible {
+  color: var(--mk-on-brand);
+  outline-offset: 3px;
+}
+
+.navMenuRow[aria-current="page"],
+.navMenuRow[data-section-current="true"] {
   background: light-dark(
     color-mix(in srgb, var(--mk-ink) 9%, transparent),
     color-mix(in srgb, #ffffff 12%, transparent)
@@ -1081,7 +1136,13 @@ html[data-theme-mode="dark"] .wordmarkName {
     );
   }
 
+  .navMenuRow.navMenuPrimary:hover {
+    color: var(--mk-on-brand);
+    background: var(--mk-brand-hover);
+  }
+
   .navMenuRow[aria-current="page"]:hover,
+  .navMenuRow[data-section-current="true"]:hover,
   .navMenuRow[aria-checked="true"]:hover {
     background: light-dark(
       color-mix(in srgb, var(--mk-ink) 11%, transparent),
@@ -6477,6 +6538,8 @@ html[data-theme-mode="dark"] .wordmarkName {
   .textLink::after,
   .navMenuRow,
   .navMenuTrigger,
+  .navMenuDisclosure,
+  .navMenuChevron,
   .navClinicsTrigger,
   .navClinicsLink,
   .navClinicsPanel,

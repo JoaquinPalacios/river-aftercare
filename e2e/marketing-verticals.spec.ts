@@ -413,6 +413,7 @@ test.describe("clinic vertical acquisition pages", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(marketingUrl("/dental"), { waitUntil: "load" });
     await page.getByRole("button", { name: "Site menu" }).click();
+    await header.getByRole("button", { name: "For clinics" }).click();
     const mobileDental = header.getByRole("link", { name: "Dental" });
     await expect(mobileDental).toHaveAttribute("aria-current", "page");
     await header.getByRole("link", { name: "Chiropractic" }).click();

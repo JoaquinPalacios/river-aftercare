@@ -9,7 +9,10 @@
  * scrollbar gap, which keeps the page from shifting.
  *
  * Background touch and wheel gestures are cancelled so iOS Safari cannot
- * rubber-band the page. The menu panel can still scroll internally.
+ * rubber-band the page. A gesture whose target sits inside the allowed
+ * panel is left alone when that panel, or a descendant the user can
+ * actually scroll, still has room in that direction. An overflow-hidden
+ * ancestor is not treated as that scroller.
  *
  * Inline styles written here are restored to the values they had before the
  * lock. On the same page, scroll position is written back instantly so
@@ -81,8 +84,15 @@ function scrollbarWidth(): number {
   return Math.max(0, window.innerWidth - document.documentElement.clientWidth);
 }
 
+function userCanScroll(element: HTMLElement): boolean {
+  const overflowY = getComputedStyle(element).overflowY;
+  return (
+    overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay"
+  );
+}
+
 function canElementScrollBy(element: HTMLElement, deltaY: number): boolean {
-  if (deltaY === 0) {
+  if (deltaY === 0 || !userCanScroll(element)) {
     return false;
   }
   const maxScroll = element.scrollHeight - element.clientHeight;
@@ -103,7 +113,21 @@ function gestureMayScroll(
   if (!allow || !(target instanceof Node) || !allow.contains(target)) {
     return false;
   }
-  return canElementScrollBy(allow, deltaY);
+
+  const start = target instanceof HTMLElement ? target : target.parentElement;
+  for (
+    let node = start;
+    node instanceof HTMLElement;
+    node = node.parentElement
+  ) {
+    if (canElementScrollBy(node, deltaY)) {
+      return true;
+    }
+    if (node === allow) {
+      break;
+    }
+  }
+  return false;
 }
 
 function bindBackgroundGestureLock(allow: HTMLElement | null | undefined) {

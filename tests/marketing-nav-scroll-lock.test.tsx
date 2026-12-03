@@ -242,4 +242,49 @@ describe("marketing mobile navigation scroll lock", () => {
     expect(document.body.style.overflow).toBe("");
     expect(document.body.style.paddingRight).toBe("3px");
   });
+
+  it("collapses For clinics until chosen and resets it when the menu closes", () => {
+    const rendered = renderMenu();
+    root = rendered.root;
+    container = rendered.container;
+    const clinics = [...rendered.container.querySelectorAll("button")].find(
+      (button) => button.textContent?.includes("For clinics")
+    );
+    const disclosure = rendered.container.querySelector("[data-open]");
+    const overview = rendered.container.querySelector("a[href='/clinics']");
+    if (
+      !(clinics instanceof HTMLButtonElement) ||
+      !(disclosure instanceof HTMLElement) ||
+      !(overview instanceof HTMLAnchorElement)
+    ) {
+      throw new Error("Missing For clinics accordion.");
+    }
+
+    expect(clinics.getAttribute("aria-expanded")).toBe("false");
+    expect(clinics.getAttribute("aria-controls")).toBe(disclosure.id);
+    expect(disclosure.getAttribute("data-open")).toBe("false");
+    expect(disclosure.hasAttribute("inert")).toBe(true);
+    expect(overview.closest("[inert]")).toBe(disclosure);
+
+    act(() => {
+      clinics.click();
+    });
+    expect(clinics.getAttribute("aria-expanded")).toBe("true");
+    expect(disclosure.hasAttribute("inert")).toBe(false);
+    expect(overview.closest("[inert]")).toBeNull();
+
+    openMenu(rendered.menu);
+    expect(clinics.getAttribute("aria-expanded")).toBe("false");
+    expect(disclosure.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      clinics.click();
+    });
+    expect(clinics.getAttribute("aria-expanded")).toBe("true");
+
+    closeMenu(rendered.menu);
+    expect(clinics.getAttribute("aria-expanded")).toBe("false");
+    expect(rendered.menu.scrollTop).toBe(0);
+    expect(disclosure.hasAttribute("inert")).toBe(true);
+  });
 });

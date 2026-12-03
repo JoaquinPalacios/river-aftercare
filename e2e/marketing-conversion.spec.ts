@@ -634,6 +634,11 @@ test.describe("marketing conversion routes", () => {
     await expect(menu).toBeVisible();
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
+    const clinics = headerNav.getByRole("button", { name: "For clinics" });
+    await expect(clinics).toHaveAttribute("aria-expanded", "false");
+    await expect(headerNav.getByRole("link", { name: "Dental" })).toBeHidden();
+    await expect(headerNav.getByRole("link", { name: "About" })).toBeVisible();
+    await clinics.click();
     await expect(headerNav.getByRole("link", { name: "Dental" })).toBeVisible();
     await expect(
       headerNav.getByRole("link", { name: "Physiotherapy" })
@@ -686,16 +691,16 @@ test.describe("marketing conversion routes", () => {
 
     const menu = page.getByRole("button", { name: "Site menu" });
     const headerNav = page.getByRole("navigation", { name: "Marketing" });
-    const firstLink = headerNav.getByRole("link", { name: "Overview" });
+    const clinics = headerNav.getByRole("button", { name: "For clinics" });
     const about = headerNav.getByRole("link", { name: "About" });
 
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await expect(firstLink).toBeVisible();
+    await expect(clinics).toBeVisible();
     await expect(about).toBeVisible();
-    await expect(firstLink).not.toBeFocused();
+    await expect(clinics).not.toBeFocused();
     await expect(about).not.toBeFocused();
-    const pointerOutline = await firstLink.evaluate(
+    const pointerOutline = await clinics.evaluate(
       (element) => getComputedStyle(element).outlineStyle
     );
     expect(pointerOutline).toBe("none");
@@ -704,8 +709,8 @@ test.describe("marketing conversion routes", () => {
     });
 
     await page.keyboard.press("Tab");
-    await expect(firstLink).toBeFocused();
-    const keyboardOutline = await firstLink.evaluate((element) =>
+    await expect(clinics).toBeFocused();
+    const keyboardOutline = await clinics.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).outlineWidth)
     );
     expect(keyboardOutline).toBeGreaterThanOrEqual(2);
@@ -715,8 +720,8 @@ test.describe("marketing conversion routes", () => {
     await menu.focus();
     await page.keyboard.press("Enter");
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await expect(firstLink).toBeFocused();
-    const enterOutline = await firstLink.evaluate((element) =>
+    await expect(clinics).toBeFocused();
+    const enterOutline = await clinics.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).outlineWidth)
     );
     expect(enterOutline).toBeGreaterThanOrEqual(2);
@@ -1074,9 +1079,8 @@ test.describe("marketing conversion routes", () => {
     const menu = page.getByRole("button", { name: "Site menu" });
     await menu.click();
 
-    const pricing = page
-      .getByRole("navigation", { name: "Marketing" })
-      .getByRole("link", { name: "Pricing" });
+    const headerNav = page.getByRole("navigation", { name: "Marketing" });
+    const pricing = headerNav.getByRole("link", { name: "Pricing" });
     const box = await pricing.boundingBox();
     expect(box, "Pricing row should be visible").not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -1088,12 +1092,10 @@ test.describe("marketing conversion routes", () => {
     );
     expect(hoverBg).not.toBe("rgba(0, 0, 0, 0)");
 
-    const firstClinicLink = page
-      .getByRole("navigation", { name: "Marketing" })
-      .getByRole("link", { name: "Overview" });
+    const clinics = headerNav.getByRole("button", { name: "For clinics" });
     await page.keyboard.press("Tab");
-    await expect(firstClinicLink).toBeFocused();
-    const outline = await firstClinicLink.evaluate(
+    await expect(clinics).toBeFocused();
+    const outline = await clinics.evaluate(
       (element) => getComputedStyle(element).outlineStyle
     );
     expect(outline).not.toBe("none");

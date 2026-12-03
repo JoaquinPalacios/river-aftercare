@@ -160,6 +160,7 @@ test.describe("clinics overview hub", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(marketingUrl("/clinics"), { waitUntil: "load" });
     await page.getByRole("button", { name: "Site menu" }).click();
+    await header.getByRole("button", { name: "For clinics" }).click();
     const mobileOverview = header.getByRole("link", { name: "Overview" });
     await expect(mobileOverview).toHaveAttribute("href", "/clinics");
     await expect(mobileOverview).toHaveAttribute("aria-current", "page");

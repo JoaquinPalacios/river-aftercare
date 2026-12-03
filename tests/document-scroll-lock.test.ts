@@ -237,6 +237,7 @@ describe("lockDocumentScroll", () => {
 
   it("blocks background wheel and touch scrolling and lets the menu panel scroll", () => {
     const menu = document.createElement("div");
+    menu.style.overflowY = "auto";
     document.body.appendChild(menu);
     restorers.push(() => menu.remove());
     setBoxMetrics(menu, {
@@ -272,5 +273,50 @@ describe("lockDocumentScroll", () => {
     unlock();
     const after = wheel(document, 30);
     expect(after.defaultPrevented).toBe(false);
+  });
+
+  it("lets a nested overflow scroller move when the allowed panel itself cannot", () => {
+    const panel = document.createElement("div");
+    panel.style.overflow = "hidden";
+    const list = document.createElement("div");
+    list.style.overflowY = "auto";
+    const row = document.createElement("a");
+    row.textContent = "Pricing";
+    list.append(row);
+    panel.append(list);
+    document.body.append(panel);
+    restorers.push(() => panel.remove());
+    setBoxMetrics(panel, {
+      scrollHeight: 480,
+      clientHeight: 480,
+      scrollTop: 0,
+    });
+    setBoxMetrics(list, {
+      scrollHeight: 900,
+      clientHeight: 240,
+      scrollTop: 20,
+    });
+
+    const unlock = lockDocumentScroll({ allowScrollWithin: panel });
+
+    const rowWheel = wheel(row, 40);
+    expect(rowWheel.defaultPrevented).toBe(false);
+
+    document.dispatchEvent(
+      Object.assign(new Event("touchstart", { bubbles: true }), {
+        touches: [{ clientY: 160 }],
+      })
+    );
+    const listTouch = touchMove(list, 90);
+    expect(listTouch.defaultPrevented).toBe(false);
+
+    const panelWheel = wheel(panel, 40);
+    expect(panelWheel.defaultPrevented).toBe(true);
+
+    list.scrollTop = 0;
+    const atTop = wheel(row, -16);
+    expect(atTop.defaultPrevented).toBe(true);
+
+    unlock();
   });
 });

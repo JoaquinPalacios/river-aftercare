@@ -60,6 +60,10 @@ describe("marketing mobile navigation", () => {
     expect(html).toContain("navMenuRow");
     expect(html).toContain("navMenuMeta");
     expect(html).toContain("navMenuOverview");
+    expect(html).toContain("navMenuDisclosure");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("aria-controls=");
+    expect(html).toContain("inert");
     expect(html).toContain('data-vertical="dental"');
     expect(html).not.toContain("How it works");
     expect(html).not.toContain("Clinic preview");
@@ -100,7 +104,12 @@ describe("marketing mobile navigation", () => {
     expect(styles).toContain("display: none");
     expect(styles).toContain(".navMenuMeta");
     expect(styles).toContain("100dvh");
+    expect(styles).toContain("100svh");
     expect(styles).toContain("env(safe-area-inset-bottom");
+    expect(styles).toContain("overflow-y: auto");
+    expect(styles).toContain("grid-template-rows: 0fr");
+    expect(styles).toContain("grid-template-rows: 1fr");
+    expect(styles).toContain("200ms");
     expect(styles).toContain(".navMenuPanel:popover-open");
     expect(styles).toMatch(
       /\.navMenuPanel:popover-open\s*\{[^}]*display:\s*flex/
@@ -108,7 +117,7 @@ describe("marketing mobile navigation", () => {
     expect(styles).not.toContain(".navMenuLink");
   });
 
-  it("parks pointer focus on the panel and only autofocuses the first clinic link for keyboard open", () => {
+  it("parks pointer focus on the panel and moves keyboard open to the first available control", () => {
     const source = readFileSync(
       "app/(marketing)/components/marketing-nav-menu.tsx",
       "utf8"
