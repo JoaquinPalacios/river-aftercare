@@ -13,6 +13,7 @@ import {
 import { clinicAssetErrorClass } from "@/lib/clinic-assets/errors";
 import { getClinicAssetStorage } from "@/lib/clinic-assets/get-clinic-asset-storage";
 import { RETIRED_TENANT_CACHE_CONTROL } from "@/lib/aftercare/retired-tenant-http";
+import { ASSET_DOCUMENT_CONTENT_SECURITY_POLICY } from "@/lib/http/security-headers";
 import { getPrisma } from "@/lib/prisma";
 
 export const CLINIC_LOGO_RESPONSE_HEADERS = {
@@ -20,7 +21,7 @@ export const CLINIC_LOGO_RESPONSE_HEADERS = {
   "Content-Disposition": "inline",
   "Cache-Control": "public, max-age=3600, immutable",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'none'; sandbox",
+  "Content-Security-Policy": ASSET_DOCUMENT_CONTENT_SECURITY_POLICY,
 } as const;
 
 export const CLINIC_LOGO_PUBLIC_RESPONSE_HEADERS = {

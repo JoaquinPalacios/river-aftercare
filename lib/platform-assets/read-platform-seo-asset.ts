@@ -7,6 +7,7 @@ import {
   requestHostMatchesClinicAssetPublicOrigin,
 } from "@/lib/clinic-assets/config";
 import { clinicAssetErrorClass } from "@/lib/clinic-assets/errors";
+import { ASSET_DOCUMENT_CONTENT_SECURITY_POLICY } from "@/lib/http/security-headers";
 import { getPlatformSeoAssetStorage } from "@/lib/platform-assets/get-platform-seo-asset-storage";
 import {
   mimeTypeForPlatformSeoExtension,
@@ -25,7 +26,7 @@ export const PLATFORM_SEO_ASSET_FALLBACK_RESPONSE_HEADERS = {
   "Content-Disposition": "inline",
   "Cache-Control": "public, max-age=3600, immutable",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'none'; sandbox",
+  "Content-Security-Policy": ASSET_DOCUMENT_CONTENT_SECURITY_POLICY,
 } as const;
 
 export function emptyPlatformSeoAssetResponse(): NextResponse {
