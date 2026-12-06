@@ -552,7 +552,7 @@ test.describe("premium marketing UX", () => {
     await expect(who.getByText("Who it is for")).toBeVisible();
     await expect(
       who.getByText(
-        "River Aftercare is built for clinics where care continues after the appointment — including dental, physiotherapy, chiropractic, cosmetic and other appropriate allied-health settings."
+        "River Aftercare is built for practices where care continues after the appointment — from dental and oral surgery to allied health, medical specialties and aesthetic treatments. One dedicated platform, adapted to the way different clinics deliver patient aftercare."
       )
     ).toBeVisible();
     await expect(
@@ -607,7 +607,7 @@ test.describe("premium marketing UX", () => {
     const desktopLayout = await who.evaluate((section) => {
       const heading = section.querySelector("#about-who");
       const copy = [...section.querySelectorAll("p")].find((node) =>
-        node.textContent?.includes("built for clinics where care continues")
+        node.textContent?.includes("built for practices where care continues")
       );
       const nav = section.querySelector("nav");
       if (
@@ -623,7 +623,7 @@ test.describe("premium marketing UX", () => {
       const source = section.innerHTML;
       return {
         copyBeforeNavInDom:
-          source.indexOf("built for clinics where care continues") <
+          source.indexOf("built for practices where care continues") <
           source.indexOf('aria-label="Clinic types"'),
         moduleLeftOfCopy: navBox.left < headingBox.left - 24,
         copyRightOfModule: copyBox.left > navBox.right - 8,
@@ -659,7 +659,7 @@ test.describe("premium marketing UX", () => {
       const mobileLayout = await who.evaluate((section) => {
         const heading = section.querySelector("#about-who");
         const copy = [...section.querySelectorAll("p")].find((node) =>
-          node.textContent?.includes("built for clinics where care continues")
+          node.textContent?.includes("built for practices where care continues")
         );
         const nav = section.querySelector("nav");
         if (

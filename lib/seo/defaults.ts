@@ -82,7 +82,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: null,
     index: INDEXABLE_ROBOTS.index,
     follow: INDEXABLE_ROBOTS.follow,
-    lastModified: "2026-09-16",
+    lastModified: "2026-12-06",
   },
   "/privacy": {
     seoTitle: "Privacy Policy",
@@ -127,7 +127,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: null,
     index: true,
     follow: true,
-    lastModified: "2026-11-25",
+    lastModified: "2026-12-06",
   },
   "/physiotherapy": {
     seoTitle: "Physiotherapy Aftercare & Home Exercise Plans | River Aftercare",
@@ -139,7 +139,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: null,
     index: true,
     follow: true,
-    lastModified: "2026-11-25",
+    lastModified: "2026-12-06",
   },
   "/chiropractic": {
     seoTitle: "Chiropractic Patient Aftercare Software | River Aftercare",
@@ -163,7 +163,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: null,
     index: true,
     follow: true,
-    lastModified: "2026-11-25",
+    lastModified: "2026-12-06",
   },
   "/oral-surgery": {
     seoTitle: "Oral Surgery Aftercare Software | River Aftercare",
@@ -175,7 +175,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/oral-surgery.png",
     index: true,
     follow: true,
-    lastModified: "2026-11-30",
+    lastModified: "2026-12-06",
   },
   "/podiatry": {
     seoTitle: "Podiatry Patient Aftercare Software | River Aftercare",
@@ -187,7 +187,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/podiatry.png",
     index: true,
     follow: true,
-    lastModified: "2026-12-01",
+    lastModified: "2026-12-06",
   },
   "/dermatology": {
     seoTitle: "Dermatology Aftercare Software | River Aftercare",
@@ -199,7 +199,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/dermatology.png",
     index: true,
     follow: true,
-    lastModified: "2026-11-30",
+    lastModified: "2026-12-06",
   },
   "/ophthalmology": {
     seoTitle: "Ophthalmology Patient Aftercare Software | River Aftercare",
@@ -211,7 +211,7 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     ogImagePath: "/marketing/og/ophthalmology.png",
     index: true,
     follow: true,
-    lastModified: "2026-12-01",
+    lastModified: "2026-12-06",
   },
 };
 

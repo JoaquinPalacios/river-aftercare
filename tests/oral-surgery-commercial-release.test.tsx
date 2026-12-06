@@ -355,7 +355,7 @@ describe("oral surgery commercial release candidate", () => {
       metaDescription:
         "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
       ogImagePath: "/marketing/og/oral-surgery.png",
-      lastModified: "2026-11-30",
+      lastModified: "2026-12-06",
     });
     const copy = JSON.stringify(ORAL_SURGERY_LANDING);
     expect(copy).toContain(ORAL_SURGERY_POSITIONING);

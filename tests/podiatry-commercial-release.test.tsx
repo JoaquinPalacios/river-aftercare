@@ -430,7 +430,7 @@ describe("podiatry commercial release candidate", () => {
         "Digital aftercare for podiatry practices. Share clinic-branded post-treatment and home-care guidance patients can revisit between appointments.",
       ogImagePath: "/marketing/og/podiatry.png",
       index: true,
-      lastModified: "2026-12-01",
+      lastModified: "2026-12-06",
     });
     expect(PODIATRY_LANDING.hero.panel.items.map((item) => item.title)).toEqual(
       [

@@ -11,9 +11,27 @@ import {
 import { PUBLIC_PLAN_ALLOWANCE_SUMMARY } from "@/lib/marketing/plans";
 import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
 
+const CLINIC_CONTENT_RESPONSIBILITY =
+  "Your practice remains responsible for approving all clinical content.";
+
+function ownGuidanceIntroduction(focus: string): string {
+  return `${ORAL_SURGERY_POSITIONING} Bring ${focus} into a professional, clinic-branded digital experience. Create and publish your own approved guidance using ${PRODUCT_NAME}'s guide editor, then share it by link or QR code. Your logo, colours, wording and contact details stay together.`;
+}
+
+function practitionerAuthoredNote(disclosure: string): string {
+  return `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${disclosure} ${CLINIC_CONTENT_RESPONSIBILITY}`;
+}
+
 export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   path: "/oral-surgery",
   themeId: "oral-surgery",
+  contextLink: {
+    placement: "fit",
+    before: `${PRODUCT_NAME} also supports `,
+    href: "/dental",
+    label: "routine dental aftercare",
+    after: " through its dedicated dental practice workflow.",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for oral surgery practices`,
     h1: "Postoperative instructions patients can reopen after they leave.",
@@ -59,14 +77,16 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
         body: "A printed sheet can stay at the practice, and a file in a message thread is not always the page someone opens that evening.",
       },
       {
-        title: "Routine dental handouts are a different job",
-        body: "Oral surgery instructions need their own presentation, separate from everyday dental aftercare.",
+        title: "Surgical recovery has its own instructions",
+        body: "Postoperative guidance after oral surgery is written for that procedure, and patients need it again once they are home.",
       },
     ],
   },
   solution: {
     h2: "One branded page for the instructions you already give",
-    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} turns the postoperative instructions your practice approves into a branded web page. Patients reopen that page from the same link or QR code. Your logo, colours, wording and contact details stay together.`,
+    body: ownGuidanceIntroduction(
+      "the postoperative instructions your practice already uses"
+    ),
     benefits: [
       {
         title: "Written for this practice",
@@ -97,7 +117,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
       "practice contact and escalation details",
     ],
     boundary: `${PRODUCT_NAME} publishes the instructions your practice writes or approves. It does not decide clinical care, and it is not a substitute for urgent contact with the practice or emergency services.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${ORAL_SURGERY_TEMPLATE_DISCLOSURE} This is separate from routine dental aftercare.`,
+    note: practitionerAuthoredNote(ORAL_SURGERY_TEMPLATE_DISCLOSURE),
   },
   workflow: {
     h2: "From approved instructions to a page patients can reopen",
@@ -124,12 +144,12 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
     {
       kind: "copy",
       eyebrow: "How it fits",
-      h2: "A publishing page for oral surgery instructions",
-      body: `${PRODUCT_NAME} sits beside the practice software you already use. It is the patient-facing page for instructions you approve. It is not the clinical record, and it is not the dental aftercare page used for routine dentistry.`,
+      h2: "Extend your surgical care beyond the procedure",
+      body: `${PRODUCT_NAME} sits beside the practice software you already use. It is the branded page for the postoperative instructions your clinicians approve, and patients reopen it from the same link or QR code after they leave.`,
       highlights: [
         {
-          title: "Separate from routine dentistry",
-          body: "Oral surgery practices get their own page, wording and route.",
+          title: "Postoperative instructions together",
+          body: "Publish the recovery guidance your clinicians approve, in your terminology.",
         },
         {
           title: "No patient account",
@@ -148,7 +168,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
     items: [
       {
         question: "Is this the same product as dental aftercare?",
-        answer: `No. Dental practices have a separate ${PRODUCT_NAME} page for routine dental instructions. This page is for oral surgery practices sharing postoperative instructions after surgical care.`,
+        answer: `No. Dental practices have their own ${PRODUCT_NAME} page for routine dental instructions. This page is for oral surgery practices sharing clinic-approved postoperative instructions after surgical care.`,
       },
       {
         question: "Do patients need an app or account?",
@@ -185,6 +205,13 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
 export const PODIATRY_LANDING: VerticalLandingContent = {
   path: "/podiatry",
   themeId: "podiatry",
+  contextLink: {
+    placement: "fit",
+    before: `${PRODUCT_NAME} also supports written recovery and home-care guidance for `,
+    href: "/physiotherapy",
+    label: "physiotherapy clinics",
+    after: ".",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for podiatry practices`,
     h1: "Home-care guidance that stays available between appointments.",
@@ -237,7 +264,9 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
   },
   solution: {
     h2: "A branded place for the guidance you want patients to reread",
-    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} publishes the post-treatment and home-care guidance your practice approves. Patients reopen it from a link or QR code between appointments. The page carries your branding and contact details.`,
+    body: ownGuidanceIntroduction(
+      "the foot-care, orthotic and post-treatment instructions your practice already uses"
+    ),
     benefits: [
       {
         title: "Written home-care guidance",
@@ -268,7 +297,7 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
       "practice contact and escalation details",
     ],
     boundary: `${PRODUCT_NAME} does not prescribe exercises, analyse gait, or monitor a patient's progress. It publishes the written guidance your practice approves.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${PODIATRY_TEMPLATE_DISCLOSURE}`,
+    note: practitionerAuthoredNote(PODIATRY_TEMPLATE_DISCLOSURE),
   },
   workflow: {
     h2: "From the appointment to a page patients can revisit",
@@ -295,8 +324,8 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
     {
       kind: "copy",
       eyebrow: "How it fits",
-      h2: "Written guidance, not a clinical management tool",
-      body: `${PRODUCT_NAME} is a publishing layer for the instructions your podiatry practice wants patients to keep. It does not assess gait, prescribe exercises, or track whether home care was completed.`,
+      h2: "Keep your practice's foot-care guidance connected to patients",
+      body: `${PRODUCT_NAME} publishes the post-treatment, orthotic and home-care guidance your podiatry practice approves. Patients reopen the same branded page between appointments.`,
       highlights: [
         {
           title: "Practice-written care",
@@ -357,6 +386,13 @@ export const PODIATRY_LANDING: VerticalLandingContent = {
 export const DERMATOLOGY_LANDING: VerticalLandingContent = {
   path: "/dermatology",
   themeId: "dermatology",
+  contextLink: {
+    placement: "fit",
+    before: `${PRODUCT_NAME} also supports post-treatment guidance for `,
+    href: "/cosmetic-clinics",
+    label: "cosmetic and aesthetic clinics",
+    after: ".",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for dermatology practices`,
     h1: "Clear guidance after skin procedures, in the practice's own brand.",
@@ -402,14 +438,16 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
         body: "Patients often want the practice's instructions again, not a general article they find themselves.",
       },
       {
-        title: "Cosmetic aftercare is a different conversation",
-        body: "Medical dermatology needs its own wording. It should not be presented as beauty or aesthetic treatment.",
+        title: "The practice's instructions should travel home",
+        body: "After a biopsy, excision or other medical skin procedure, patients need the wound-care guidance their clinic approved.",
       },
     ],
   },
   solution: {
-    h2: "A branded page for procedure guidance, not a cosmetic brochure",
-    body: `${PRODUCT_NAME} gives dermatology practices a page for the post-procedure and skin-treatment instructions they approve. Patients reopen it from a link or QR code. The page is branded as the practice, and it is separate from cosmetic treatment aftercare.`,
+    h2: "A professional digital home for skin-procedure aftercare",
+    body: ownGuidanceIntroduction(
+      "the wound-care and skin-procedure instructions your practice already uses"
+    ),
     benefits: [
       {
         title: "Procedure guidance in one place",
@@ -431,7 +469,7 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
   },
   guidance: {
     eyebrow: "Procedure guidance",
-    h2: "For medical dermatology, not cosmetic treatment marketing",
+    h2: "Clinic-approved guidance after medical skin procedures",
     body: `A dermatology practice might publish written guidance for the procedures it provides. Examples of that kind of content, written and approved by the practice, include:`,
     items: [
       "instructions after a skin procedure the practice performs",
@@ -439,8 +477,8 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
       "what the practice asks patients to avoid while a site heals",
       "practice contact details and when to call",
     ],
-    boundary: `${PRODUCT_NAME} does not diagnose skin conditions, recommend treatment, or assess a wound from a photo. Cosmetic and aesthetic aftercare has its own page and is not this one.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${DERMATOLOGY_TEMPLATE_DISCLOSURE} This is separate from cosmetic treatment aftercare.`,
+    boundary: `${PRODUCT_NAME} does not diagnose skin conditions, recommend treatment, or assess a wound from a photo.`,
+    note: practitionerAuthoredNote(DERMATOLOGY_TEMPLATE_DISCLOSURE),
   },
   workflow: {
     h2: "From clinic-approved instructions to a page patients can revisit",
@@ -455,7 +493,7 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
       },
       {
         title: "Publish it as your practice",
-        body: "The page reads as medical aftercare from your clinic, not as a cosmetic advertisement.",
+        body: "Patients see your dermatology practice and the instructions you approved.",
       },
       {
         title: "Share the same link",
@@ -467,12 +505,12 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
     {
       kind: "copy",
       eyebrow: "How it fits",
-      h2: "Distinct from cosmetic treatment aftercare",
-      body: `${PRODUCT_NAME} already has a page for cosmetic and aesthetic clinics. Dermatology practices use this one for procedure-related patient guidance. The product is still the same publishing platform.`,
+      h2: "Wound-care guidance patients can reopen at home",
+      body: `${PRODUCT_NAME} keeps clinic-approved instructions for biopsies, excisions and other medical skin procedures on a branded page, with your contact details beside them.`,
       highlights: [
         {
-          title: "Medical wording",
-          body: "Write for skin procedures and clinician-directed care, not for a beauty menu.",
+          title: "Medical skin procedures",
+          body: "Write for biopsies, excisions and clinician-directed wound care.",
         },
         {
           title: "No remote assessment",
@@ -492,7 +530,7 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
       {
         question: "How is this different from the cosmetic and aesthetic page?",
         answer:
-          "That page is for cosmetic and aesthetic clinics and the aftercare around those treatments. This page is for dermatology practices sharing guidance after skin procedures and medical skin treatment.",
+          "Cosmetic and aesthetic clinics use a page for aftercare around those treatments. This page is for dermatology practices sharing guidance after skin procedures, biopsies, excisions and other medical skin treatment.",
       },
       {
         question: "Do patients need an app or account?",
@@ -529,6 +567,13 @@ export const DERMATOLOGY_LANDING: VerticalLandingContent = {
 export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
   path: "/ophthalmology",
   themeId: "ophthalmology",
+  contextLink: {
+    placement: "fit",
+    before: "See the full range of ",
+    href: "/clinics",
+    label: "treatment-based practices",
+    after: ` ${PRODUCT_NAME} supports.`,
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for ophthalmology practices`,
     h1: "Recovery guidance patients and carers can reopen.",
@@ -581,7 +626,9 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
   },
   solution: {
     h2: "A single page for the recovery guidance you approve",
-    body: `${ORAL_SURGERY_POSITIONING} ${PRODUCT_NAME} publishes the post-procedure instructions your ophthalmology practice approves. Patients and carers reopen that page from a link or QR code. It uses the same clear type and spacing as other ${PRODUCT_NAME} patient pages. It does not add a separate large-print product or medication schedule.`,
+    body: ownGuidanceIntroduction(
+      "the recovery instructions your practice already gives patients and the people supporting them"
+    ),
     benefits: [
       {
         title: "One page to return to",
@@ -612,7 +659,7 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
       "the clinic phone number and other contact details",
     ],
     boundary: `${PRODUCT_NAME} does not schedule eye drops, send medication reminders, monitor recovery, or give patient-specific treatment advice. Those instructions, if you want them written down, are authored by your practice.`,
-    note: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} ${OPHTHALMOLOGY_TEMPLATE_DISCLOSURE}`,
+    note: practitionerAuthoredNote(OPHTHALMOLOGY_TEMPLATE_DISCLOSURE),
   },
   workflow: {
     h2: "From the consultation to a page that can be opened again",
@@ -639,8 +686,8 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
     {
       kind: "copy",
       eyebrow: "How it fits",
-      h2: "Instructions a patient or carer can reopen",
-      body: `${PRODUCT_NAME} is the published page. It is not a drop timetable, a monitoring service, or a patient record. The same link works for the person who had the procedure and for someone helping them.`,
+      h2: "Clear recovery guidance for patients and the people supporting them",
+      body: `${PRODUCT_NAME} publishes the recovery guidance your ophthalmology practice approves, so a patient or someone supporting them can reopen the same branded page.`,
       highlights: [
         {
           title: "Shared with a carer",
@@ -651,8 +698,8 @@ export const OPHTHALMOLOGY_LANDING: VerticalLandingContent = {
           body: `${PRODUCT_NAME} does not time eye drops or send treatment reminders.`,
         },
         {
-          title: "Ordinary patient pages",
-          body: "Type, spacing and contrast are the product's existing patient page, not a separate ophthalmology mode.",
+          title: "Not a clinical record",
+          body: `${PRODUCT_NAME} does not replace your practice-management system, patient record or clinical monitoring.`,
         },
       ],
     },

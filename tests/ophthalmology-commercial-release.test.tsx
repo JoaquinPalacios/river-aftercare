@@ -449,7 +449,7 @@ describe("ophthalmology commercial release candidate", () => {
         "Digital aftercare for ophthalmology practices. Share clinician-approved recovery guidance patients and carers can reopen by link or QR code.",
       ogImagePath: "/marketing/og/ophthalmology.png",
       index: true,
-      lastModified: "2026-12-01",
+      lastModified: "2026-12-06",
     });
     expect(
       OPHTHALMOLOGY_LANDING.hero.panel.items.map((item) => item.title)
@@ -498,7 +498,7 @@ describe("ophthalmology commercial release candidate", () => {
     const ophthalmologyEntry = buildMarketingSitemap({
       origin: "https://riveraftercare.com.au",
     }).find((entry) => entry.url.endsWith("/ophthalmology"));
-    expect(ophthalmologyEntry?.lastModified).toBe("2026-12-01");
+    expect(ophthalmologyEntry?.lastModified).toBe("2026-12-06");
     expect(ROBOTS_ALLOW_PUBLIC).toContain("/ophthalmology");
     expect(ROBOTS_DISALLOW_INTERNAL).toEqual(
       expect.arrayContaining(["/login", "/register", "/_sites", "/operator"])

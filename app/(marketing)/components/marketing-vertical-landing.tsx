@@ -24,10 +24,25 @@ import {
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
-import type { VerticalLandingContent } from "@/lib/marketing/vertical-landing";
+import type {
+  VerticalContextLink,
+  VerticalLandingContent,
+} from "@/lib/marketing/vertical-landing";
 import type { JsonLdGraph } from "@/lib/seo/json-ld";
 
 import styles from "../marketing.module.css";
+
+function ContextLinkSentence({ link }: { link: VerticalContextLink }) {
+  return (
+    <p className={styles.copy}>
+      {link.before}
+      <Link className={styles.legalInlineLink} href={link.href}>
+        {link.label}
+      </Link>
+      {link.after}
+    </p>
+  );
+}
 
 function LiveExampleAction({
   href,
@@ -114,6 +129,10 @@ export function MarketingVerticalLanding({
   );
   const registration = marketingRegistrationOffer();
   const specialtySlug = content.path.slice(1);
+  const fitLinkIndex =
+    content.contextLink?.placement === "fit"
+      ? content.extras.findIndex((extra) => extra.kind === "copy")
+      : -1;
   const acquisitionLink = () =>
     registration.enabled ? (
       <SpecialtyAcquisitionLink specialty={specialtySlug} href="/pricing">
@@ -201,6 +220,9 @@ export function MarketingVerticalLanding({
                   </MarketingRevealItem>
                   <MarketingRevealItem delay={editorialRevealDelay(1)}>
                     <p className={styles.copy}>{content.solution.body}</p>
+                    {content.contextLink?.placement === "solution" ? (
+                      <ContextLinkSentence link={content.contextLink} />
+                    ) : null}
                   </MarketingRevealItem>
                 </MarketingRevealGroup>
               </div>
@@ -357,7 +379,7 @@ export function MarketingVerticalLanding({
           </div>
         </section>
 
-        {content.extras.map((extra) =>
+        {content.extras.map((extra, index) =>
           extra.kind === "demo" || extra.kind === "example" ? (
             <section
               key={extra.h2}
@@ -449,6 +471,9 @@ export function MarketingVerticalLanding({
                     </MarketingRevealItem>
                     <MarketingRevealItem delay={editorialRevealDelay(2)}>
                       <p className={styles.copy}>{extra.body}</p>
+                      {index === fitLinkIndex && content.contextLink ? (
+                        <ContextLinkSentence link={content.contextLink} />
+                      ) : null}
                     </MarketingRevealItem>
                   </MarketingRevealGroup>
                   <ul className={styles.verticalFitList}>

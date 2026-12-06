@@ -105,9 +105,22 @@ export type VerticalExtraSection =
       highlights: readonly [VerticalCard, VerticalCard, VerticalCard];
     };
 
+/**
+ * One contextual sentence with a single crawlable link.
+ * `before` includes any trailing space. `after` includes any leading space.
+ */
+export interface VerticalContextLink {
+  placement: "solution" | "fit";
+  before: string;
+  href: ClinicVerticalPath | "/clinics";
+  label: string;
+  after: string;
+}
+
 export interface VerticalLandingContent {
   path: ClinicVerticalPath;
   themeId: VerticalThemeId;
+  contextLink?: VerticalContextLink;
   hero: {
     eyebrow: string;
     h1: string;
@@ -173,6 +186,13 @@ export interface VerticalLandingContent {
 export const DENTAL_LANDING: VerticalLandingContent = {
   path: "/dental",
   themeId: "dental",
+  contextLink: {
+    placement: "solution",
+    before: "For practices focused on surgical procedures, explore our ",
+    href: "/oral-surgery",
+    label: "oral surgery aftercare",
+    after: " solution.",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for dental practices`,
     h1: "Make post-treatment instructions part of your dental experience.",
@@ -338,6 +358,14 @@ export const DENTAL_LANDING: VerticalLandingContent = {
 export const PHYSIOTHERAPY_LANDING: VerticalLandingContent = {
   path: "/physiotherapy",
   themeId: "physiotherapy",
+  contextLink: {
+    placement: "solution",
+    before:
+      "For practices focused on foot care and orthotic guidance, explore ",
+    href: "/podiatry",
+    label: "River Aftercare for podiatry",
+    after: ".",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for physiotherapy`,
     h1: "Keep recovery guidance clear between appointments.",
@@ -706,6 +734,14 @@ export const CHIROPRACTIC_LANDING: VerticalLandingContent = {
 export const COSMETIC_CLINICS_LANDING: VerticalLandingContent = {
   path: "/cosmetic-clinics",
   themeId: "cosmetic",
+  contextLink: {
+    placement: "solution",
+    before:
+      "For medical skin procedures and clinician-approved wound-care guidance, explore our ",
+    href: "/dermatology",
+    label: "dermatology aftercare",
+    after: " solution.",
+  },
   hero: {
     eyebrow: `${PRODUCT_NAME} for cosmetic & aesthetic clinics`,
     h1: "Make post-treatment aftercare feel as considered as the treatment.",

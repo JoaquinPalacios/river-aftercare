@@ -56,7 +56,7 @@ const SCOPE_EXCLUSIONS = [
 ] as const;
 
 const WHO_COPY = [
-  `${PRODUCT_NAME} is built for clinics where care continues after the appointment — including dental, physiotherapy, chiropractic, cosmetic and other appropriate allied-health settings.`,
+  `${PRODUCT_NAME} is built for practices where care continues after the appointment — from dental and oral surgery to allied health, medical specialties and aesthetic treatments. One dedicated platform, adapted to the way different clinics deliver patient aftercare.`,
   "The language and guidance may differ by profession. The job is the same: give patients clear, clinic-branded information they can return to after they leave.",
 ] as const;
 

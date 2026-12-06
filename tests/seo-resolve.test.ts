@@ -251,7 +251,7 @@ describe("marketing SEO resolution", () => {
       description,
     });
     expect(DEFAULT_MARKETING_PAGE_SEO["/physiotherapy"].lastModified).toBe(
-      "2026-11-25"
+      "2026-12-06"
     );
   });
 
@@ -373,7 +373,7 @@ describe("marketing SEO resolution", () => {
       description,
     });
     expect(DEFAULT_MARKETING_PAGE_SEO["/cosmetic-clinics"].lastModified).toBe(
-      "2026-11-25"
+      "2026-12-06"
     );
   });
 

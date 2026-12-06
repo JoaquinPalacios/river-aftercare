@@ -400,7 +400,7 @@ describe("dermatology commercial release candidate", () => {
         "Digital aftercare for dermatology practices. Share clinic-approved guidance after skin procedures that patients can reopen by link or QR code.",
       ogImagePath: "/marketing/og/dermatology.png",
       index: true,
-      lastModified: "2026-11-30",
+      lastModified: "2026-12-06",
     });
     expect(
       DERMATOLOGY_LANDING.hero.panel.items.map((item) => item.title)

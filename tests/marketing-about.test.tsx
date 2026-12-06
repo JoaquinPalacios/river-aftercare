@@ -135,7 +135,7 @@ describe("marketing about page", () => {
     const html = renderToStaticMarkup(await MarketingAboutPage());
     const whoHeading = html.indexOf('id="about-who"');
     const audienceCopy = html.indexOf(
-      `${PRODUCT_NAME} is built for clinics where care continues after the appointment`
+      `${PRODUCT_NAME} is built for practices where care continues after the appointment`
     );
     const clinicNav = html.indexOf('aria-label="Clinic types"');
 
@@ -148,7 +148,7 @@ describe("marketing about page", () => {
     const html = renderToStaticMarkup(await MarketingAboutPage());
 
     expect(html).toContain(
-      `${PRODUCT_NAME} is built for clinics where care continues after the appointment — including dental, physiotherapy, chiropractic, cosmetic and other appropriate allied-health settings.`
+      `${PRODUCT_NAME} is built for practices where care continues after the appointment — from dental and oral surgery to allied health, medical specialties and aesthetic treatments. One dedicated platform, adapted to the way different clinics deliver patient aftercare.`
     );
     expect(html).toContain(
       "The language and guidance may differ by profession. The job is the same: give patients clear, clinic-branded information they can return to after they leave."
