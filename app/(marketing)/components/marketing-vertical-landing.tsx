@@ -22,6 +22,7 @@ import {
   VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
+import { demoViewAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import type {
@@ -76,6 +77,7 @@ function LiveExampleAction({
         target="_blank"
         rel="noopener noreferrer"
         data-live-example="ready"
+        {...demoViewAnalytics("inline")}
       >
         {label}
       </MarketingPrimaryAnchor>
@@ -88,6 +90,7 @@ function LiveExampleAction({
       target="_blank"
       rel="noopener noreferrer"
       data-live-example="ready"
+      {...demoViewAnalytics("inline")}
     >
       {label}
     </a>
@@ -133,9 +136,13 @@ export function MarketingVerticalLanding({
     content.contextLink?.placement === "fit"
       ? content.extras.findIndex((extra) => extra.kind === "copy")
       : -1;
-  const acquisitionLink = () =>
+  const acquisitionLink = (ctaLocation: "hero" | "close" = "hero") =>
     registration.enabled ? (
-      <SpecialtyAcquisitionLink specialty={specialtySlug} href="/pricing">
+      <SpecialtyAcquisitionLink
+        specialty={specialtySlug}
+        href="/pricing"
+        ctaLocation={ctaLocation}
+      >
         {VIEW_PLANS_LABEL}
       </SpecialtyAcquisitionLink>
     ) : null;
@@ -414,6 +421,7 @@ export function MarketingVerticalLanding({
                               href={demoHref}
                               target="_blank"
                               rel="noopener noreferrer"
+                              {...demoViewAnalytics("inline")}
                             >
                               {extra.ctaLabel}
                             </MarketingPrimaryAnchor>
@@ -548,7 +556,7 @@ export function MarketingVerticalLanding({
                       label: content.cta.secondaryLabel,
                     }}
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
-                    commercialAction={acquisitionLink() ?? undefined}
+                    commercialAction={acquisitionLink("close") ?? undefined}
                     productAlternate={
                       registration.enabled && promotedDemo && anchorSecondary
                         ? {

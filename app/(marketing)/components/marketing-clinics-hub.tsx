@@ -12,6 +12,7 @@ import {
   SELF_SERVE_CLOSE_BODY,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
+import { knownCommercialLinkAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { JsonLd } from "@/app/(marketing)/components/json-ld";
 import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
@@ -97,11 +98,25 @@ export function MarketingClinicsHub({
                     data-mk-hero-actions=""
                   >
                     {registration.enabled ? (
-                      <MarketingPrimaryLink href="/pricing">
+                      <MarketingPrimaryLink
+                        href="/pricing"
+                        {...knownCommercialLinkAnalytics(
+                          "/pricing",
+                          EXPLORE_PLANS_LABEL,
+                          "hero"
+                        )}
+                      >
                         {EXPLORE_PLANS_LABEL}
                       </MarketingPrimaryLink>
                     ) : (
-                      <MarketingPrimaryLink href="/contact">
+                      <MarketingPrimaryLink
+                        href="/contact"
+                        {...knownCommercialLinkAnalytics(
+                          "/contact",
+                          copy.hero.primaryCta,
+                          "hero"
+                        )}
+                      >
                         {copy.hero.primaryCta}
                       </MarketingPrimaryLink>
                     )}

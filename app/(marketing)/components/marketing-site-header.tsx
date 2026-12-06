@@ -16,6 +16,7 @@ import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import { isMarketingMotionEnabled } from "@/lib/marketing/marketing-motion-enabled";
 import { nextMarketingNavVisibility } from "@/lib/marketing/nav-scroll";
 import { GET_STARTED_LABEL } from "@/lib/marketing/registration-cta";
+import { knownCommercialLinkAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import { REVEAL_EASE } from "@/lib/marketing/reveal-timing";
 import type { MarketingSeoPath } from "@/lib/seo/types";
 
@@ -171,6 +172,11 @@ export function MarketingSiteHeader({
               className={`${styles.navCommercial} ${styles.textLink}`}
               href={commercialHref}
               aria-current={currentPath === commercialHref ? "page" : undefined}
+              {...knownCommercialLinkAnalytics(
+                commercialHref,
+                GET_STARTED_LABEL,
+                "header"
+              )}
             >
               {GET_STARTED_LABEL}
             </Link>

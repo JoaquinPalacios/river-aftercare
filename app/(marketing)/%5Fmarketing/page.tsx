@@ -30,6 +30,10 @@ import { MARKETING_DEMO_PATIENT_THEME_CSS } from "@/lib/marketing/demo-patient-p
 import { marketingConfiguredPublicLinks } from "@/lib/marketing/configured-public-links";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import {
+  demoViewAnalytics,
+  knownCommercialLinkAnalytics,
+} from "@/lib/telemetry/google-tag-manager/attributes";
+import {
   generateMarketingMetadata,
   loadMarketingJsonLd,
 } from "@/lib/seo/marketing-page";
@@ -128,7 +132,14 @@ export default async function MarketingHomePage(props?: {
                           className={`${styles.actions} ${styles.heroActions}`}
                           data-mk-hero-actions=""
                         >
-                          <MarketingPrimaryLink href="/pricing">
+                          <MarketingPrimaryLink
+                            href="/pricing"
+                            {...knownCommercialLinkAnalytics(
+                              "/pricing",
+                              VIEW_PLANS_LABEL,
+                              "hero"
+                            )}
+                          >
                             {VIEW_PLANS_LABEL}
                           </MarketingPrimaryLink>
                           <Link
@@ -143,7 +154,10 @@ export default async function MarketingHomePage(props?: {
                           className={`${styles.actions} ${styles.heroActions}`}
                           data-mk-hero-actions=""
                         >
-                          <MarketingPrimaryAnchor href={demoHref}>
+                          <MarketingPrimaryAnchor
+                            href={demoHref}
+                            {...demoViewAnalytics("hero")}
+                          >
                             View the demo
                           </MarketingPrimaryAnchor>
                           <Link
@@ -421,7 +435,14 @@ export default async function MarketingHomePage(props?: {
                 <MarketingReveal.Item delay={editorialRevealDelay(1)}>
                   {registration.enabled ? (
                     <div className={styles.closingCtaAction}>
-                      <MarketingPrimaryLink href="/pricing">
+                      <MarketingPrimaryLink
+                        href="/pricing"
+                        {...knownCommercialLinkAnalytics(
+                          "/pricing",
+                          GET_STARTED_LABEL,
+                          "close"
+                        )}
+                      >
                         {GET_STARTED_LABEL}
                       </MarketingPrimaryLink>
                     </div>

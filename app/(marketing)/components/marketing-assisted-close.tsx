@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
+import { knownCommercialLinkAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 
 import styles from "../marketing.module.css";
 
@@ -57,7 +58,14 @@ export function MarketingAssistedClose({
         }
       >
         {commercialAction ?? (
-          <MarketingPrimaryLink href={commercial.href}>
+          <MarketingPrimaryLink
+            href={commercial.href}
+            {...knownCommercialLinkAnalytics(
+              commercial.href,
+              commercial.label,
+              "close"
+            )}
+          >
             {commercial.label}
           </MarketingPrimaryLink>
         )}
@@ -72,13 +80,21 @@ export function MarketingAssistedClose({
         secondary ? styles.verticalCtaActions : styles.closingCtaAction
       }
     >
-      <MarketingPrimaryLink href={primaryHref}>
+      <MarketingPrimaryLink
+        href={primaryHref}
+        {...knownCommercialLinkAnalytics(primaryHref, primaryLabel, "close")}
+      >
         {primaryLabel}
       </MarketingPrimaryLink>
       {secondary ? (
         <Link
           className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
           href={secondary.href}
+          {...knownCommercialLinkAnalytics(
+            secondary.href,
+            secondary.label,
+            "close"
+          )}
         >
           {secondary.label}
         </Link>

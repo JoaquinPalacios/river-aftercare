@@ -15,6 +15,14 @@
  * Analytics and Speed Insights load `va.vercel-scripts.com`. A nonce policy
  * would force marketing pages off static rendering.
  *
+ * Google Tag Manager is not given a script-src here. The marketing pages
+ * stay static, so a nonce cannot be applied per response, and a script-src
+ * that allows the existing Next.js and theme inline scripts needs
+ * `'unsafe-inline'`. Phase 1 left script-src unset for that reason. The
+ * integration document records the GA4 directives that would be required
+ * if a later change accepts that tradeoff. This file still does not add
+ * Google hosts, `unsafe-inline`, or `unsafe-eval`.
+ *
  * HSTS stays on Vercel's existing header. Do not set it here.
  */
 

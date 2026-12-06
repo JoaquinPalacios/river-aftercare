@@ -1,5 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import Link from "next/link";
+
+import {
+  demoViewAnalytics,
+  knownCommercialLinkAnalytics,
+} from "@/lib/telemetry/google-tag-manager/attributes";
 
 import {
   MarketingRevealGroup,
@@ -59,7 +64,14 @@ export function MarketingVerticalHero({
                 data-mk-hero-actions=""
               >
                 {primary ?? (
-                  <MarketingPrimaryLink href={primaryHref}>
+                  <MarketingPrimaryLink
+                    href={primaryHref}
+                    {...knownCommercialLinkAnalytics(
+                      primaryHref,
+                      primaryLabel ?? content.hero.primaryCtaLabel,
+                      "hero"
+                    )}
+                  >
                     {primaryLabel ?? content.hero.primaryCtaLabel}
                   </MarketingPrimaryLink>
                 )}
@@ -115,6 +127,7 @@ export function verticalHeroSecondary(
         href={demoHref}
         target="_blank"
         rel="noopener noreferrer"
+        {...demoViewAnalytics("hero")}
       >
         {content.hero.secondaryCta.label}
       </a>

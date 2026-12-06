@@ -14,6 +14,7 @@ import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import { CLINIC_VERTICAL_NAV } from "@/lib/marketing/clinic-verticals";
 import { marketingConfiguredPublicLinks } from "@/lib/marketing/configured-public-links";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
+import { knownCommercialLinkAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import {
   generateMarketingMetadata,
   loadMarketingJsonLd,
@@ -273,18 +274,37 @@ export default async function MarketingAboutPage() {
                 <MarketingRevealItem delay={editorialRevealDelay(1)}>
                   {registration.enabled ? (
                     <div className={styles.closingCtaAction}>
-                      <MarketingPrimaryLink href="/pricing">
+                      <MarketingPrimaryLink
+                        href="/pricing"
+                        {...knownCommercialLinkAnalytics(
+                          "/pricing",
+                          VIEW_PLANS_LABEL,
+                          "close"
+                        )}
+                      >
                         {VIEW_PLANS_LABEL}
                       </MarketingPrimaryLink>
                     </div>
                   ) : (
                     <div className={styles.verticalCtaActions}>
-                      <MarketingPrimaryLink href="/contact">
+                      <MarketingPrimaryLink
+                        href="/contact"
+                        {...knownCommercialLinkAnalytics(
+                          "/contact",
+                          "Request a demo",
+                          "close"
+                        )}
+                      >
                         Request a demo
                       </MarketingPrimaryLink>
                       <Link
                         className={`${styles.textLink} ${styles.verticalCtaSecondary}`}
                         href="/pricing"
+                        {...knownCommercialLinkAnalytics(
+                          "/pricing",
+                          "View pricing",
+                          "close"
+                        )}
                       >
                         View pricing
                       </Link>

@@ -12,6 +12,7 @@ import {
 } from "@/lib/branding/theme-preference";
 import { lockDocumentScroll } from "@/lib/marketing/document-scroll-lock";
 import { GET_STARTED_LABEL } from "@/lib/marketing/registration-cta";
+import { knownCommercialLinkAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import type { SpecialtyDirectory } from "@/lib/marketing/specialty-directory";
 import type { ServiceCategoryGroup } from "@/lib/aftercare/service-category";
 
@@ -565,6 +566,11 @@ export function MarketingNavMenu({
             <Link
               className={`${styles.navMenuRow} ${styles.navMenuPrimary}`}
               href={commercialHref}
+              {...knownCommercialLinkAnalytics(
+                commercialHref,
+                GET_STARTED_LABEL,
+                "mobile_nav"
+              )}
             >
               {GET_STARTED_LABEL}
             </Link>

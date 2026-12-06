@@ -12,7 +12,9 @@ import {
   themePreferenceBootstrapScript,
 } from "@/lib/branding/theme-preference";
 import { getRootDomain } from "@/lib/tenancy/root-domain";
+import { MarketingAnalytics } from "@/app/(marketing)/components/marketing-analytics";
 import { NavigationProgress } from "@/app/components/navigation-progress";
+import { readGoogleTagManagerPublicConfig } from "@/lib/telemetry/google-tag-manager/config";
 import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
 import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
@@ -37,6 +39,7 @@ export default function MarketingRootLayout({
   children: ReactNode;
 }>) {
   const cookieDomain = productThemeCookieDomain(getRootDomain());
+  const googleTagManager = readGoogleTagManagerPublicConfig();
 
   return (
     <html
@@ -70,6 +73,7 @@ export default function MarketingRootLayout({
         </noscript>
         <NavigationProgress />
         {children}
+        <MarketingAnalytics config={googleTagManager} />
         <VercelWebAnalytics />
         <VercelSpeedInsights />
       </body>

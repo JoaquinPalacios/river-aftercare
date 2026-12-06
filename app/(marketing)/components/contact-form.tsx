@@ -31,6 +31,11 @@ import {
   onboardingAssistanceMessage,
   onboardingAssistanceStageFromHash,
 } from "@/lib/support/onboarding-assistance";
+import {
+  demoViewAnalytics,
+  knownCommercialLinkAnalytics,
+} from "@/lib/telemetry/google-tag-manager/attributes";
+import { trackAcceptedCommercialEnquiry } from "@/lib/telemetry/google-tag-manager/events";
 
 import styles from "../marketing.module.css";
 
@@ -91,6 +96,20 @@ export function ContactForm({
       message.value = onboardingAssistanceMessage(stage);
     }
   }, []);
+
+  const enquiryMeasured = useRef(false);
+
+  useEffect(() => {
+    if (state.status !== "success" || enquiryMeasured.current) {
+      return;
+    }
+    enquiryMeasured.current = true;
+    try {
+      trackAcceptedCommercialEnquiry();
+    } catch {
+      // Enquiry acceptance is already confirmed. Measurement must not affect it.
+    }
+  }, [state.status]);
 
   useEffect(() => {
     if (state.status === "success") {
@@ -157,12 +176,21 @@ export function ContactForm({
         </p>
         <div className={styles.actions}>
           <MarketingPrimaryLink href="/">Homepage</MarketingPrimaryLink>
-          <a className={`${styles.button} ${styles.secondary}`} href={demoHref}>
+          <a
+            className={`${styles.button} ${styles.secondary}`}
+            href={demoHref}
+            {...demoViewAnalytics("contact_success")}
+          >
             Dental demo
           </a>
           <Link
             className={`${styles.button} ${styles.secondary}`}
             href="/pricing"
+            {...knownCommercialLinkAnalytics(
+              "/pricing",
+              "Pricing",
+              "contact_success"
+            )}
           >
             Pricing
           </Link>

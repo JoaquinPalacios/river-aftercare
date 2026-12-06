@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { MarketingExperience } from "@/app/(marketing)/components/marketing-experience";
+import { PrivacyPreferencesSlot } from "@/app/(marketing)/components/privacy-preferences-trigger";
 import { MarketingSiteHeader } from "@/app/(marketing)/components/marketing-site-header";
 import { ProductMark } from "@/lib/branding/product-mark";
 import { PRODUCT_NAME } from "@/lib/branding/product-name";
 import { clinicDirectory } from "@/lib/marketing/clinic-verticals";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import { PRICING_PAGE_PATH } from "@/lib/marketing/registration-cta";
+import { readGoogleTagManagerPublicConfig } from "@/lib/telemetry/google-tag-manager/config";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
 import type { VerticalThemeId } from "@/lib/marketing/vertical-landing";
 import type { MarketingSeoPath } from "@/lib/seo/types";
@@ -111,6 +113,7 @@ export function MarketingShell({
   ];
   const registration = marketingRegistrationOffer();
   const commercialHref = registration.enabled ? PRICING_PAGE_PATH : null;
+  const googleTagManager = readGoogleTagManagerPublicConfig();
 
   const footerGroups = [
     {
@@ -179,10 +182,16 @@ export function MarketingShell({
                     }
                   >
                     {group.links.map((link) => (
-                      <li key={link.href}>
+                      <li key={`${link.href}-${link.label}`}>
                         <FooterNavLink link={link} currentPath={currentPath} />
                       </li>
                     ))}
+                    {group.id === "legal" ? (
+                      <PrivacyPreferencesSlot
+                        config={googleTagManager}
+                        className={styles.textLink}
+                      />
+                    ) : null}
                   </ul>
                 </div>
               ))}
