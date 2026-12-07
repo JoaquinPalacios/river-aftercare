@@ -172,9 +172,26 @@ Click events also include:
 | `cta_location` | `header`, `mobile_nav`, `hero`, `close`, `pricing_card`, `contact_success`, `inline`                                                                                                    |
 | `cta_type`     | `demo_request` on `demo_cta_click`. `view_demo` on `demo_view_click`. `view_plans`, `view_pricing`, `select_plan`, `get_started`, `explore_plans`, `talk_to_us` on `pricing_cta_click`. |
 
-`select_plan` also requires `plan_type` `essential` or `practice` and `billing_interval` `monthly` or `yearly`. `talk_to_us` may include `plan_type` `group` and must not include a billing interval. Any other extra field drops the event.
+`select_plan` also requires `plan_type` `essential` or `practice` and `billing_interval` `monthly` or `yearly`. `talk_to_us` may include `plan_type` `group` and must not include a billing interval. `view_plans`, `view_pricing`, `get_started`, and `explore_plans` carry neither `plan_type` nor `billing_interval`. Any other extra field drops the event.
 
 `practice_specialty` is the public marketing page, not a patient condition.
+
+### Optional parameter isolation
+
+GTM keeps data-layer keys for the life of the document. A later message that omits a key does not clear it. Overwriting `window.dataLayer`, or calling the abstract model's `reset()`, is not used: either would drop consent commands, `gtm.start`, or page fields that the next event still needs.
+
+Every application event is one `dataLayer.push` of a plain object. The six page fields are always strings for the current page. These four optional keys are always own properties of that same object:
+
+| Key                | Present value                                                         | Absent value           |
+| ------------------ | --------------------------------------------------------------------- | ---------------------- |
+| `cta_location`     | One of the locations above                                            | JavaScript `undefined` |
+| `cta_type`         | The type allowed for that event                                       | JavaScript `undefined` |
+| `plan_type`        | `essential`, `practice`, or `group` when the CTA contract includes it | JavaScript `undefined` |
+| `billing_interval` | `monthly` or `yearly` on `select_plan`                                | JavaScript `undefined` |
+
+`undefined` here is the JavaScript value, not the string `"undefined"`, `null`, or `""`. GTM's abstract model removes a key when that message sets it to `undefined`, then runs the event's tags. A Data Layer Variable with no default then returns undefined, and the GA4 tag must omit that parameter. `JSON.stringify` drops these keys, so a logged copy of the object is not proof that the key was cleared. Tag Assistant has to show the hit after a sequence of different clicks.
+
+`page_view` and `generate_lead` set all four optional keys to `undefined`. A click sets `cta_location` and `cta_type`, and sets `plan_type` and `billing_interval` only when that click's contract includes them.
 
 ## 12. Example synthetic payloads
 
@@ -206,6 +223,26 @@ Click events also include:
 }
 ```
 
+The next click in the same document is a general pricing navigation. `plan_type` and `billing_interval` are JavaScript `undefined` on this message, so they do not survive from the selection above:
+
+```js
+dataLayer.push({
+  event: "pricing_cta_click",
+  page_category: "pricing",
+  practice_specialty: "none",
+  page_location: "https://riveraftercare.com.au/pricing",
+  page_path: "/pricing",
+  page_title: "Pricing",
+  page_referrer: "",
+  cta_location: "header",
+  cta_type: "view_plans",
+  plan_type: undefined,
+  billing_interval: undefined,
+});
+```
+
+Practice yearly is `plan_type: "practice"` and `billing_interval: "yearly"` with `cta_type: "select_plan"`. Group enquiry is `cta_type: "talk_to_us"`, `plan_type: "group"`, and `billing_interval: undefined`.
+
 ```json
 {
   "event": "generate_lead",
@@ -217,6 +254,8 @@ Click events also include:
   "page_referrer": ""
 }
 ```
+
+`generate_lead` also sets `cta_location`, `cta_type`, `plan_type`, and `billing_interval` to JavaScript `undefined` on the live message. Those keys are absent from this JSON copy because JSON cannot represent `undefined`.
 
 ## 13. Pageview ownership
 
@@ -255,12 +294,19 @@ Still to be configured in the container, not in this repository:
 | GA4 Event `page_view`         | Custom Event `page_view`                                                     | `analytics_storage` granted                                    |
 | GA4 Event `demo_cta_click`    | Custom Event `demo_cta_click`                                                | `analytics_storage` granted                                    |
 | GA4 Event `demo_view_click`   | Custom Event `demo_view_click`                                               | `analytics_storage` granted                                    |
-| GA4 Event `pricing_cta_click` | Custom Event `pricing_cta_click`                                             | `analytics_storage` granted                                    |
+| GA4 Event `pricing_cta_click` | Custom Event `pricing_cta_click`. One tag. Do not split it by plan           | `analytics_storage` granted                                    |
 | GA4 Event `generate_lead`     | Custom Event `generate_lead`. Mark this as the only conversion in this phase | `analytics_storage` granted                                    |
 
 Do not add Custom HTML tags, Custom JavaScript variables, Google Ads tags, Conversion Linker, enhanced conversions, remarketing, or automatic form / scroll / outbound-click triggers. Advertising consent stays denied, so any future ads tag that requires `ad_storage` must not fire.
 
 Set `ads_data_redaction` true and `url_passthrough` false on the Google tag as well. The application sets both before `gtm.js` loads.
+
+Data Layer Variables, one per key, Data Layer Version 2, no default value:
+
+- `page_category`, `practice_specialty`, `page_location`, `page_path`, `page_title`, `page_referrer`
+- `cta_location`, `cta_type`, `plan_type`, `billing_interval`
+
+Map the page fields onto every GA4 Event tag. Map the four optional keys onto the click tags, and leave them mapped on `page_view` and `generate_lead` as well. When the variable is undefined, leave the parameter off the GA4 hit. Do not substitute `"undefined"`, `null`, an empty string, or `(not set)` in the tag. A single `pricing_cta_click` tag is the configuration this payload supports. Tag Assistant still has to show, on one document, an Essential monthly hit followed by a general pricing hit whose collect request has no `plan_type` and no `billing_interval`. That Google runtime check is not done from this repository.
 
 ## 17. Required GA4 settings
 

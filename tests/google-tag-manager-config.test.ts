@@ -101,6 +101,36 @@ describe("Google Tag Manager configuration", () => {
       readGoogleTagManagerPublicConfig({
         ...PRODUCTION_ENV,
         RIVER_GTM_E2E: "1",
+      })
+    ).toEqual({
+      containerId: "GTM-MDXNQVGB",
+      mode: "production",
+      hostname: "riveraftercare.com.au",
+    });
+    expect(
+      readGoogleTagManagerPublicConfig({
+        NEXT_PUBLIC_GTM_ENABLED: "true",
+        NEXT_PUBLIC_GTM_ID: "GTM-TEST1234",
+        RIVER_GTM_E2E: "1",
+        NODE_ENV: "development",
+        CARE_GUIDE_ROOT_DOMAIN: "riveraftercare.com.au",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        NEXT_PUBLIC_GTM_ENABLED: "true",
+        NEXT_PUBLIC_GTM_ID: "GTM-TEST1234",
+        RIVER_GTM_E2E: "1",
+        VERCEL_ENV: "production",
+        NODE_ENV: "development",
+        CARE_GUIDE_ROOT_DOMAIN: "localhost",
+        CARE_GUIDE_E2E_BUILD: "1",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        RIVER_GTM_E2E: "1",
         VERCEL_ENV: "preview",
       })
     ).toBeNull();

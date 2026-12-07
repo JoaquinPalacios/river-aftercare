@@ -3,6 +3,7 @@ import { normalizePathname } from "@/lib/tenancy/paths";
 import {
   BILLING_INTERVALS,
   CTA_LOCATIONS,
+  OPTIONAL_EVENT_PARAMETERS,
   PAGE_EVENT_FIELDS,
   PLAN_TYPES,
   googleTagManagerPage,
@@ -11,6 +12,7 @@ import {
   type CtaLocation,
   type CtaType,
   type MarketingEventName,
+  type OptionalEventParameter,
   type PlanType,
 } from "@/lib/telemetry/google-tag-manager/contract";
 import { currentAnalyticsConsent } from "@/lib/telemetry/google-tag-manager/consent";
@@ -87,7 +89,7 @@ export function emitPageView(options?: {
     return false;
   }
   lastPageViewKey = key;
-  pushDataLayerEvent({ event: "page_view", ...fields });
+  pushDataLayerEvent(isolatedEvent("page_view", fields));
   return true;
 }
 
@@ -115,7 +117,7 @@ export function trackMarketingClick(
   if (!fields) {
     return false;
   }
-  pushDataLayerEvent({ event: name, ...fields, ...params });
+  pushDataLayerEvent(isolatedEvent(name, fields, params));
   return true;
 }
 
@@ -145,7 +147,7 @@ export function trackAcceptedCommercialEnquiry(
   if (!fields) {
     return false;
   }
-  const event: DataLayerEvent = { event: "generate_lead", ...fields };
+  const event = isolatedEvent("generate_lead", fields);
   assertKnownFields("generate_lead", event);
   pushDataLayerEvent(event);
   return true;
@@ -196,10 +198,15 @@ function clickParams(
     }
     params.billing_interval = interval;
   }
-  if (
-    ctaType === "select_plan" &&
-    (!params.plan_type || !params.billing_interval)
-  ) {
+  if (ctaType === "select_plan") {
+    if (plan !== "essential" && plan !== "practice") {
+      return null;
+    }
+    if (interval !== "monthly" && interval !== "yearly") {
+      return null;
+    }
+  }
+  if (ctaType === "talk_to_us" && interval) {
     return null;
   }
   if (
@@ -216,6 +223,26 @@ function clickParams(
   }
 
   return params;
+}
+
+/**
+ * One message for GTM. Page fields stay populated. Every optional parameter
+ * is present on the message: a string when it belongs to this event, and
+ * `undefined` when it does not. GTM removes a key set to `undefined` from
+ * its abstract model before the event's tags run, so a later event cannot
+ * inherit `plan_type` or `billing_interval`. The array itself is only
+ * appended to; it is never replaced, and consent messages are left alone.
+ */
+function isolatedEvent(
+  event: MarketingEventName,
+  fields: Record<string, string>,
+  present: Partial<Record<OptionalEventParameter, string>> = {}
+): DataLayerEvent {
+  const payload: DataLayerEvent = { event, ...fields };
+  for (const key of OPTIONAL_EVENT_PARAMETERS) {
+    payload[key] = present[key];
+  }
+  return payload;
 }
 
 function pageFields(location: LocationSnapshot): Record<string, string> | null {

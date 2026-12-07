@@ -15,7 +15,7 @@ type ConsentState = {
 
 export type DataLayerEvent = {
   event: string;
-  [key: string]: string | number;
+  [key: string]: string | number | undefined;
 };
 
 type DataLayer = unknown[];

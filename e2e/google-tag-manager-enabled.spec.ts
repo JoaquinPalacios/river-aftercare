@@ -353,6 +353,111 @@ test.describe("enabled harness, mocked container", () => {
     await context.close();
   });
 
+  test("a later pricing click does not keep the previous plan parameters", async ({
+    page,
+  }) => {
+    const mock = await installMock(page);
+    await page.goto(marketing("/pricing"), { waitUntil: "load" });
+    await accept(page);
+    await page.evaluate(() => {
+      const blockNavigation = (event: Event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("a")) {
+          event.preventDefault();
+        }
+      };
+      document.addEventListener("click", blockNavigation, true);
+      window.__riverBlockNavigation = blockNavigation;
+    });
+    await page
+      .locator(
+        '[data-river-analytics-cta-type="select_plan"][data-river-analytics-plan-type="essential"][data-river-analytics-billing-interval="monthly"]'
+      )
+      .click();
+    await page
+      .locator(
+        '[data-river-analytics-cta-type="talk_to_us"][data-river-analytics-plan-type="group"]'
+      )
+      .click();
+    const model = await page.evaluate(() => {
+      const state: Record<string, unknown> = {};
+      for (const entry of window.dataLayer ?? []) {
+        if (!entry || typeof entry !== "object" || !("event" in entry)) {
+          continue;
+        }
+        const message = entry as Record<string, unknown>;
+        if (message.event === "gtm.js" || typeof message.event !== "string") {
+          continue;
+        }
+        for (const key of Object.keys(message)) {
+          if (message[key] === undefined) {
+            delete state[key];
+          } else {
+            state[key] = message[key];
+          }
+        }
+      }
+      return {
+        event: state.event ?? null,
+        cta_type: state.cta_type ?? null,
+        plan_type: Object.hasOwn(state, "plan_type") ? state.plan_type : null,
+        billing_interval: Object.hasOwn(state, "billing_interval")
+          ? state.billing_interval
+          : null,
+        page_path: state.page_path ?? null,
+      };
+    });
+    expect(model).toEqual({
+      event: "pricing_cta_click",
+      cta_type: "talk_to_us",
+      plan_type: "group",
+      billing_interval: null,
+      page_path: "/pricing",
+    });
+    expect(mock.google).toEqual([]);
+
+    await page.evaluate(() => {
+      if (window.__riverBlockNavigation) {
+        document.removeEventListener(
+          "click",
+          window.__riverBlockNavigation,
+          true
+        );
+      }
+    });
+    await page
+      .locator("header")
+      .getByRole("link", { name: "About", exact: true })
+      .click();
+    await expect(page).toHaveURL(marketing("/about"));
+    const afterNavigation = await page.evaluate(() => {
+      const state: Record<string, unknown> = {};
+      for (const entry of window.dataLayer ?? []) {
+        if (!entry || typeof entry !== "object" || !("event" in entry)) {
+          continue;
+        }
+        const message = entry as Record<string, unknown>;
+        if (typeof message.event !== "string" || message.event === "gtm.js") {
+          continue;
+        }
+        for (const key of Object.keys(message)) {
+          if (message[key] === undefined) delete state[key];
+          else state[key] = message[key];
+        }
+      }
+      return {
+        event: state.event ?? null,
+        page_path: state.page_path ?? null,
+        plan_type: Object.hasOwn(state, "plan_type") ? state.plan_type : null,
+      };
+    });
+    expect(afterNavigation).toEqual({
+      event: "page_view",
+      page_path: "/about",
+      plan_type: null,
+    });
+  });
+
   test("invalid and expired consent fail closed", async ({ page }) => {
     const expired = JSON.stringify({
       v: 1,
@@ -390,5 +495,6 @@ declare global {
     __riverGtmBoot?: unknown[];
     __riverGtmTimer?: number;
     dataLayer?: unknown[];
+    __riverBlockNavigation?: (event: Event) => void;
   }
 }

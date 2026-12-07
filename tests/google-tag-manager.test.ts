@@ -67,6 +67,46 @@ function grantConsent() {
   writeAnalyticsConsent("granted", window.localStorage);
 }
 
+/**
+ * Fold plain event messages the way GTM's abstract model does.
+ * A key set to `undefined` is removed. A key omitted from a later message
+ * would keep its previous value. Consent `arguments` objects are ignored.
+ * This is not Google's container runtime.
+ */
+function simulatedGtmModel(
+  messages: Record<string, unknown>[]
+): Record<string, unknown> {
+  const model: Record<string, unknown> = {};
+  for (const message of messages) {
+    for (const key of Object.keys(message)) {
+      if (message[key] === undefined) {
+        delete model[key];
+      } else {
+        model[key] = message[key];
+      }
+    }
+  }
+  return model;
+}
+
+function applicationMessages(): Record<string, unknown>[] {
+  return readDataLayerForTests().filter(
+    (entry): entry is Record<string, unknown> => {
+      if (!entry || typeof entry !== "object" || !("event" in entry)) {
+        return false;
+      }
+      const name = (entry as { event?: unknown }).event;
+      return (
+        name === "page_view" ||
+        name === "demo_cta_click" ||
+        name === "demo_view_click" ||
+        name === "pricing_cta_click" ||
+        name === "generate_lead"
+      );
+    }
+  );
+}
+
 describe("measurement hostname", () => {
   it("accepts only the exact production apex over HTTPS", () => {
     expect(
@@ -556,7 +596,7 @@ describe("marketing events", () => {
         (entry as { event?: string }).event === "generate_lead"
     );
     expect(leads).toHaveLength(2);
-    expect(leads[0]).toEqual({
+    expect(leads[0]).toMatchObject({
       event: "generate_lead",
       page_category: "contact",
       practice_specialty: "none",
@@ -566,6 +606,8 @@ describe("marketing events", () => {
       page_referrer: "",
     });
     expect(JSON.stringify(leads[0])).not.toContain("email");
+    expect(JSON.stringify(leads[0])).not.toContain("plan_type");
+    expect(JSON.stringify(leads[0])).not.toContain("undefined");
   });
 
   it("does not replay a lead that happened before consent", () => {
@@ -583,6 +625,246 @@ describe("marketing events", () => {
           (entry as { event?: string }).event === "generate_lead"
       )
     ).toBe(false);
+  });
+
+  it("clears optional parameters between events in one document", () => {
+    grantConsent();
+    loadGoogleTagManager(PRODUCTION_CONFIG);
+
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "select_plan",
+          plan_type: "essential",
+          billing_interval: "monthly",
+        },
+        location("/pricing")
+      )
+    ).toBe(true);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "header", cta_type: "view_plans" },
+        location("/pricing")
+      )
+    ).toBe(true);
+    let model = simulatedGtmModel(applicationMessages());
+    expect(model).toMatchObject({
+      event: "pricing_cta_click",
+      cta_location: "header",
+      cta_type: "view_plans",
+      page_path: "/pricing",
+    });
+    expect(model.plan_type).toBeUndefined();
+    expect(model.billing_interval).toBeUndefined();
+
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "select_plan",
+          plan_type: "practice",
+          billing_interval: "yearly",
+        },
+        location("/pricing")
+      )
+    ).toBe(true);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "talk_to_us",
+          plan_type: "group",
+        },
+        location("/pricing")
+      )
+    ).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model).toMatchObject({
+      cta_type: "talk_to_us",
+      plan_type: "group",
+    });
+    expect(model.billing_interval).toBeUndefined();
+
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "select_plan",
+          plan_type: "essential",
+          billing_interval: "monthly",
+        },
+        location("/pricing")
+      )
+    ).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model).toMatchObject({
+      plan_type: "essential",
+      billing_interval: "monthly",
+    });
+
+    expect(emitPageView({ location: location("/about") })).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model).toMatchObject({
+      event: "page_view",
+      page_path: "/about",
+      page_title: "About",
+    });
+    expect(model.cta_location).toBeUndefined();
+    expect(model.cta_type).toBeUndefined();
+    expect(model.plan_type).toBeUndefined();
+    expect(model.billing_interval).toBeUndefined();
+
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "hero",
+          cta_type: "select_plan",
+          plan_type: "essential",
+          billing_interval: "monthly",
+        },
+        location("/")
+      )
+    ).toBe(true);
+    expect(
+      trackMarketingClick(
+        "demo_cta_click",
+        { cta_location: "hero", cta_type: "demo_request" },
+        location("/")
+      )
+    ).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model).toMatchObject({
+      event: "demo_cta_click",
+      cta_location: "hero",
+      cta_type: "demo_request",
+    });
+    expect(model.plan_type).toBeUndefined();
+    expect(model.billing_interval).toBeUndefined();
+
+    beginCommercialEnquirySubmission();
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model.event).toBe("generate_lead");
+    expect(model.cta_location).toBeUndefined();
+    expect(model.plan_type).toBeUndefined();
+    expect(model.billing_interval).toBeUndefined();
+    expect(model.page_location).toBe("https://riveraftercare.com.au/contact");
+
+    expect(
+      trackMarketingClick(
+        "demo_view_click",
+        { cta_location: "inline", cta_type: "view_demo" },
+        location("/dental")
+      )
+    ).toBe(true);
+    expect(emitPageView({ location: location("/clinics") })).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model.event).toBe("page_view");
+    expect(model.page_path).toBe("/clinics");
+    expect(model.cta_location).toBeUndefined();
+    expect(model.cta_type).toBeUndefined();
+
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "mobile_nav", cta_type: "view_pricing" },
+        location("/pricing")
+      )
+    ).toBe(true);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "close", cta_type: "explore_plans" },
+        location("/pricing")
+      )
+    ).toBe(true);
+    model = simulatedGtmModel(applicationMessages());
+    expect(model.cta_location).toBe("close");
+    expect(model.cta_type).toBe("explore_plans");
+
+    const general = applicationMessages().find(
+      (message) => message.cta_type === "view_plans"
+    );
+    expect(general).toBeTruthy();
+    expect(Object.hasOwn(general ?? {}, "plan_type")).toBe(true);
+    expect(general?.plan_type).toBeUndefined();
+    expect(general?.plan_type).not.toBe("undefined");
+    expect(general?.plan_type).not.toBe(null);
+    expect(general?.billing_interval).toBeUndefined();
+  });
+
+  it("drops invalid optional values and does not emit when measurement is blocked", () => {
+    grantConsent();
+    loadGoogleTagManager(PRODUCTION_CONFIG);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "select_plan",
+          plan_type: "group",
+          billing_interval: "monthly",
+        },
+        location("/pricing")
+      )
+    ).toBe(false);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "talk_to_us",
+          plan_type: "group",
+          billing_interval: "yearly",
+        },
+        location("/pricing")
+      )
+    ).toBe(false);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        {
+          cta_location: "pricing_card",
+          cta_type: "view_plans",
+          plan_type: "essential",
+        },
+        location("/pricing")
+      )
+    ).toBe(false);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "not-a-location", cta_type: "view_plans" },
+        location("/pricing")
+      )
+    ).toBe(false);
+    expect(applicationMessages()).toEqual([]);
+
+    window.localStorage.setItem("va-disable", "1");
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "header", cta_type: "get_started" },
+        location("/pricing")
+      )
+    ).toBe(false);
+    window.localStorage.removeItem("va-disable");
+    writeAnalyticsConsent("denied", window.localStorage);
+    expect(
+      trackMarketingClick(
+        "pricing_cta_click",
+        { cta_location: "header", cta_type: "get_started" },
+        location("/pricing")
+      )
+    ).toBe(false);
+    expect(applicationMessages()).toEqual([]);
   });
 });
 

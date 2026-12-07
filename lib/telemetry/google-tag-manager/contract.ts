@@ -212,6 +212,20 @@ export const PAGE_EVENT_FIELDS = [
 
 export type PageEventField = (typeof PAGE_EVENT_FIELDS)[number];
 
+/**
+ * Optional click parameters. Every transmitted event names each of these
+ * keys. An absent value is JavaScript `undefined`, which clears that key in
+ * GTM's abstract model. The string "undefined", null, and "" are not used.
+ */
+export const OPTIONAL_EVENT_PARAMETERS = [
+  "cta_location",
+  "cta_type",
+  "plan_type",
+  "billing_interval",
+] as const;
+
+export type OptionalEventParameter = (typeof OPTIONAL_EVENT_PARAMETERS)[number];
+
 export type GoogleTagManagerPublicConfig = {
   containerId: string;
   mode: "production" | "harness";
