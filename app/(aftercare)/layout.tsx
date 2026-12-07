@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { geistSans } from "@/lib/branding/fonts";
 import { PRODUCT_HEAD_METADATA } from "@/lib/seo/icons";
 import { TENANT_LAUNCH_ROBOTS } from "@/lib/seo/robots-policy";
-import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
-import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
 import "./aftercare.css";
 
@@ -27,11 +25,7 @@ export default function AftercareRootLayout({
       className={`aftercareDocument ${geistSans.variable}`}
       suppressHydrationWarning
     >
-      <body>
-        {children}
-        <VercelWebAnalytics />
-        <VercelSpeedInsights />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

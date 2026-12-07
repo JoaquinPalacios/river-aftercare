@@ -142,19 +142,38 @@ export function writeAnalyticsConsent(
 }
 
 /**
- * Stored choice when it is valid, otherwise the in-memory choice for this
- * document. Storage failure still honours an explicit choice until reload.
+ * Stored choice when it is valid. An explicit choice that could not be
+ * written still lives in memory until reload. A stored record that is
+ * expired, malformed, or the wrong version does not. That record must not
+ * keep Google measurement running.
  */
 export function currentAnalyticsConsent(
   storage: ConsentStorage | null = browserStorage(),
   now = Date.now()
 ): AnalyticsConsentChoice | null {
-  const stored = readStoredAnalyticsConsent(storage, now);
-  if (stored) {
-    memoryChoice = stored.analytics;
-    return stored.analytics;
+  if (!storage) {
+    return memoryChoice;
   }
-  return memoryChoice;
+
+  let raw: string | null;
+  try {
+    raw = storage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
+  } catch {
+    return memoryChoice;
+  }
+
+  if (raw === null) {
+    return memoryChoice;
+  }
+
+  const stored = parseAnalyticsConsent(raw, now);
+  if (!stored) {
+    memoryChoice = null;
+    return null;
+  }
+
+  memoryChoice = stored.analytics;
+  return stored.analytics;
 }
 
 function browserStorage(): ConsentStorage | null {

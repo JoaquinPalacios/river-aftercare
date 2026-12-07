@@ -4,6 +4,12 @@
 
 The published Privacy Policy in `lib/legal/privacy.ts` stays the owner-approved text dated 2026-11-28. Do not replace it from this draft. Google Tag Manager stays off until the founder and an appropriate legal reviewer approve a published amendment and the rest of the activation checklist in [../architecture/GOOGLE-TAG-MANAGER.md](../architecture/GOOGLE-TAG-MANAGER.md) is complete.
 
+## Technical correction before this draft is published
+
+Vercel Web Analytics and Speed Insights do **not** run on all three application surfaces. The implementation in [../architecture/VERCEL-MEASUREMENT.md](../architecture/VERCEL-MEASUREMENT.md) loads them only on the public marketing allowlist at `riveraftercare.com.au`, including `/privacy` and `/terms`. Patient guides, clinic hostnames, the demo hostname, and the staff application do not load either script.
+
+Any published wording that says those hosting tools measure the staff portal or patient guides would be inaccurate. The paragraph below is the technical description to give the legal reviewer. It is not approved legal text.
+
 ## Why the current section 9 would be inaccurate
 
 Section 9 currently says River Aftercare uses privacy-focused, aggregated web analytics through its hosting infrastructure and does not use that information to build behavioural advertising profiles. It also says behavioural advertising pixels and cookie-based advertising trackers are not currently used, and that the Policy will be updated if that changes.
@@ -29,7 +35,9 @@ Keep the existing paragraphs on the staff session cookie, appearance preferences
 >
 > The choice is stored in the browser on riveraftercare.com.au for up to 180 days. Privacy preferences in the footer can change or withdraw it. Withdrawal stops future measurement in that browser. It does not delete information Google may already hold.
 >
-> Google Analytics may set a first-party cookie such as `_ga` on riveraftercare.com.au. River Aftercare also uses Vercel Web Analytics and Speed Insights through its hosting provider. Those hosting tools are separate from Google Analytics.
+> Google Analytics may set a first-party cookie such as `_ga` on riveraftercare.com.au. Choosing Decline optional analytics, or withdrawing that choice later, removes that cookie in the browser, including on the privacy and terms pages where Google Tag Manager is not loaded. Withdrawal does not delete information Google may already hold.
+>
+> River Aftercare also uses Vercel Web Analytics and Vercel Speed Insights on its public marketing pages, including the privacy and terms pages. Those tools are not loaded on patient aftercare guides, clinic or demo hostnames, or the staff application. They are separate from Google Analytics. The marketing measurement does not include the page's query string or fragment. It is not used to record contact-form contents, patient information, clinical guide identifiers, or account tokens.
 >
 > River Aftercare does not currently use Google Ads, remarketing, or advertising pixels. If advertising measurement is introduced, this Policy will be updated before that measurement is enabled.
 

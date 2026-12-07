@@ -14,8 +14,6 @@ import {
 } from "@/lib/branding/theme-preference";
 import { getRootDomain } from "@/lib/tenancy/root-domain";
 import { NavigationProgress } from "@/app/components/navigation-progress";
-import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
-import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
 
 import "./staff.css";
 
@@ -53,8 +51,6 @@ export default function RootLayout({
         />
         <NavigationProgress />
         {children}
-        <VercelWebAnalytics />
-        <VercelSpeedInsights />
       </body>
     </html>
   );

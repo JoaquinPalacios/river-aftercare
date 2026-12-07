@@ -15,8 +15,7 @@ import { getRootDomain } from "@/lib/tenancy/root-domain";
 import { MarketingAnalytics } from "@/app/(marketing)/components/marketing-analytics";
 import { NavigationProgress } from "@/app/components/navigation-progress";
 import { readGoogleTagManagerPublicConfig } from "@/lib/telemetry/google-tag-manager/config";
-import { VercelSpeedInsights } from "@/lib/telemetry/vercel-speed-insights";
-import { VercelWebAnalytics } from "@/lib/telemetry/vercel-web-analytics";
+import { VercelMarketingMeasurement } from "@/lib/telemetry/vercel-marketing-measurement";
 
 import "./marketing.css";
 
@@ -74,8 +73,7 @@ export default function MarketingRootLayout({
         <NavigationProgress />
         {children}
         <MarketingAnalytics config={googleTagManager} />
-        <VercelWebAnalytics />
-        <VercelSpeedInsights />
+        <VercelMarketingMeasurement />
       </body>
     </html>
   );

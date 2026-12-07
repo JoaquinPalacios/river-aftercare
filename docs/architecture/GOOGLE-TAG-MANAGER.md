@@ -18,7 +18,7 @@ Staff and clinic links are cross-origin, so the browser already loads a new docu
 
 `MarketingAnalytics` is mounted only from the marketing root layout. It does not render the Google snippet, a noscript iframe, or a Google preconnect. The container script is created in the browser after the gates pass.
 
-Vercel Web Analytics and Speed Insights are unchanged and still mount from every root layout.
+Vercel Web Analytics and Speed Insights are not part of this Google contract. Their allowlist, sanitisation, and the surfaces that do not load them are in [VERCEL-MEASUREMENT.md](VERCEL-MEASUREMENT.md).
 
 ## 2. Environment variables
 
@@ -102,7 +102,7 @@ Choices:
 
 Accepting analytics does not grant advertising consent.
 
-Withdrawal writes `denied`, pushes a consent update when a data layer exists, expires visible `_ga`, `_ga_*`, `_gid`, `_gat`, and `_gcl_*` cookies for the host and for `.hostname`, then reloads if the container script was inserted. That reload does not sign anybody out and does not clear the theme cookie or `va-disable`. Withdrawal does not delete data already stored by Google.
+Withdrawal writes `denied`, expires visible `_ga`, `_ga_*`, `_gid`, `_gat`, and `_gcl_*` cookies for the host and for `.hostname`, and pushes a consent update only when this document already inserted the container. The cookie clear does not wait for `gtm.js`. `/privacy`, `/terms`, and any other document that never requested the container stay on the page. A document that already inserted the container still reloads after the clear. An expired or invalid stored record is not treated as a grant, including when this document previously remembered `granted`, and the same cookie clear runs. The reload does not sign anybody out and does not clear the theme cookie or `va-disable`. Withdrawal does not delete data already stored by Google.
 
 A storage event for this key or `va-disable` updates other tabs. A tab that already loaded the container reloads when the new choice blocks it.
 
@@ -110,7 +110,7 @@ Closing the preferences dialog, scrolling, or continuing to browse is not consen
 
 ## 7. Founder opt-out
 
-`localStorage["va-disable"] === "1"` is the existing Vercel Web Analytics opt-out. It wins over a granted analytics choice. The container is not loaded, events are not pushed, and a document that already loaded the container reloads. The opt-out script in `lib/telemetry/vercel-web-analytics.tsx` is unchanged. Vercel Web Analytics still loads on marketing, staff, and patient documents and still drops the hit when `va-disable` is `1`. This change does not narrow that surface.
+`localStorage["va-disable"] === "1"` is the existing founder opt-out. It wins over a granted analytics choice. The container is not loaded, events are not pushed, and a document that already loaded the container reloads. The same key stops Vercel Web Analytics and Speed Insights. See [VERCEL-MEASUREMENT.md](VERCEL-MEASUREMENT.md). The founder's existing snippet does not need a new storage key.
 
 ## 8. GTM loader
 
@@ -451,6 +451,6 @@ Do not flip the flag in this repository.
 - CSP does not yet block a Google script on patient or staff documents. Isolation is host separation plus not requesting the script.
 - Parent-domain `_ga` cookies are cleared on withdrawal only for names visible to `document.cookie`.
 - `generate_lead` has no server-side id. Deduplication is the client submission lifecycle described in section 15. Campaign query attribution is absent, as described in section 19.
-- Consent expiry does not delete historical Google data.
-- Vercel Web Analytics still runs on staff and patient documents, subject to `va-disable` and its existing URL redaction.
+- Consent expiry does not delete historical Google data. It does clear Google analytics cookies this document can see.
+- Vercel measurement is limited to the marketing allowlist in [VERCEL-MEASUREMENT.md](VERCEL-MEASUREMENT.md). Staff and patient documents do not load those scripts.
 - `Tell us about your clinic` is not measured.

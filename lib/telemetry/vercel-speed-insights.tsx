@@ -1,38 +1,51 @@
-"use client";
+import { analyticsOptedOut } from "@/lib/telemetry/commercial-analytics";
+import { normalizePathname } from "@/lib/tenancy/paths";
+import { sanitizedMeasurementUrl } from "@/lib/telemetry/vercel-measurement";
 
-import { SpeedInsights } from "@vercel/speed-insights/next";
-
-type SpeedInsightsVital = {
+export type SpeedInsightsVital = {
   type: "vital";
   url: string;
   route?: string;
 };
 
-function withoutFragment(value: string): string {
-  try {
-    const url = new URL(value);
-    if (!url.hash) {
-      return value;
-    }
-    url.hash = "";
-    return url.toString();
-  } catch {
-    const hash = value.indexOf("#");
-    return hash === -1 ? value : value.slice(0, hash);
-  }
-}
-
 /**
- * Speed Insights records `location.href`, which includes the fragment.
- * Account tokens live in that fragment. Vitals keep the path and query.
+ * Official Speed Insights `beforeSend`.
+ *
+ * Package 2.1.0 records `location.href` as `href`, including the query and
+ * fragment, unless a dataset path differs from the pathname. This app does
+ * not set that path. The Next.js helper is not used: with no dynamic params
+ * it treats search parameters as route params. `beforeSend` can replace
+ * `href` and can drop the vital. It cannot remove the attribution selector
+ * the script attaches afterwards, so vitals stay on the marketing allowlist
+ * only. `va-disable` drops the vital.
  */
 export function vercelSpeedInsightsBeforeSend(
   event: SpeedInsightsVital
-): SpeedInsightsVital {
-  const url = withoutFragment(event.url);
-  return url === event.url ? event : { ...event, url };
-}
+): SpeedInsightsVital | null {
+  if (analyticsOptedOut()) {
+    return null;
+  }
 
-export function VercelSpeedInsights() {
-  return <SpeedInsights beforeSend={vercelSpeedInsightsBeforeSend} />;
+  const url = sanitizedMeasurementUrl(event.url);
+  if (!url) {
+    return null;
+  }
+
+  if (event.route != null) {
+    let route: string;
+    try {
+      route = normalizePathname(event.route);
+    } catch {
+      return null;
+    }
+    if (route !== new URL(url).pathname) {
+      return null;
+    }
+  }
+
+  if (url === event.url) {
+    return event;
+  }
+
+  return { ...event, url };
 }

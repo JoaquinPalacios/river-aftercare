@@ -1,57 +1,63 @@
-"use client";
+import type { BeforeSendEvent } from "@vercel/analytics";
 
-import { Analytics } from "@vercel/analytics/next";
-import type { BeforeSendEvent } from "@vercel/analytics/next";
-
+import { analyticsOptedOut } from "@/lib/telemetry/commercial-analytics";
 import {
-  isRegistrationIntervalQuery,
-  isRegistrationPlanQuery,
-} from "@/lib/marketing/registration-selection";
+  crossOriginReferrerBlocksMeasurement,
+  sanitizedMeasurementUrl,
+  sanitizeCommercialEventPayload,
+} from "@/lib/telemetry/vercel-measurement";
 
-const HASH_REDACTED_PATHS = new Set([
-  "/reset-password",
-  "/accept-invitation",
-  "/confirm-email-change",
-  "/verify-registration",
-]);
+type RuntimeAnalyticsEvent = BeforeSendEvent & {
+  payload?: unknown;
+};
 
-function registrationAnalyticsUrl(url: URL): string {
-  const plan = url.searchParams.get("plan");
-  const interval = url.searchParams.get("interval");
-  url.search = "";
-  url.hash = "";
-  if (typeof plan === "string" && isRegistrationPlanQuery(plan)) {
-    url.searchParams.set("plan", plan);
-  }
-  if (typeof interval === "string" && isRegistrationIntervalQuery(interval)) {
-    url.searchParams.set("interval", interval);
-  }
-  return url.toString();
-}
-
+/**
+ * Official Web Analytics `beforeSend`.
+ *
+ * The installed script (package 2.0.1, script 0.1.3) sends `location.href`
+ * when the page path matches, including the query and fragment. It also
+ * sends a separate route field only when `pageview({ route })` was called.
+ * This app does not pass a route. Query, fragment, and unknown URLs are
+ * removed here. Custom event fields are limited to the catalogue allowlist.
+ * A cross-origin referrer that is not an origin-only HTTPS URL drops the
+ * event, because the script appends that referrer after `beforeSend`.
+ */
 export function vercelWebAnalyticsBeforeSend(
   event: BeforeSendEvent
 ): BeforeSendEvent | null {
-  if (localStorage.getItem("va-disable") === "1") {
+  if (analyticsOptedOut()) {
     return null;
   }
 
-  try {
-    const url = new URL(event.url);
-    if (url.pathname === "/register") {
-      return { ...event, url: registrationAnalyticsUrl(url) };
+  const url = sanitizedMeasurementUrl(event.url);
+  if (!url) {
+    return null;
+  }
+
+  if (typeof document !== "undefined" && typeof window !== "undefined") {
+    if (
+      crossOriginReferrerBlocksMeasurement(
+        document.referrer,
+        window.location.hostname
+      )
+    ) {
+      return null;
     }
-    if (HASH_REDACTED_PATHS.has(url.pathname) && url.hash) {
-      url.hash = "";
-      return { ...event, url: url.toString() };
+  }
+
+  if (event.type === "event") {
+    const payload = sanitizeCommercialEventPayload(
+      (event as RuntimeAnalyticsEvent).payload
+    );
+    if (!payload) {
+      return null;
     }
-  } catch {
+    return { type: "event", url, payload } as BeforeSendEvent;
+  }
+
+  if (event.type === "pageview" && url === event.url) {
     return event;
   }
 
-  return event;
-}
-
-export function VercelWebAnalytics() {
-  return <Analytics beforeSend={vercelWebAnalyticsBeforeSend} />;
+  return { type: "pageview", url };
 }

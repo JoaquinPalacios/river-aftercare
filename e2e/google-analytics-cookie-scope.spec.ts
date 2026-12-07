@@ -23,6 +23,25 @@ test.use({
   },
 });
 
+/**
+ * A document with no valid analytics grant expires visible `_ga` cookies
+ * once, after hydration. Planting before that effect runs loses the cookie.
+ * Retry until a plant is still present after the effect has had a turn.
+ */
+async function plantStableAnalyticsCookie(page: Page, cookie: string) {
+  const token = cookie.split(";")[0] ?? cookie;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await page.evaluate((line) => {
+      document.cookie = line;
+    }, cookie);
+    await page.waitForTimeout(100);
+    if ((await page.evaluate(() => document.cookie)).includes(token)) {
+      return;
+    }
+  }
+  throw new Error(`Analytics cookie did not stay planted: ${token}`);
+}
+
 async function documentCookieHeader(page: Page, url: string, host: string) {
   const seen: string[] = [];
   await page.route("**/*", async (route) => {
@@ -45,10 +64,11 @@ test.describe("analytics cookie host scope", () => {
     context,
     page,
   }) => {
-    await page.goto(marketingUrl("/"), { waitUntil: "domcontentloaded" });
-    await page.evaluate(() => {
-      document.cookie = "_ga=GA1.1.hostonly; Path=/; SameSite=Lax";
-    });
+    await page.goto(marketingUrl("/"), { waitUntil: "load" });
+    await plantStableAnalyticsCookie(
+      page,
+      "_ga=GA1.1.hostonly; Path=/; SameSite=Lax"
+    );
     expect(await page.evaluate(() => document.cookie)).toContain(
       "_ga=GA1.1.hostonly"
     );
@@ -82,11 +102,12 @@ test.describe("analytics cookie host scope", () => {
 
     const apex = await context.newPage();
     await apex.goto("http://riveraftercare.test:4173/", {
-      waitUntil: "domcontentloaded",
+      waitUntil: "load",
     });
-    await apex.evaluate(() => {
-      document.cookie = "_ga=GA1.1.hostonly-apex; Path=/; SameSite=Lax";
-    });
+    await plantStableAnalyticsCookie(
+      apex,
+      "_ga=GA1.1.hostonly-apex; Path=/; SameSite=Lax"
+    );
     expect(await apex.evaluate(() => document.cookie)).toContain(
       "_ga=GA1.1.hostonly-apex"
     );

@@ -30,6 +30,7 @@ import {
   loadGoogleTagManager,
 } from "@/lib/telemetry/google-tag-manager/loader";
 import { reconcileGoogleTagManager } from "@/lib/telemetry/google-tag-manager/reconcile";
+import { analyticsWithdrawalEffect } from "@/lib/telemetry/google-tag-manager/withdrawal";
 import {
   RIVER_ANALYTICS_BILLING_INTERVAL,
   RIVER_ANALYTICS_CTA_LOCATION,
@@ -114,24 +115,31 @@ export function MarketingAnalytics({
       return;
     }
     const path = normalizePathname(pathname || window.location.pathname);
+    const consent = currentAnalyticsConsent();
+    const founderOptOut = analyticsOptedOut();
     const decision = reconcileGoogleTagManager({
       configured: config !== null,
       hostnameApproved: config
         ? isApprovedMeasurementHostname(window.location, config.hostname)
         : false,
       pathAllowed: googleTagManagerPage(path) !== null,
-      consent: currentAnalyticsConsent(),
-      founderOptOut: analyticsOptedOut(),
+      consent,
+      founderOptOut,
       scriptInserted: isGoogleTagManagerInserted(),
     });
+    const withdrawal = analyticsWithdrawalEffect({
+      decision,
+      consent,
+      founderOptOut,
+    });
 
-    if (decision === "reload") {
-      const withdrawn =
-        currentAnalyticsConsent() !== "granted" || analyticsOptedOut();
-      if (withdrawn) {
-        clearFirstPartyGoogleAnalyticsCookies();
-        applyDeniedConsent();
-      }
+    if (withdrawal.clearCookies) {
+      clearFirstPartyGoogleAnalyticsCookies();
+    }
+    if (withdrawal.denyLoadedContainer) {
+      applyDeniedConsent();
+    }
+    if (withdrawal.reload) {
       window.location.reload();
       return;
     }
@@ -204,11 +212,13 @@ export function MarketingAnalytics({
     writeAnalyticsConsent(next);
     setChoice(next);
     setOptedOut(analyticsOptedOut());
-    if (next === "denied" && isGoogleTagManagerInserted()) {
+    if (next === "denied") {
       clearFirstPartyGoogleAnalyticsCookies();
-      applyDeniedConsent();
-      window.location.reload();
-      return;
+      if (isGoogleTagManagerInserted()) {
+        applyDeniedConsent();
+        window.location.reload();
+        return;
+      }
     }
     closePreferences();
   }

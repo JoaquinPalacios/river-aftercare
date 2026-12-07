@@ -478,6 +478,10 @@ test.describe("enabled harness, mocked container", () => {
     const next = await page.context().newPage();
     await next.addInitScript((raw) => {
       window.localStorage.setItem("river-aftercare:analytics-consent", raw);
+      document.cookie = "_ga=GA1.1.synthetic-expired; Path=/; SameSite=Lax";
+      document.cookie = "aftercare-guide-ui-theme=dark; Path=/; SameSite=Lax";
+      document.cookie =
+        "authjs.session-token=synthetic-session; Path=/; SameSite=Lax";
     }, expired);
     const expiredMock = await installMock(next);
     await next.goto(marketing("/about"), { waitUntil: "load" });
@@ -486,8 +490,171 @@ test.describe("enabled harness, mocked container", () => {
     ).toBeVisible();
     expect(expiredMock.scriptRequests).toEqual([]);
     expect(expiredMock.google).toEqual([]);
+
+    await expect
+      .poll(() => next.evaluate(() => document.cookie))
+      .not.toContain("_ga");
+    const expiredCookie = await next.evaluate(() => document.cookie);
+    expect(expiredCookie).toContain("aftercare-guide-ui-theme=dark");
+    expect(expiredCookie).toContain("authjs.session-token=synthetic-session");
+  });
+
+  test("withdrawal clears Google cookies on marketing, privacy, and terms without a privacy reload", async ({
+    page,
+    browser,
+  }) => {
+    const mock = await installMock(page);
+    await page.goto(marketing("/"), { waitUntil: "load" });
+    await accept(page);
+    await plantBrowserState(page);
+    await page.getByRole("button", { name: "Privacy preferences" }).click();
+    await page
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    await expect(page).toHaveURL(marketing("/"));
+    await expect
+      .poll(() => page.evaluate(() => document.cookie))
+      .not.toContain("_ga");
+    await expectPreservedBrowserState(page);
+    const afterWithdrawal = mock.collects.length;
+    await page.waitForTimeout(200);
+    expect(mock.collects.length).toBe(afterWithdrawal);
+    expect(mock.google).toEqual([]);
+
+    for (const path of ["/privacy", "/terms"] as const) {
+      const legalContext = await browser.newContext();
+      const legal = await legalContext.newPage();
+      const legalMock = await installMock(legal);
+      await legal.goto(marketing("/"), { waitUntil: "load" });
+      await accept(legal);
+      await plantBrowserState(legal);
+      const requestsBeforeLegal = legalMock.scriptRequests.length;
+      const collectsBeforeLegal = legalMock.collects.length;
+      const googleBeforeLegal = legalMock.google.length;
+      await legal.goto(marketing(path), { waitUntil: "load" });
+      expect(await legal.evaluate(() => window.__riverGtmLoads ?? 0)).toBe(0);
+      expect(legalMock.scriptRequests).toHaveLength(requestsBeforeLegal);
+      expect(legalMock.collects).toHaveLength(collectsBeforeLegal);
+      expect(legalMock.google).toHaveLength(googleBeforeLegal);
+      expect(await legal.evaluate(() => document.cookie)).toContain("_ga=");
+      const origin = await legal.evaluate(() => performance.timeOrigin);
+      await legal.getByRole("button", { name: "Privacy preferences" }).click();
+      await legal
+        .getByRole("button", { name: "Decline optional analytics" })
+        .click();
+      await expect(legal).toHaveURL(marketing(path));
+      expect(await legal.evaluate(() => performance.timeOrigin)).toBe(origin);
+      await expect
+        .poll(() => legal.evaluate(() => document.cookie))
+        .not.toContain("_ga");
+      await expectPreservedBrowserState(legal);
+      expect(legalMock.scriptRequests).toHaveLength(requestsBeforeLegal);
+      expect(legalMock.collects).toHaveLength(collectsBeforeLegal);
+      expect(legalMock.google).toHaveLength(googleBeforeLegal);
+      await legalContext.close();
+    }
+  });
+
+  test("another tab and a founder opt-out clear cookies without loading the container", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext();
+    const marketingTab = await context.newPage();
+    const privacyTab = await context.newPage();
+    const marketingMock = await installMock(marketingTab);
+    const privacyMock = await installMock(privacyTab);
+
+    await marketingTab.goto(marketing("/"), { waitUntil: "load" });
+    await privacyTab.goto(marketing("/privacy"), { waitUntil: "load" });
+    await accept(marketingTab);
+    await plantBrowserState(marketingTab);
+    expect(await privacyTab.evaluate(() => document.cookie)).toContain("_ga=");
+    expect(await privacyTab.evaluate(() => window.__riverGtmLoads ?? 0)).toBe(
+      0
+    );
+
+    await marketingTab
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    await marketingTab
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    await expect
+      .poll(() => privacyTab.evaluate(() => document.cookie))
+      .not.toContain("_ga");
+    expect(await privacyTab.evaluate(() => window.__riverGtmLoads ?? 0)).toBe(
+      0
+    );
+    await expect(privacyTab).toHaveURL(marketing("/privacy"));
+    await expectPreservedBrowserState(privacyTab);
+    expect(privacyMock.scriptRequests).toEqual([]);
+    expect(privacyMock.google).toEqual([]);
+    const settled = marketingMock.collects.length;
+    await marketingTab.waitForTimeout(200);
+    expect(marketingMock.collects.length).toBe(settled);
+    await context.close();
+
+    const optOutContext = await browser.newContext();
+    const optedOut = await optOutContext.newPage();
+    const optedMock = await installMock(optedOut);
+    await optedOut.goto(marketing("/"), { waitUntil: "load" });
+    await accept(optedOut);
+    await plantBrowserState(optedOut);
+    await optedOut.goto(marketing("/terms"), { waitUntil: "load" });
+    const requestsOnTerms = optedMock.scriptRequests.length;
+    const collectsOnTerms = optedMock.collects.length;
+    const googleOnTerms = optedMock.google.length;
+    const termsOrigin = await optedOut.evaluate(() => performance.timeOrigin);
+    await optedOut.evaluate(() => {
+      window.localStorage.setItem("va-disable", "1");
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "va-disable", newValue: "1" })
+      );
+    });
+    await expect
+      .poll(() => optedOut.evaluate(() => document.cookie))
+      .not.toContain("_ga");
+    expect(await optedOut.evaluate(() => performance.timeOrigin)).toBe(
+      termsOrigin
+    );
+    expect(await optedOut.evaluate(() => window.__riverGtmLoads ?? 0)).toBe(0);
+    expect(
+      await optedOut.evaluate(() => window.localStorage.getItem("va-disable"))
+    ).toBe("1");
+    expect(
+      await optedOut.evaluate(() =>
+        window.localStorage.getItem("aftercare-guide-marketing-theme")
+      )
+    ).toBe("dark");
+    expect(optedMock.scriptRequests).toHaveLength(requestsOnTerms);
+    expect(optedMock.collects).toHaveLength(collectsOnTerms);
+    expect(optedMock.google).toHaveLength(googleOnTerms);
+    await optOutContext.close();
   });
 });
+
+async function plantBrowserState(page: Page) {
+  await page.evaluate(() => {
+    document.cookie = "_ga=GA1.1.synthetic-ga; Path=/; SameSite=Lax";
+    document.cookie = "_ga_TEST=1.synthetic; Path=/; SameSite=Lax";
+    document.cookie = "aftercare-guide-ui-theme=dark; Path=/; SameSite=Lax";
+    document.cookie =
+      "authjs.session-token=synthetic-session; Path=/; SameSite=Lax";
+    window.localStorage.setItem("aftercare-guide-marketing-theme", "dark");
+  });
+}
+
+async function expectPreservedBrowserState(page: Page) {
+  const cookie = await page.evaluate(() => document.cookie);
+  expect(cookie).toContain("aftercare-guide-ui-theme=dark");
+  expect(cookie).toContain("authjs.session-token=synthetic-session");
+  expect(cookie).not.toContain("_ga");
+  expect(
+    await page.evaluate(() =>
+      window.localStorage.getItem("aftercare-guide-marketing-theme")
+    )
+  ).toBe("dark");
+}
 
 declare global {
   interface Window {

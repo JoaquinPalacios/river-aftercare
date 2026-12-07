@@ -11,9 +11,10 @@
  * Asset fallbacks set their own `Content-Security-Policy` after these rules,
  * so that policy must stay at least as strong as `default-src 'none'; sandbox`.
  * This phase does not add a script CSP. Next.js theme and motion bootstraps
- * are inline, Turnstile loads `challenges.cloudflare.com`, and Vercel
- * Analytics and Speed Insights load `va.vercel-scripts.com`. A nonce policy
- * would force marketing pages off static rendering.
+ * are inline, and Turnstile loads `challenges.cloudflare.com`. Marketing
+ * measurement may load Vercel analytics scripts: development uses
+ * `va.vercel-scripts.com`, and production uses the same-origin `/_vercel`
+ * scripts. A nonce policy would force marketing pages off static rendering.
  *
  * Google Tag Manager is not given a script-src here. The marketing pages
  * stay static, so a nonce cannot be applied per response, and a script-src

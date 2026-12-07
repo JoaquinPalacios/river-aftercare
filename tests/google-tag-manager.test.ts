@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
 
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MARKETING_PAGE_PATHS } from "@/lib/tenancy/paths";
@@ -42,6 +44,7 @@ import {
   resetGoogleTagManagerLoaderForTests,
 } from "@/lib/telemetry/google-tag-manager/loader";
 import { reconcileGoogleTagManager } from "@/lib/telemetry/google-tag-manager/reconcile";
+import { analyticsWithdrawalEffect } from "@/lib/telemetry/google-tag-manager/withdrawal";
 import {
   sanitizePageLocation,
   sanitizePageReferrer,
@@ -283,6 +286,27 @@ describe("analytics consent", () => {
     resetAnalyticsConsentMemory();
     expect(currentAnalyticsConsent(storage, now)).toBeNull();
   });
+
+  it("does not keep a granted choice after the stored record expires", () => {
+    writeAnalyticsConsent(
+      "granted",
+      window.localStorage,
+      now - ANALYTICS_CONSENT_TTL_MS - 1000
+    );
+    expect(currentAnalyticsConsent(window.localStorage, now)).toBeNull();
+    expect(currentAnalyticsConsent(window.localStorage, now)).toBeNull();
+
+    const absent = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
+    expect(writeAnalyticsConsent("denied", absent, now)?.analytics).toBe(
+      "denied"
+    );
+    expect(currentAnalyticsConsent(absent, now)).toBe("denied");
+  });
 });
 
 describe("founder opt-out and reconciliation", () => {
@@ -337,6 +361,92 @@ describe("founder opt-out and reconciliation", () => {
         scriptInserted: false,
       })
     ).toBe("idle");
+  });
+
+  it("clears Google cookies without reloading a document that has no container", () => {
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "idle",
+        consent: "denied",
+        founderOptOut: false,
+      })
+    ).toEqual({
+      clearCookies: true,
+      denyLoadedContainer: false,
+      reload: false,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "idle",
+        consent: null,
+        founderOptOut: false,
+      })
+    ).toEqual({
+      clearCookies: true,
+      denyLoadedContainer: false,
+      reload: false,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "idle",
+        consent: "granted",
+        founderOptOut: true,
+      })
+    ).toEqual({
+      clearCookies: true,
+      denyLoadedContainer: false,
+      reload: false,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "reload",
+        consent: "denied",
+        founderOptOut: false,
+      })
+    ).toEqual({
+      clearCookies: true,
+      denyLoadedContainer: true,
+      reload: true,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "reload",
+        consent: "granted",
+        founderOptOut: true,
+      })
+    ).toEqual({
+      clearCookies: true,
+      denyLoadedContainer: true,
+      reload: true,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "reload",
+        consent: "granted",
+        founderOptOut: false,
+      })
+    ).toEqual({
+      clearCookies: false,
+      denyLoadedContainer: false,
+      reload: true,
+    });
+    expect(
+      analyticsWithdrawalEffect({
+        decision: "load",
+        consent: "granted",
+        founderOptOut: false,
+      }).clearCookies
+    ).toBe(false);
+
+    const source = readFileSync(
+      "app/(marketing)/components/marketing-analytics.tsx",
+      "utf8"
+    );
+    expect(source).toContain('if (next === "denied")');
+    expect(source).toContain("clearFirstPartyGoogleAnalyticsCookies()");
+    expect(source).not.toContain(
+      'next === "denied" && isGoogleTagManagerInserted()'
+    );
   });
 });
 
