@@ -1,10 +1,5 @@
 import { normalizePathname } from "@/lib/tenancy/paths";
-import {
-  CAMPAIGN_QUERY_PARAMS,
-  isGoogleTagManagerPagePath,
-} from "@/lib/telemetry/google-tag-manager/contract";
-
-const CAMPAIGN_VALUE = /^[A-Za-z0-9._~-]{1,80}$/;
+import { isGoogleTagManagerPagePath } from "@/lib/telemetry/google-tag-manager/contract";
 
 export type PageLocationInput = {
   origin: string;
@@ -13,8 +8,28 @@ export type PageLocationInput = {
 };
 
 /**
- * Origin plus allowlisted pathname, plus only well-formed campaign parameters.
- * Click ids, form fields, and every other query key are dropped.
+ * HTTPS origins whose path, query, and fragment are never sent.
+ * Only the origin is retained, and only for these hosts.
+ * Other Google country domains are omitted on purpose: a wildcard would
+ * also match hosts that are not search pages.
+ */
+export const EXTERNAL_REFERRER_ORIGINS = [
+  "https://www.google.com",
+  "https://www.google.com.au",
+  "https://www.bing.com",
+  "https://duckduckgo.com",
+  "https://www.duckduckgo.com",
+  "https://search.yahoo.com",
+  "https://au.search.yahoo.com",
+  "https://www.linkedin.com",
+] as const;
+
+const EXTERNAL_REFERRER_ORIGIN_SET = new Set<string>(EXTERNAL_REFERRER_ORIGINS);
+
+/**
+ * Origin plus allowlisted pathname. The query string is never copied.
+ * Campaign parameters can carry names, email addresses, or clinic
+ * identifiers, and a character allowlist does not detect that.
  */
 export function sanitizePageLocation(input: PageLocationInput): string | null {
   let url: URL;
@@ -35,23 +50,13 @@ export function sanitizePageLocation(input: PageLocationInput): string | null {
     return null;
   }
 
-  const search = new URLSearchParams();
-  const source = new URLSearchParams(input.search ?? "");
-  for (const key of CAMPAIGN_QUERY_PARAMS) {
-    const value = source.get(key);
-    if (value && CAMPAIGN_VALUE.test(value)) {
-      search.set(key, value);
-    }
-  }
-
-  const query = search.toString();
-  return `${url.origin}${pathname}${query ? `?${query}` : ""}`;
+  return `${url.origin}${pathname}`;
 }
 
 /**
  * Same-site allowlisted referrers keep origin and pathname only.
- * Other hosts, including clinic and demo subdomains, become an empty string
- * so a patient guide URL is not forwarded.
+ * Approved external referrers keep the HTTPS origin only.
+ * Clinic, demo, staff, and every other host become an empty string.
  */
 export function sanitizePageReferrer(
   referrer: string,
@@ -67,18 +72,26 @@ export function sanitizePageReferrer(
   } catch {
     return "";
   }
-
-  if (url.hostname !== currentHostname) {
+  if (url.username || url.password) {
     return "";
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     return "";
   }
 
-  const pathname = normalizePathname(url.pathname);
-  if (!isGoogleTagManagerPagePath(pathname)) {
-    return "";
+  if (url.hostname === currentHostname) {
+    const pathname = normalizePathname(url.pathname);
+    if (!isGoogleTagManagerPagePath(pathname)) {
+      return "";
+    }
+    return `${url.origin}${pathname}`;
   }
 
-  return `${url.origin}${pathname}`;
+  if (url.protocol !== "https:") {
+    return "";
+  }
+  if (!EXTERNAL_REFERRER_ORIGIN_SET.has(url.origin)) {
+    return "";
+  }
+  return url.origin;
 }

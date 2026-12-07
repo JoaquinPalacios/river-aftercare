@@ -13,15 +13,20 @@ export function isGoogleAnalyticsCookieName(name: string): boolean {
 
 /**
  * Expires Google analytics cookies the page can see.
- * Host-only, exact-host, and parent-domain variants are all cleared so a
- * misconfigured GA4 `cookie_domain: auto` does not leave `_ga` on
- * `.riveraftercare.com.au`. Theme, consent, and auth cookies are untouched.
- * HttpOnly cookies are not visible here and are not clinic session cookies
- * on the marketing host.
+ *
+ * The required GA4 setting is `cookie_domain: none`, which omits the Domain
+ * attribute and creates a host-only cookie. The empty-domain line below is
+ * the one that removes that cookie. Lines for `Domain=<host>` and
+ * `Domain=.<host>` also run so a misconfigured container that used `auto`
+ * does not leave `_ga` on `.riveraftercare.com.au`.
+ *
+ * Theme, consent, and auth cookies are untouched. HttpOnly cookies are not
+ * visible here.
  */
 export function googleAnalyticsCookieClearLines(
   cookieHeader: string,
-  hostname: string
+  hostname: string,
+  options?: { secure?: boolean }
 ): string[] {
   const names = new Set<string>();
   for (const part of cookieHeader.split(";")) {
@@ -34,11 +39,14 @@ export function googleAnalyticsCookieClearLines(
   const domains = ["", hostname, hostname ? `.${hostname}` : ""].filter(
     (domain, index, all) => domain === "" || all.indexOf(domain) === index
   );
+  const secure = options?.secure ? "; Secure" : "";
   const lines: string[] = [];
   for (const name of names) {
     for (const domain of domains) {
       const domainAttribute = domain ? `; Domain=${domain}` : "";
-      lines.push(`${name}=; Path=/; Max-Age=0; SameSite=Lax${domainAttribute}`);
+      lines.push(
+        `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}${domainAttribute}`
+      );
     }
   }
   return lines;
@@ -50,7 +58,8 @@ export function clearFirstPartyGoogleAnalyticsCookies(): void {
   }
   const lines = googleAnalyticsCookieClearLines(
     document.cookie,
-    window.location.hostname
+    window.location.hostname,
+    { secure: window.location.protocol === "https:" }
   );
   for (const line of lines) {
     document.cookie = line;

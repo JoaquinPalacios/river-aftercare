@@ -183,7 +183,7 @@ Click events also include:
   "event": "page_view",
   "page_category": "specialty",
   "practice_specialty": "dental",
-  "page_location": "https://riveraftercare.com.au/dental?utm_source=clinic&utm_medium=email",
+  "page_location": "https://riveraftercare.com.au/dental",
   "page_path": "/dental",
   "page_title": "Dental",
   "page_referrer": "https://riveraftercare.com.au/"
@@ -233,7 +233,7 @@ GTM and GA4 must not also send one. Required container settings:
 
 ## 14. Successful enquiry event
 
-`submitMarketingContactAction` returns `{ status: "success" }` only after the marketing host check, Turnstile, schema validation, honeypot, and `deliverMarketingContactEnquiry` all succeed. The contact form calls `trackAcceptedCommercialEnquiry` from an effect when that state is reached. The effect does not read form fields.
+`submitMarketingContactAction` returns `{ status: "success" }` only after the marketing host check, Turnstile, schema validation, honeypot, and `deliverMarketingContactEnquiry` all succeed. After client validation passes, the form calls `beginCommercialEnquirySubmission()`. An effect then calls `trackAcceptedCommercialEnquiry` when the action returns success. The effect does not read form fields, and the submission id is not sent to Google or stored in the database.
 
 Honeypot trips, validation errors, Turnstile failures, and mailer failures return `status: "error"` and do not emit the event. A thrown measurement error is swallowed. The success panel does not depend on it.
 
@@ -242,8 +242,8 @@ Honeypot trips, validation errors, Turnstile failures, and mailer failures retur
 - The container script is inserted once per document.
 - `page_view` is ignored when the sanitized `page_location` was just sent. A restored back-forward document may send one more.
 - Events that fail the consent or route gate are dropped. They are not queued for later.
-- `generate_lead` ignores another success within 1.5 seconds. That covers a duplicate render of the same success. A later success on `/contact`, at least 1.5 seconds afterwards, can count. Refreshing the success panel does not: `useActionState` returns to idle, so the effect does not run again.
-- There is no database key for this. A second genuinely accepted enquiry in the same tab can still count.
+- `generate_lead` is tied to one `beginCommercialEnquirySubmission()` call. The first `trackAcceptedCommercialEnquiry()` settles that id, including when consent or the route blocks the event, so a re-render, a strict-mode remount, a refresh, or a later consent grant cannot replay it. A later accepted enquiry needs its own begin, which the form makes on the next validated submit.
+- There is no database key and no enquiry identifier in the payload. The submit control is disabled while the action is pending, so two overlapping successes are not expected. If that control were bypassed, this client id could not tell two server acceptances apart.
 
 ## 16. Required GTM tags, triggers, and consent
 
@@ -273,29 +273,48 @@ Still to be configured in GA4:
 - No user-provided data, no enhanced conversions, no Measurement Protocol
 - Data retention chosen by the founder during review
 - Internal traffic filter for staff, if one is wanted, created in GA4 rather than inferred from clinic hostnames
-- Exclude URL query parameters other than `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, and `utm_term`
+- Exclude every URL query parameter, including `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, and `utm_term`. This phase does not forward campaign query values.
 
 ## 18. Cookie scope
 
-GA4's default `cookie_domain: auto` writes `_ga` on `.riveraftercare.com.au`. That cookie would be sent to every clinic subdomain even though those documents never load the tag.
+GA4's default `cookie_domain: auto` writes `_ga` with `Domain=.riveraftercare.com.au`. A cookie that has a Domain attribute is sent to subdomains. Removing the leading dot does not change that: `cookie_domain: riveraftercare.com.au` still sets a Domain attribute, and browsers send that cookie to `app.`, `demo.`, and clinic hosts.
 
-Required GA4 field:
+Google's GA4 config reference documents `cookie_domain: none` as the value that sets the cookie without a Domain attribute. That is the required setting. The cookie is then host-only.
+
+Required GA4 fields, not yet applied in Google:
 
 ```text
-cookie_domain: riveraftercare.com.au
+cookie_domain: none
 cookie_flags: SameSite=Lax;Secure
 cookie_update: false
 ```
 
-`cookie_domain` must not have a leading dot. The application cannot force this if the container is published with the default. It is an activation blocker. On withdrawal the app expires the known Google cookie names for both the host and the parent domain.
+Reference: <https://developers.google.com/analytics/devguides/collection/ga4/reference/config>
+
+The application cannot force this if the container is published with another value. It remains an activation blocker. This repository has not configured a GA4 property, so the external cookie setting is not validated.
+
+On withdrawal the app expires visible `_ga`, `_gid`, `_gat`, and `_gcl_` names three ways: with no Domain attribute (the host-only cookie), with `Domain=<hostname>`, and with `Domain=.<hostname>`. On `https:` those clear lines also include `Secure`, matching `cookie_flags`. The theme cookie and auth cookies are not in that list. HttpOnly cookies are not visible to this script.
 
 The consent record itself is localStorage, not a parent-domain cookie.
 
 ## 19. URL and referrer sanitisation
 
-`page_location` is the page origin plus the allowlisted pathname. The only query keys copied across are `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, and `utm_term`, each matching `^[A-Za-z0-9._~-]{1,80}$`. `gclid`, `fbclid`, email, and every other key are dropped.
+`page_location` is the page origin plus the allowlisted pathname. The query string is never copied. `utm_*`, `gclid`, `fbclid`, email, and every other key are dropped. A character or length check does not show that a campaign value is free of names, email addresses, or clinic identifiers, so this phase does not forward them. There is no campaign-query attribution in GA4 until a controlled naming contract is approved. Advertising click identifiers are not stored.
 
-`page_referrer` is origin plus pathname only when the referrer host is exactly the current host and the path is allowlisted. Clinic, demo, and staff referrers become an empty string. A privacy or terms referrer becomes an empty string.
+`page_referrer` keeps origin plus pathname when the referrer host is exactly the current host and the path is allowlisted. Privacy, terms, and other paths on that host become an empty string.
+
+An external referrer is kept only as its HTTPS origin, with no path, query, fragment, or credentials, and only for these origins:
+
+- `https://www.google.com`
+- `https://www.google.com.au`
+- `https://www.bing.com`
+- `https://duckduckgo.com`
+- `https://www.duckduckgo.com`
+- `https://search.yahoo.com`
+- `https://au.search.yahoo.com`
+- `https://www.linkedin.com`
+
+Clinic, demo, and staff origins are not in that list. Unrecognised hosts, `http:` search referrers, and URLs with credentials become an empty string. Other Google country domains are omitted on purpose. Organic and referral reports will show those visits as direct until the allowlist is extended.
 
 This does not stop GA4 from reading `document.location`, `document.referrer`, and `document.title` on its own. The GA4 event tags must overwrite `page_location`, `page_referrer`, and `page_title` with the data layer values, including an empty referrer. The fixed `page_title` values are Home, About, Clinics, Pricing, Contact, Dental, Oral surgery, Physiotherapy, Chiropractic, Podiatry, Cosmetic clinics, Dermatology, and Ophthalmology.
 
@@ -331,9 +350,23 @@ The draft for founder and legal review is [../launch/GOOGLE-ANALYTICS-PRIVACY-AM
 
 ## 22. Testing
 
-Unit tests: `tests/google-tag-manager.test.ts`.
+Unit tests: `tests/google-tag-manager.test.ts` and `tests/google-tag-manager-config.test.ts`.
 
-Browser network tests: `e2e/google-tag-manager.spec.ts`. They run against the normal Playwright build, which does not set the activation flag and does not call Google. A mock `fetch` to `https://www.google-analytics.com/g/collect` proves that a collector started on a commercial page does not keep running after a full navigation to privacy, terms, or sign-in.
+The default Playwright server does not set `NEXT_PUBLIC_GTM_ENABLED` or `RIVER_GTM_E2E`. `e2e/google-tag-manager.spec.ts` checks that dark build: no banner, no Google request, and a collector started in the page does not keep running after a full navigation to privacy, terms, or sign-in.
+
+`e2e/google-analytics-cookie-scope.spec.ts` runs in that same dark Chromium session. It sets a host-only `_ga` with `document.cookie` (no Domain attribute) on `http://localhost:4173` and checks the `Cookie` header and `document.cookie` on `app.localhost`, `demo.localhost`, and `demodental.localhost`. It then applies the withdrawal clear lines and checks the host-only cookie is gone. Chromium does not treat `Domain=.localhost` as a parent of `*.localhost`, so the spec also maps `riveraftercare.test` to loopback and checks both shapes there: a cookie with no Domain attribute is not sent to `app.`, `demo.`, or `clinic.riveraftercare.test`, and a cookie set with `Domain=riveraftercare.test` is sent to all three. That is why `cookie_domain: none` is required and a Domain attribute is not. This does not validate a GA4 property.
+
+Enabled-state coverage is a separate build:
+
+```text
+pnpm exec playwright test -c playwright.gtm-enabled.config.ts
+```
+
+That server listens on port 4174. The build sets `RIVER_GTM_E2E=1`, `NEXT_PUBLIC_GTM_ENABLED=true`, `NEXT_PUBLIC_GTM_ID=GTM-TEST1234`, `CARE_GUIDE_ROOT_DOMAIN=localhost`, and `CARE_GUIDE_E2E_BUILD=1`. The command unsets `VERCEL` and `VERCEL_ENV`. The hostname is `localhost`, not `riveraftercare.com.au`. Production eligibility is unchanged: the harness cannot arm when `VERCEL` or `VERCEL_ENV` is set, and production mode still requires the apex host.
+
+The spec intercepts `/__river/gtm-test.js` and returns a local script. That script records `dataLayer` and starts a timer requesting `https://www.google-analytics.com/g/collect`, which the spec also fulfills. Requests to `googletagmanager.com` are aborted and counted. The spec exercises the application loader: no container request before consent or after refusal, one initialisation after acceptance, consent default before update, advertising consent denied, client navigation between allowlisted pages, full loads for privacy, terms, and restricted routes, back and forward, withdrawal, `va-disable`, cross-tab storage, and invalid or expired consent.
+
+This is mocked network isolation. It is not validation of a published container, a GA4 property, or `cookie_domain: none` inside Google.
 
 Do not point Preview or this harness at the production container.
 
@@ -367,11 +400,11 @@ Do not flip the flag in this repository.
 
 ## 25. Known limitations
 
-- The container, GA4 property, consent configuration inside GTM, cookie domain, and URL overrides are not verified from this repository.
+- The container, GA4 property, consent configuration inside GTM, `cookie_domain: none`, and the GA4 URL overrides are not verified against Google. Local Chromium evidence covers host-only cookies and a mocked container only.
 - Sanitised data-layer fields do not by themselves stop automatic collection of the browser URL, referrer, or title.
 - CSP does not yet block a Google script on patient or staff documents. Isolation is host separation plus not requesting the script.
 - Parent-domain `_ga` cookies are cleared on withdrawal only for names visible to `document.cookie`.
-- `generate_lead` has no server-side id. The 1.5 second client window is the duplicate guard.
+- `generate_lead` has no server-side id. Deduplication is the client submission lifecycle described in section 15. Campaign query attribution is absent, as described in section 19.
 - Consent expiry does not delete historical Google data.
 - Vercel Web Analytics still runs on staff and patient documents, subject to `va-disable` and its existing URL redaction.
 - `Tell us about your clinic` is not measured.

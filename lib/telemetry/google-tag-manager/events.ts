@@ -24,10 +24,10 @@ import {
   sanitizePageReferrer,
 } from "@/lib/telemetry/google-tag-manager/sanitize";
 
-const LEAD_DEDUPE_MS = 1500;
-
 let lastPageViewKey: string | null = null;
-let lastLeadEmittedAt = 0;
+let enquirySerial = 0;
+let activeEnquiryId: string | null = null;
+const settledEnquiryIds = new Set<string>();
 
 export type ClickEventInput = {
   cta_location?: string | null;
@@ -38,7 +38,21 @@ export type ClickEventInput = {
 
 export function resetMarketingEventsForTests(): void {
   lastPageViewKey = null;
-  lastLeadEmittedAt = 0;
+  enquirySerial = 0;
+  activeEnquiryId = null;
+  settledEnquiryIds.clear();
+}
+
+/**
+ * Starts one submission lifecycle. Call this only after client validation
+ * has passed and the contact action is about to run. The id stays in the
+ * module so a strict-mode remount cannot mint a second event, and it is not
+ * sent to Google or stored in the database.
+ */
+export function beginCommercialEnquirySubmission(): string {
+  enquirySerial += 1;
+  activeEnquiryId = `enquiry-${enquirySerial}`;
+  return activeEnquiryId;
 }
 
 export function transmissionAllowed(pathname = currentPathname()): boolean {
@@ -106,18 +120,21 @@ export function trackMarketingClick(
 }
 
 /**
- * Successful commercial enquiry only. Pre-consent calls are not stored.
- * A second call inside the dedupe window is ignored so a duplicate success
- * render does not increment the conversion. A later enquiry can still count.
- * Analytics failures return false and must not affect enquiry delivery.
+ * One event for the submission started by `beginCommercialEnquirySubmission`.
+ * The id is settled on the first call, including when consent or the route
+ * blocks transmission, so a later consent grant cannot replay it. A new
+ * `beginCommercialEnquirySubmission` is required before another enquiry can
+ * count. The id is not included in the payload.
  */
 export function trackAcceptedCommercialEnquiry(
-  now = Date.now(),
   location: LocationSnapshot | null = readLocation()
 ): boolean {
-  if (now - lastLeadEmittedAt < LEAD_DEDUPE_MS) {
+  const submissionId = activeEnquiryId;
+  if (!submissionId || settledEnquiryIds.has(submissionId)) {
     return false;
   }
+  settledEnquiryIds.add(submissionId);
+  activeEnquiryId = null;
   if (!location || !transmissionAllowed(location.pathname)) {
     return false;
   }
@@ -131,7 +148,6 @@ export function trackAcceptedCommercialEnquiry(
   const event: DataLayerEvent = { event: "generate_lead", ...fields };
   assertKnownFields("generate_lead", event);
   pushDataLayerEvent(event);
-  lastLeadEmittedAt = now;
   return true;
 }
 

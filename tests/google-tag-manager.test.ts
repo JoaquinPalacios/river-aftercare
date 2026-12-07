@@ -27,6 +27,7 @@ import {
 } from "@/lib/telemetry/google-tag-manager/cookies";
 import {
   emitPageView,
+  beginCommercialEnquirySubmission,
   resetMarketingEventsForTests,
   trackAcceptedCommercialEnquiry,
   trackMarketingClick,
@@ -311,16 +312,30 @@ describe("Google analytics cookies", () => {
       "riveraftercare.com.au"
     );
     expect(lines.some((line) => line.startsWith("_ga="))).toBe(true);
+    expect(lines).toContain("_ga=; Path=/; Max-Age=0; SameSite=Lax");
     expect(
       lines.some((line) => line.includes("Domain=.riveraftercare.com.au"))
     ).toBe(true);
     expect(lines.join("\n")).not.toContain("aftercare-guide-ui-theme");
     expect(lines.join("\n")).not.toContain("authjs");
+    const secure = googleAnalyticsCookieClearLines(
+      "_ga=1",
+      "riveraftercare.com.au",
+      {
+        secure: true,
+      }
+    );
+    expect(secure).toContain("_ga=; Path=/; Max-Age=0; SameSite=Lax; Secure");
+    expect(
+      secure.some(
+        (line) => line.startsWith("_ga=") && !line.includes("Domain=")
+      )
+    ).toBe(true);
   });
 });
 
 describe("URL sanitisation", () => {
-  it("keeps the pathname and allowlisted campaign parameters only", () => {
+  it("keeps the pathname and drops every query parameter", () => {
     expect(
       sanitizePageLocation({
         origin: "https://riveraftercare.com.au",
@@ -328,9 +343,7 @@ describe("URL sanitisation", () => {
         search:
           "?utm_source=clinic&utm_medium=email&gclid=secret&email=person@example.com&page=/extraction",
       })
-    ).toBe(
-      "https://riveraftercare.com.au/dental?utm_source=clinic&utm_medium=email"
-    );
+    ).toBe("https://riveraftercare.com.au/dental");
     expect(
       sanitizePageLocation({
         origin: "https://riveraftercare.com.au",
@@ -352,6 +365,48 @@ describe("URL sanitisation", () => {
     expect(
       sanitizePageReferrer(
         "https://riveraftercare.com.au/privacy",
+        "riveraftercare.com.au"
+      )
+    ).toBe("");
+    expect(
+      sanitizePageReferrer(
+        "https://www.google.com.au/search?q=patient+name#results",
+        "riveraftercare.com.au"
+      )
+    ).toBe("https://www.google.com.au");
+    expect(
+      sanitizePageReferrer(
+        "https://www.linkedin.com/feed/update/private",
+        "riveraftercare.com.au"
+      )
+    ).toBe("https://www.linkedin.com");
+    expect(
+      sanitizePageReferrer(
+        "http://www.google.com/search?q=secret",
+        "riveraftercare.com.au"
+      )
+    ).toBe("");
+    expect(
+      sanitizePageReferrer(
+        "https://user:pass@www.google.com/",
+        "riveraftercare.com.au"
+      )
+    ).toBe("");
+    expect(
+      sanitizePageReferrer(
+        "https://app.riveraftercare.com.au/login",
+        "riveraftercare.com.au"
+      )
+    ).toBe("");
+    expect(
+      sanitizePageReferrer(
+        "https://demo.riveraftercare.com.au/extraction",
+        "riveraftercare.com.au"
+      )
+    ).toBe("");
+    expect(
+      sanitizePageReferrer(
+        "https://news.example/story",
         "riveraftercare.com.au"
       )
     ).toBe("");
@@ -485,19 +540,14 @@ describe("marketing events", () => {
   it("emits one lead for an accepted contact enquiry and ignores duplicates and failures", () => {
     grantConsent();
     loadGoogleTagManager(PRODUCTION_CONFIG);
-    const now = Date.parse("2026-06-01T00:00:00.000Z");
-    expect(trackAcceptedCommercialEnquiry(now, location("/contact"))).toBe(
-      true
-    );
-    expect(
-      trackAcceptedCommercialEnquiry(now + 200, location("/contact"))
-    ).toBe(false);
-    expect(trackAcceptedCommercialEnquiry(now + 2_000, location("/"))).toBe(
-      false
-    );
-    expect(
-      trackAcceptedCommercialEnquiry(now + 2_000, location("/contact"))
-    ).toBe(true);
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(false);
+    beginCommercialEnquirySubmission();
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(true);
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(false);
+    beginCommercialEnquirySubmission();
+    expect(trackAcceptedCommercialEnquiry(location("/"))).toBe(false);
+    beginCommercialEnquirySubmission();
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(true);
     const leads = readDataLayerForTests().filter(
       (entry) =>
         typeof entry === "object" &&
@@ -519,12 +569,11 @@ describe("marketing events", () => {
   });
 
   it("does not replay a lead that happened before consent", () => {
-    const now = Date.parse("2026-06-01T00:00:00.000Z");
-    expect(trackAcceptedCommercialEnquiry(now, location("/contact"))).toBe(
-      false
-    );
+    beginCommercialEnquirySubmission();
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(false);
     grantConsent();
     loadGoogleTagManager(PRODUCTION_CONFIG);
+    expect(trackAcceptedCommercialEnquiry(location("/contact"))).toBe(false);
     expect(
       readDataLayerForTests().some(
         (entry) =>

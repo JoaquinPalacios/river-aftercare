@@ -187,15 +187,18 @@ export const BILLING_INTERVALS = ["monthly", "yearly"] as const;
 
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
 
-export const CAMPAIGN_QUERY_PARAMS = [
+/**
+ * Campaign query names are recognised so they can be stripped.
+ * Free-form values are not forwarded. A length and character check cannot
+ * show that a value is free of names, email addresses, or clinic identifiers.
+ */
+export const STRIPPED_CAMPAIGN_QUERY_PARAMS = [
   "utm_source",
   "utm_medium",
   "utm_campaign",
   "utm_content",
   "utm_term",
 ] as const;
-
-export type CampaignQueryParam = (typeof CAMPAIGN_QUERY_PARAMS)[number];
 
 /** Page fields attached to every transmitted event. */
 export const PAGE_EVENT_FIELDS = [

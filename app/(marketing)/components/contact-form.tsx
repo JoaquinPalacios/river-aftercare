@@ -35,7 +35,10 @@ import {
   demoViewAnalytics,
   knownCommercialLinkAnalytics,
 } from "@/lib/telemetry/google-tag-manager/attributes";
-import { trackAcceptedCommercialEnquiry } from "@/lib/telemetry/google-tag-manager/events";
+import {
+  beginCommercialEnquirySubmission,
+  trackAcceptedCommercialEnquiry,
+} from "@/lib/telemetry/google-tag-manager/events";
 
 import styles from "../marketing.module.css";
 
@@ -156,7 +159,9 @@ export function ContactForm({
       if (node instanceof HTMLElement) {
         node.focus();
       }
+      return;
     }
+    beginCommercialEnquirySubmission();
   }
 
   if (state.status === "success") {
