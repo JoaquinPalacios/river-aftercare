@@ -22,17 +22,18 @@ Vercel Web Analytics and Speed Insights are not part of this Google contract. Th
 
 ## 2. Environment variables
 
-| Variable                  | Required           | Meaning                                                                  |
-| ------------------------- | ------------------ | ------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_GTM_ID`      | No                 | Container id. Must match `^GTM-[A-Z0-9]{6,12}$`.                         |
-| `NEXT_PUBLIC_GTM_ENABLED` | No                 | Must be the exact string `true`. Anything else, including unset, is off. |
-| `VERCEL_ENV`              | Supplied by Vercel | Must be `production`. Preview and local builds stay off.                 |
-| `CARE_GUIDE_ROOT_DOMAIN`  | Already required   | Must be `riveraftercare.com.au` for the production gate.                 |
-| `RIVER_GTM_E2E`           | No                 | Local harness only. Never set on Vercel.                                 |
+| Variable                         | Required            | Meaning                                                                                                                                               |
+| -------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GTM_ID`             | No                  | Container id. Must match `^GTM-[A-Z0-9]{6,12}$`.                                                                                                      |
+| `NEXT_PUBLIC_GA4_MEASUREMENT_ID` | When GTM is enabled | GA4 measurement id. Must match `^G-[A-Z0-9]{10}$` after trim. Missing, blank, lowercase, or invalid fails closed, and the container is not requested. |
+| `NEXT_PUBLIC_GTM_ENABLED`        | No                  | Must be the exact string `true`. Anything else, including unset, is off.                                                                              |
+| `VERCEL_ENV`                     | Supplied by Vercel  | Must be `production`. Preview and local builds stay off.                                                                                              |
+| `CARE_GUIDE_ROOT_DOMAIN`         | Already required    | Must be `riveraftercare.com.au` for the production gate.                                                                                              |
+| `RIVER_GTM_E2E`                  | No                  | Local harness only. Never set on Vercel.                                                                                                              |
 
 `NEXT_PUBLIC_*` values are inlined when the marketing pages are prerendered. Changing them in Vercel does nothing until the next production build. Promoting a Preview deployment keeps the Preview build's inlined values, so a Preview build cannot turn the loader on.
 
-Development, test, and Preview succeed with both variables unset.
+Development, test, and Preview succeed with these variables unset. When the loader is enabled, a missing measurement id fails closed and no container is requested.
 
 The local harness also requires `RIVER_GTM_E2E=1`, no `VERCEL` / `VERCEL_ENV`, `CARE_GUIDE_ROOT_DOMAIN=localhost`, and either `NODE_ENV=development` or `CARE_GUIDE_E2E_BUILD=1`. It loads `/__river/gtm-test.js` on `localhost` only. It does not call Google.
 
@@ -102,7 +103,9 @@ Choices:
 
 Accepting analytics does not grant advertising consent.
 
-Withdrawal writes `denied`, expires visible `_ga`, `_ga_*`, `_gid`, `_gat`, and `_gcl_*` cookies for the host and for `.hostname`, and pushes a consent update only when this document already inserted the container. The cookie clear does not wait for `gtm.js`. `/privacy`, `/terms`, and any other document that never requested the container stay on the page. A document that already inserted the container still reloads after the clear. An expired or invalid stored record is not treated as a grant, including when this document previously remembered `granted`, and the same cookie clear runs. The reload does not sign anybody out and does not clear the theme cookie or `va-disable`. Withdrawal does not delete data already stored by Google.
+Withdrawal writes `denied`, expires visible `_ga`, `_ga_*`, `_gid`, `_gat`, and `_gcl_*` cookies for the host and for `.hostname`, and pushes a consent update only when this document already inserted the container. Immediately before that denied consent update, the document sets `window['ga-disable-' + measurementId] = true`. The property is not written to `localStorage`, `sessionStorage`, or a cookie, and this document never assigns it `false`. The cookie clear does not wait for `gtm.js`. `/privacy`, `/terms`, and any other document that never requested the container stay on the page and do not set the property, so a later acceptance in a document that has not loaded the container can still load it. A document that already inserted the container still reloads after the clear.
+
+Google documents that property as an opt-out set before the tag initialises. Setting it during a session that has already loaded the tag is how this application suppresses the cookieless `user_engagement` ping observed on withdrawal. That mid-session suppression is what runtime checks have to observe. It is not a guaranteed permanent behaviour of Google's library. A new document does not inherit the property. Cross-tab withdrawal sets it when that other document receives the storage event, which is not the same instant as the originating withdrawal. A hidden document does the same if the browser delivers the event. `pagehide` and a back-forward `pageshow` with `persisted` set the property only when this document already has the container and consent is no longer granted. An expired or invalid stored record is not treated as a grant, including when this document previously remembered `granted`, and the same cookie clear runs. The reload does not sign anybody out and does not clear the theme cookie or `va-disable`. Withdrawal does not delete data already stored by Google.
 
 A storage event for this key or `va-disable` updates other tabs. A tab that already loaded the container reloads when the new choice blocks it.
 
@@ -119,7 +122,7 @@ Closing the preferences dialog, scrolling, or continuing to browse is not consen
 - Production: `https://www.googletagmanager.com/gtm.js?id={containerId}`
 - Harness: `/__river/gtm-test.js?id={containerId}`
 
-`next/script` is not used. A script in the server tree would be part of the document before consent. The element id is `river-aftercare-gtm`. A second call for the same container does nothing. A script error marks the loader failed and does not throw into the page. There is no direct GA4 snippet and no extra analytics library.
+`next/script` is not used. A script in the server tree would be part of the document before consent. The element id is `river-aftercare-gtm`. A second call returns success only when both the container id and the measurement id still match the inserted values and both pass the runtime validators. A different or invalid measurement id returns false and does not insert another script. A non-string id is rejected before the regular expression runs. A script error marks the loader failed and does not throw into the page. There is no direct GA4 snippet and no extra analytics library. If this document has already set the `ga-disable` property for the configured measurement id, the loader does not insert the script.
 
 The loader runs only when `reconcileGoogleTagManager` returns `load`: valid config, approved browser hostname, allowlisted path, stored or in-memory consent `granted`, founder opt-out off, and no script yet.
 
@@ -408,7 +411,7 @@ Enabled-state coverage is a separate build:
 pnpm exec playwright test -c playwright.gtm-enabled.config.ts
 ```
 
-That server listens on port 4174. The build sets `RIVER_GTM_E2E=1`, `NEXT_PUBLIC_GTM_ENABLED=true`, `NEXT_PUBLIC_GTM_ID=GTM-TEST1234`, `CARE_GUIDE_ROOT_DOMAIN=localhost`, and `CARE_GUIDE_E2E_BUILD=1`. The command unsets `VERCEL` and `VERCEL_ENV`. The hostname is `localhost`, not `riveraftercare.com.au`. Production eligibility is unchanged: the harness cannot arm when `VERCEL` or `VERCEL_ENV` is set, and production mode still requires the apex host.
+That server listens on port 4174. The build sets `RIVER_GTM_E2E=1`, `NEXT_PUBLIC_GTM_ENABLED=true`, `NEXT_PUBLIC_GTM_ID=GTM-TEST1234`, `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-TEST123456`, `CARE_GUIDE_ROOT_DOMAIN=localhost`, and `CARE_GUIDE_E2E_BUILD=1`. The command unsets `VERCEL` and `VERCEL_ENV`. The hostname is `localhost`, not `riveraftercare.com.au`. `G-TEST123456` is a synthetic harness id, not the production measurement id. Production eligibility is unchanged: the harness cannot arm when `VERCEL` or `VERCEL_ENV` is set, and production mode still requires the apex host. A missing or invalid measurement id keeps this build dark.
 
 The spec intercepts `/__river/gtm-test.js` and returns a local script. That script records `dataLayer` and starts a timer requesting `https://www.google-analytics.com/g/collect`, which the spec also fulfills. Requests to `googletagmanager.com` are aborted and counted. The spec exercises the application loader: no container request before consent or after refusal, one initialisation after acceptance, consent default before update, advertising consent denied, client navigation between allowlisted pages, full loads for privacy, terms, and restricted routes, back and forward, withdrawal, `va-disable`, cross-tab storage, and invalid or expired consent.
 
@@ -423,7 +426,7 @@ Leave `NEXT_PUBLIC_GTM_ENABLED` false until all of these are true:
 - This implementation is approved and merged
 - A production deployment of that revision is verified
 - The GTM workspace matches sections 13, 16, 18, and 19
-- The GA4 property and measurement id are confirmed
+- `NEXT_PUBLIC_GA4_MEASUREMENT_ID` is the confirmed GA4 web-stream id and matches `^G-[A-Z0-9]{10}$`
 - The five event names and parameters match the published container
 - One pageview per navigation is verified in Tag Assistant
 - Basic Consent Mode matches section 9, with advertising signals denied
@@ -446,7 +449,9 @@ Do not flip the flag in this repository.
 
 ## 25. Known limitations
 
-- The container, GA4 property, consent configuration inside GTM, `cookie_domain: none`, and the GA4 URL overrides are not verified against Google. Local Chromium evidence covers host-only cookies and a mocked container only.
+- The container, GA4 property, consent configuration inside GTM, `cookie_domain: none`, and the GA4 URL overrides are not verified against Google. Local Chromium evidence covers host-only cookies, a mocked container, and a pinned copy of Google's public `gtag/js` exercised outside the application runtime. Authenticated GTM Preview is a separate runbook and is not accepted from the mock or the direct library test.
+- `window['ga-disable-MEASUREMENT_ID']` is documented by Google as a pre-initialisation opt-out. Mid-session suppression, including of the withdrawal `user_engagement` ping, is an observation about the pinned library, not a permanent guarantee. The property is not a kill switch for a document that never executes this application code.
+- Another tab learns of withdrawal when its storage event runs. That is later than the originating `setItem`. A background tab is covered only when the browser delivers that event.
 - Sanitised data-layer fields do not by themselves stop automatic collection of the browser URL, referrer, or title.
 - CSP does not yet block a Google script on patient or staff documents. Isolation is host separation plus not requesting the script.
 - Parent-domain `_ga` cookies are cleared on withdrawal only for names visible to `document.cookie`.

@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   GTM_PRODUCTION_HOSTNAME,
+  isGa4MeasurementId,
   isGoogleTagManagerContainerId,
   type GoogleTagManagerPublicConfig,
 } from "@/lib/telemetry/google-tag-manager/contract";
@@ -27,15 +28,31 @@ export function readGoogleTagManagerPublicConfig(
   return readHarnessConfig(env);
 }
 
-function readActivation(env: Env): { containerId: string } | null {
+function readPublicToken(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * The measurement id is required whenever the container would otherwise arm.
+ * Missing, blank, malformed, and non-string values fail closed with the
+ * container, hostname, and environment gates. The id is public build
+ * configuration. It is not a secret and it is not hardcoded.
+ */
+function readActivation(
+  env: Env
+): { containerId: string; measurementId: string } | null {
   if (env.NEXT_PUBLIC_GTM_ENABLED !== "true") {
     return null;
   }
-  const containerId = env.NEXT_PUBLIC_GTM_ID?.trim() ?? "";
-  if (!isGoogleTagManagerContainerId(containerId)) {
+  const containerId = readPublicToken(env.NEXT_PUBLIC_GTM_ID);
+  const measurementId = readPublicToken(env.NEXT_PUBLIC_GA4_MEASUREMENT_ID);
+  if (
+    !isGoogleTagManagerContainerId(containerId) ||
+    !isGa4MeasurementId(measurementId)
+  ) {
     return null;
   }
-  return { containerId };
+  return { containerId, measurementId };
 }
 
 function readProductionConfig(env: Env): GoogleTagManagerPublicConfig | null {
@@ -49,6 +66,7 @@ function readProductionConfig(env: Env): GoogleTagManagerPublicConfig | null {
   }
   return {
     containerId: activation.containerId,
+    measurementId: activation.measurementId,
     mode: "production",
     hostname: GTM_PRODUCTION_HOSTNAME,
   };
@@ -80,6 +98,7 @@ function readHarnessConfig(env: Env): GoogleTagManagerPublicConfig | null {
   }
   return {
     containerId: activation.containerId,
+    measurementId: activation.measurementId,
     mode: "harness",
     hostname: "localhost",
   };

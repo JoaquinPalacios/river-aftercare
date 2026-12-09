@@ -19,7 +19,10 @@ const e2eUrl = e2eDatabaseUrl();
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
-  testIgnore: ["**/google-tag-manager-enabled.spec.ts"],
+  testIgnore: [
+    "**/google-tag-manager-enabled.spec.ts",
+    "**/google-analytics-library-withdrawal.spec.ts",
+  ],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

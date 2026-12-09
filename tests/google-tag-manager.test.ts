@@ -38,6 +38,9 @@ import {
 import { isApprovedMeasurementHostname } from "@/lib/telemetry/google-tag-manager/hostname";
 import { marketingNavigationRequiresNewDocument } from "@/lib/telemetry/google-tag-manager/isolation";
 import {
+  applyDeniedConsent,
+  disableGoogleAnalyticsCollection,
+  ga4DisablePropertyName,
   isGoogleTagManagerInserted,
   loadGoogleTagManager,
   readDataLayerForTests,
@@ -50,8 +53,11 @@ import {
   sanitizePageReferrer,
 } from "@/lib/telemetry/google-tag-manager/sanitize";
 
+const MEASUREMENT_ID = "G-TEST123456";
+
 const PRODUCTION_CONFIG = {
   containerId: "GTM-MDXNQVGB",
+  measurementId: MEASUREMENT_ID,
   mode: "production" as const,
   hostname: GTM_PRODUCTION_HOSTNAME,
 };
@@ -444,9 +450,128 @@ describe("founder opt-out and reconciliation", () => {
     );
     expect(source).toContain('if (next === "denied")');
     expect(source).toContain("clearFirstPartyGoogleAnalyticsCookies()");
+    expect(source).toContain("applyDeniedConsent(config?.measurementId)");
+    expect(source).toContain("disableGoogleAnalyticsCollection");
     expect(source).not.toContain(
       'next === "denied" && isGoogleTagManagerInserted()'
     );
+  });
+
+  it("sets ga-disable before the denied consent update and does not persist or clear it", () => {
+    resetGoogleTagManagerLoaderForTests();
+    document.head.innerHTML = "";
+    delete (window as unknown as Record<string, unknown>)[
+      ga4DisablePropertyName(MEASUREMENT_ID)
+    ];
+    delete (window as Window & { dataLayer?: unknown }).dataLayer;
+    grantConsent();
+    expect(loadGoogleTagManager(PRODUCTION_CONFIG)).toBe(true);
+    const property = ga4DisablePropertyName(MEASUREMENT_ID);
+    const target = window as unknown as Record<string, unknown>;
+    expect(target[property]).toBeUndefined();
+
+    let flagAtPush = false;
+    const layer = readDataLayerForTests();
+    const originalPush = layer.push.bind(layer);
+    layer.push = (entry: unknown) => {
+      const command = entry as {
+        0?: unknown;
+        1?: unknown;
+        2?: { analytics_storage?: string };
+      };
+      if (
+        command &&
+        command[0] === "consent" &&
+        command[1] === "update" &&
+        command[2]?.analytics_storage === "denied"
+      ) {
+        flagAtPush = target[property] === true;
+      }
+      return originalPush(entry);
+    };
+
+    applyDeniedConsent(MEASUREMENT_ID);
+    expect(flagAtPush).toBe(true);
+    expect(target[property]).toBe(true);
+    expect(disableGoogleAnalyticsCollection(MEASUREMENT_ID)).toBe(true);
+    target[property] = true;
+    expect(window.localStorage.getItem(property)).toBeNull();
+    expect(window.sessionStorage.getItem(property)).toBeNull();
+    expect(document.cookie).not.toContain(property);
+
+    expect(disableGoogleAnalyticsCollection(undefined)).toBe(false);
+    expect(disableGoogleAnalyticsCollection(1234567890)).toBe(false);
+    expect(
+      disableGoogleAnalyticsCollection({ toString: () => MEASUREMENT_ID })
+    ).toBe(false);
+    expect(target["ga-disable-undefined"]).toBeUndefined();
+    expect(target["ga-disable-1234567890"]).toBeUndefined();
+
+    const loader = readFileSync(
+      "lib/telemetry/google-tag-manager/loader.ts",
+      "utf8"
+    );
+    expect(loader).toContain("ga-disable-");
+    expect(loader).not.toContain("localStorage");
+    expect(loader).not.toContain("sessionStorage");
+    expect(loader).not.toMatch(/ga-disable-\$\{measurementId\}'\] = false/);
+    expect(loader).not.toContain(`${property} = false`);
+  });
+
+  it("refuses an already inserted container when the measurement id changes or is invalid", () => {
+    resetGoogleTagManagerLoaderForTests();
+    document.head.innerHTML = "";
+    delete (window as unknown as Record<string, unknown>)[
+      ga4DisablePropertyName(MEASUREMENT_ID)
+    ];
+    delete (window as unknown as Record<string, unknown>)[
+      ga4DisablePropertyName("G-OTHER12345")
+    ];
+    grantConsent();
+    expect(loadGoogleTagManager(PRODUCTION_CONFIG)).toBe(true);
+    expect(loadGoogleTagManager(PRODUCTION_CONFIG)).toBe(true);
+    expect(
+      loadGoogleTagManager({
+        ...PRODUCTION_CONFIG,
+        measurementId: "G-OTHER12345",
+      })
+    ).toBe(false);
+    expect(
+      loadGoogleTagManager({
+        ...PRODUCTION_CONFIG,
+        containerId: "GTM-OTHER1234",
+      })
+    ).toBe(false);
+    expect(
+      loadGoogleTagManager({
+        ...PRODUCTION_CONFIG,
+        measurementId: "G-TEST" as unknown as string,
+      })
+    ).toBe(false);
+    expect(
+      loadGoogleTagManager({
+        ...PRODUCTION_CONFIG,
+        measurementId: 1234567890 as unknown as string,
+      })
+    ).toBe(false);
+    expect(document.querySelectorAll("#river-aftercare-gtm")).toHaveLength(1);
+
+    resetGoogleTagManagerLoaderForTests();
+    document.head.innerHTML = "";
+    expect(
+      loadGoogleTagManager({
+        ...PRODUCTION_CONFIG,
+        measurementId: "" as unknown as string,
+      })
+    ).toBe(false);
+    expect(isGoogleTagManagerInserted()).toBe(false);
+
+    expect(loadGoogleTagManager(PRODUCTION_CONFIG)).toBe(true);
+    disableGoogleAnalyticsCollection(MEASUREMENT_ID);
+    resetGoogleTagManagerLoaderForTests();
+    document.head.innerHTML = "";
+    expect(loadGoogleTagManager(PRODUCTION_CONFIG)).toBe(false);
+    expect(isGoogleTagManagerInserted()).toBe(false);
   });
 });
 
@@ -571,6 +696,12 @@ describe("marketing events", () => {
     resetGoogleTagManagerLoaderForTests();
     resetMarketingEventsForTests();
     delete (window as Window & { dataLayer?: unknown }).dataLayer;
+    delete (window as unknown as Record<string, unknown>)[
+      ga4DisablePropertyName(MEASUREMENT_ID)
+    ];
+    delete (window as unknown as Record<string, unknown>)[
+      ga4DisablePropertyName("G-OTHER12345")
+    ];
   });
 
   afterEach(() => {

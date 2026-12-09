@@ -3,12 +3,19 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { readGoogleTagManagerPublicConfig } from "@/lib/telemetry/google-tag-manager/config";
-import { GTM_SCRIPT_ORIGIN } from "@/lib/telemetry/google-tag-manager/contract";
+import {
+  GTM_SCRIPT_ORIGIN,
+  isGa4MeasurementId,
+  isGoogleTagManagerContainerId,
+} from "@/lib/telemetry/google-tag-manager/contract";
 import { googleTagManagerScriptSource } from "@/lib/telemetry/google-tag-manager/loader";
+
+const MEASUREMENT_ID = "G-TEST123456";
 
 const PRODUCTION_ENV = {
   NEXT_PUBLIC_GTM_ENABLED: "true",
   NEXT_PUBLIC_GTM_ID: "GTM-MDXNQVGB",
+  NEXT_PUBLIC_GA4_MEASUREMENT_ID: MEASUREMENT_ID,
   VERCEL_ENV: "production",
   CARE_GUIDE_ROOT_DOMAIN: "riveraftercare.com.au",
 };
@@ -61,6 +68,63 @@ describe("Google Tag Manager configuration", () => {
     expect(
       readGoogleTagManagerPublicConfig({
         ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: undefined,
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "   ",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "g-test123456",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-TEST",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "GTM-TEST1234",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-BAD ID123",
+      })
+    ).toBeNull();
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: 1234567890 as unknown as string,
+      })
+    ).toBeNull();
+    expect(isGa4MeasurementId(MEASUREMENT_ID)).toBe(true);
+    expect(isGa4MeasurementId(`  ${MEASUREMENT_ID}`)).toBe(false);
+    expect(isGa4MeasurementId({ toString: () => MEASUREMENT_ID })).toBe(false);
+    expect(isGa4MeasurementId(["G-TEST123456"])).toBe(false);
+    expect(isGoogleTagManagerContainerId("GTM-TEST1234")).toBe(true);
+    expect(isGoogleTagManagerContainerId(123456)).toBe(false);
+    expect(
+      isGoogleTagManagerContainerId({ toString: () => "GTM-TEST1234" })
+    ).toBe(false);
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
         VERCEL_ENV: "preview",
       })
     ).toBeNull();
@@ -94,6 +158,18 @@ describe("Google Tag Manager configuration", () => {
   it("accepts an exact production configuration and keeps the harness off Vercel", () => {
     expect(readGoogleTagManagerPublicConfig(PRODUCTION_ENV)).toEqual({
       containerId: "GTM-MDXNQVGB",
+      measurementId: MEASUREMENT_ID,
+      mode: "production",
+      hostname: "riveraftercare.com.au",
+    });
+    expect(
+      readGoogleTagManagerPublicConfig({
+        ...PRODUCTION_ENV,
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: `  ${MEASUREMENT_ID}  `,
+      })
+    ).toEqual({
+      containerId: "GTM-MDXNQVGB",
+      measurementId: MEASUREMENT_ID,
       mode: "production",
       hostname: "riveraftercare.com.au",
     });
@@ -104,6 +180,7 @@ describe("Google Tag Manager configuration", () => {
       })
     ).toEqual({
       containerId: "GTM-MDXNQVGB",
+      measurementId: MEASUREMENT_ID,
       mode: "production",
       hostname: "riveraftercare.com.au",
     });
@@ -138,18 +215,21 @@ describe("Google Tag Manager configuration", () => {
       readGoogleTagManagerPublicConfig({
         NEXT_PUBLIC_GTM_ENABLED: "true",
         NEXT_PUBLIC_GTM_ID: "GTM-TEST1234",
+        NEXT_PUBLIC_GA4_MEASUREMENT_ID: MEASUREMENT_ID,
         RIVER_GTM_E2E: "1",
         NODE_ENV: "development",
         CARE_GUIDE_ROOT_DOMAIN: "localhost",
       })
     ).toEqual({
       containerId: "GTM-TEST1234",
+      measurementId: MEASUREMENT_ID,
       mode: "harness",
       hostname: "localhost",
     });
     expect(
       googleTagManagerScriptSource({
         containerId: "GTM-MDXNQVGB",
+        measurementId: MEASUREMENT_ID,
         mode: "production",
         hostname: "riveraftercare.com.au",
       })
@@ -157,6 +237,7 @@ describe("Google Tag Manager configuration", () => {
     expect(
       googleTagManagerScriptSource({
         containerId: "GTM-TEST1234",
+        measurementId: MEASUREMENT_ID,
         mode: "harness",
         hostname: "localhost",
       })
@@ -177,6 +258,8 @@ describe("Google Tag Manager configuration", () => {
       const source = readFileSync(file, "utf8");
       expect(source, file).not.toContain("GTM-MDXNQVGB");
       expect(source, file).not.toContain("NEXT_PUBLIC_GTM_ID");
+      expect(source, file).not.toContain("NEXT_PUBLIC_GA4_MEASUREMENT_ID");
+      expect(source, file).not.toContain(MEASUREMENT_ID);
       expect(source, file).not.toContain("googletagmanager.com");
       expect(source, file).not.toContain("ns.html?id=");
     }

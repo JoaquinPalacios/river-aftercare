@@ -72,6 +72,7 @@ export default defineConfig({
       RIVER_GTM_E2E: "1",
       NEXT_PUBLIC_GTM_ENABLED: "true",
       NEXT_PUBLIC_GTM_ID: "GTM-TEST1234",
+      NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-TEST123456",
       VERCEL: "",
       VERCEL_ENV: "",
     },

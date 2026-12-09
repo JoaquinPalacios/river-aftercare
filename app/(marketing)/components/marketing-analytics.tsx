@@ -14,6 +14,7 @@ import {
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
   currentAnalyticsConsent,
+  parseAnalyticsConsent,
   writeAnalyticsConsent,
   type AnalyticsConsentChoice,
 } from "@/lib/telemetry/google-tag-manager/consent";
@@ -26,6 +27,7 @@ import { isApprovedMeasurementHostname } from "@/lib/telemetry/google-tag-manage
 import { installMarketingDocumentIsolation } from "@/lib/telemetry/google-tag-manager/isolation";
 import {
   applyDeniedConsent,
+  disableGoogleAnalyticsCollection,
   isGoogleTagManagerInserted,
   loadGoogleTagManager,
 } from "@/lib/telemetry/google-tag-manager/loader";
@@ -55,6 +57,8 @@ export function MarketingAnalytics({
   const [choice, setChoice] = useState<AnalyticsConsentChoice | null>(null);
   const [optedOut, setOptedOut] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const configRef = useRef(config);
+  configRef.current = config;
 
   useEffect(() => installMarketingDocumentIsolation(), []);
 
@@ -63,6 +67,15 @@ export function MarketingAnalytics({
       setChoice(currentAnalyticsConsent());
       setOptedOut(analyticsOptedOut());
       setReady(true);
+    }
+
+    function blockLoadedCollection() {
+      if (!isGoogleTagManagerInserted()) {
+        return;
+      }
+      if (analyticsOptedOut() || currentAnalyticsConsent() !== "granted") {
+        disableGoogleAnalyticsCollection(configRef.current?.measurementId);
+      }
     }
 
     sync();
@@ -74,14 +87,29 @@ export function MarketingAnalytics({
       ) {
         return;
       }
+      const founderOptOut =
+        event.key === "va-disable" && event.newValue === "1";
+      const denied =
+        event.key === ANALYTICS_CONSENT_STORAGE_KEY &&
+        parseAnalyticsConsent(event.newValue)?.analytics === "denied";
+      if ((founderOptOut || denied) && isGoogleTagManagerInserted()) {
+        disableGoogleAnalyticsCollection(configRef.current?.measurementId);
+      }
       sync();
     };
-    const onVisible = () => {
+    const onVisibility = () => {
+      blockLoadedCollection();
       if (document.visibilityState === "visible") {
         sync();
       }
     };
+    const onPageHide = () => {
+      blockLoadedCollection();
+    };
     const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        blockLoadedCollection();
+      }
       sync();
       if (event.persisted) {
         emitPageView({ force: true });
@@ -96,12 +124,14 @@ export function MarketingAnalytics({
     };
 
     window.addEventListener("storage", onStorage);
-    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
     window.addEventListener("pageshow", onPageShow);
     window.addEventListener(OPEN_PRIVACY_PREFERENCES_EVENT, onOpenPreferences);
     return () => {
       window.removeEventListener("storage", onStorage);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener(
         OPEN_PRIVACY_PREFERENCES_EVENT,
@@ -137,7 +167,7 @@ export function MarketingAnalytics({
       clearFirstPartyGoogleAnalyticsCookies();
     }
     if (withdrawal.denyLoadedContainer) {
-      applyDeniedConsent();
+      applyDeniedConsent(config?.measurementId);
     }
     if (withdrawal.reload) {
       window.location.reload();
@@ -215,7 +245,7 @@ export function MarketingAnalytics({
     if (next === "denied") {
       clearFirstPartyGoogleAnalyticsCookies();
       if (isGoogleTagManagerInserted()) {
-        applyDeniedConsent();
+        applyDeniedConsent(config?.measurementId);
         window.location.reload();
         return;
       }

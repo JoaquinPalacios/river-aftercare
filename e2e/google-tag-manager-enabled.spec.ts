@@ -5,7 +5,9 @@ import { expect, type Page, test } from "@playwright/test";
  *
  * Environment: Playwright Chromium, `next start` on port 4174, built with
  * `RIVER_GTM_E2E=1`, `NEXT_PUBLIC_GTM_ENABLED=true`,
- * `NEXT_PUBLIC_GTM_ID=GTM-TEST1234`, `CARE_GUIDE_ROOT_DOMAIN=localhost`,
+ * `NEXT_PUBLIC_GTM_ID=GTM-TEST1234`,
+ * `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-TEST123456`,
+ * `CARE_GUIDE_ROOT_DOMAIN=localhost`,
  * `CARE_GUIDE_E2E_BUILD=1`, and `VERCEL` / `VERCEL_ENV` unset.
  * The hostname is the synthetic harness host `localhost`, not
  * `riveraftercare.com.au`.
@@ -20,6 +22,8 @@ import { expect, type Page, test } from "@playwright/test";
  */
 
 const PORT = 4174;
+const MEASUREMENT_ID = "G-TEST123456";
+const DISABLE_TRACE_KEY = "river-test-ga-disable-trace";
 const marketing = (path = "/") => `http://localhost:${PORT}${path}`;
 const staff = (path = "/") => `http://app.localhost:${PORT}${path}`;
 const tenant = (slug: string, path = "/") =>
@@ -66,6 +70,107 @@ async function installMock(page: Page) {
   });
 
   return { scriptRequests, collects, google };
+}
+
+type DisableTraceEvent = {
+  kind: string;
+  flag: boolean;
+  at: number;
+};
+
+async function installDisableTrace(page: Page) {
+  await page.addInitScript(
+    ({ measurementId, traceKey }) => {
+      const property = `ga-disable-${measurementId}`;
+      const target = window as unknown as Record<string, unknown>;
+      const record = (kind: string) => {
+        const raw = window.sessionStorage.getItem(traceKey);
+        const events = raw ? (JSON.parse(raw) as DisableTraceEvent[]) : [];
+        events.push({
+          kind,
+          flag: target[property] === true,
+          at: Date.now(),
+        });
+        window.sessionStorage.setItem(traceKey, JSON.stringify(events));
+      };
+      let enabled = false;
+      Object.defineProperty(target, property, {
+        configurable: true,
+        get() {
+          return enabled ? true : undefined;
+        },
+        set(value: unknown) {
+          if (value === true) {
+            enabled = true;
+            record("flag");
+            return;
+          }
+          record("assign-other");
+          enabled = false;
+        },
+      });
+
+      const traceLayer = (layer: unknown[]) => {
+        const traced = layer as unknown[] & { __riverTraced?: boolean };
+        if (traced.__riverTraced) {
+          return;
+        }
+        const push = layer.push.bind(layer);
+        layer.push = (entry: unknown) => {
+          const command = entry as {
+            0?: unknown;
+            1?: unknown;
+            2?: { analytics_storage?: string };
+          };
+          if (
+            command?.[0] === "consent" &&
+            command[1] === "update" &&
+            command[2]?.analytics_storage === "denied"
+          ) {
+            record("denied-update");
+          }
+          return push(entry);
+        };
+        traced.__riverTraced = true;
+      };
+
+      let current = window.dataLayer;
+      Object.defineProperty(window, "dataLayer", {
+        configurable: true,
+        get() {
+          return current;
+        },
+        set(value) {
+          current = value;
+          if (Array.isArray(value)) {
+            traceLayer(value);
+          }
+        },
+      });
+    },
+    { measurementId: MEASUREMENT_ID, traceKey: DISABLE_TRACE_KEY }
+  );
+}
+
+async function gtmLoads(page: Page): Promise<number> {
+  try {
+    return await page.evaluate(() => window.__riverGtmLoads ?? 0);
+  } catch {
+    return -1;
+  }
+}
+
+async function readDisableTrace(page: Page): Promise<DisableTraceEvent[]> {
+  return page.evaluate((traceKey) => {
+    const raw = window.sessionStorage.getItem(traceKey);
+    return raw ? (JSON.parse(raw) as DisableTraceEvent[]) : [];
+  }, DISABLE_TRACE_KEY);
+}
+
+function deniedUpdateAfterFlag(events: DisableTraceEvent[]) {
+  const denied = events.find((event) => event.kind === "denied-update");
+  const flag = events.find((event) => event.kind === "flag");
+  return { denied, flag };
 }
 
 async function readMeasurement(page: Page): Promise<MeasurementRecord[]> {
@@ -630,6 +735,286 @@ test.describe("enabled harness, mocked container", () => {
     expect(optedMock.collects).toHaveLength(collectsOnTerms);
     expect(optedMock.google).toHaveLength(googleOnTerms);
     await optOutContext.close();
+  });
+
+  test("ga-disable is set before a denied update, including cross-tab and unload, and re-consent still loads", async ({
+    browser,
+  }, testInfo) => {
+    test.setTimeout(120_000);
+    const timing: Record<string, unknown> = {};
+
+    const absent = await browser.newContext();
+    const absentPage = await absent.newPage();
+    await installDisableTrace(absentPage);
+    const absentMock = await installMock(absentPage);
+    await absentPage.goto(marketing("/"), { waitUntil: "load" });
+    expect(absentMock.scriptRequests).toEqual([]);
+    expect(await readDisableTrace(absentPage)).toEqual([]);
+    await absentPage
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    await expect(
+      absentPage.getByRole("heading", { name: "Your privacy choices" })
+    ).toBeHidden();
+    expect(absentMock.scriptRequests).toEqual([]);
+    expect(await readDisableTrace(absentPage)).toEqual([]);
+    await absentPage
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    await absentPage.getByRole("button", { name: "Accept analytics" }).click();
+    await absentPage.waitForFunction(() => window.__riverGtmLoads === 1);
+    expect(
+      (await readDisableTrace(absentPage)).some(
+        (event) => event.kind === "flag"
+      )
+    ).toBe(false);
+    await absent.close();
+
+    const signals = await browser.newContext();
+    const signalPage = await signals.newPage();
+    await installDisableTrace(signalPage);
+    const signalMock = await installMock(signalPage);
+    await signalPage.goto(marketing("/"), { waitUntil: "load" });
+    await accept(signalPage);
+    await signalPage.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    expect(
+      (await readDisableTrace(signalPage)).some(
+        (event) => event.kind === "flag"
+      )
+    ).toBe(false);
+    await signalPage.evaluate((id) => {
+      const granted = window.localStorage.getItem(
+        "river-aftercare:analytics-consent"
+      );
+      if (!granted) {
+        throw new Error("missing granted consent");
+      }
+      window.localStorage.setItem(
+        "river-aftercare:analytics-consent",
+        granted.replace('"analytics":"granted"', '"analytics":"denied"')
+      );
+      window.dispatchEvent(new Event("pagehide"));
+      const property = `ga-disable-${id}`;
+      const target = window as unknown as Record<string, unknown>;
+      if (target[property] !== true) {
+        throw new Error("pagehide did not set ga-disable");
+      }
+    }, MEASUREMENT_ID);
+    const pageHideTrace = deniedUpdateAfterFlag(
+      await readDisableTrace(signalPage)
+    );
+    expect(pageHideTrace.flag?.flag).toBe(true);
+    expect(
+      (await readDisableTrace(signalPage)).some(
+        (event) => event.kind === "assign-other"
+      )
+    ).toBe(false);
+    await signalPage.evaluate(() => {
+      window.dispatchEvent(
+        new PageTransitionEvent("pageshow", { persisted: true })
+      );
+    });
+    await expect.poll(() => gtmLoads(signalPage)).toBe(0);
+    const restored = deniedUpdateAfterFlag(await readDisableTrace(signalPage));
+    expect(restored.flag?.flag).toBe(true);
+    expect(restored.denied?.flag).toBe(true);
+    expect(
+      restored.flag && restored.denied && restored.flag.at <= restored.denied.at
+    ).toBe(true);
+    expect(
+      await signalPage.evaluate(
+        (id) => window.localStorage.getItem(`ga-disable-${id}`),
+        MEASUREMENT_ID
+      )
+    ).toBeNull();
+    await signalPage.evaluate(
+      (key) => window.sessionStorage.removeItem(key),
+      DISABLE_TRACE_KEY
+    );
+    await signalPage
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    await signalPage.getByRole("button", { name: "Accept analytics" }).click();
+    await expect.poll(() => gtmLoads(signalPage)).toBe(1);
+    expect(
+      (await readDisableTrace(signalPage)).some(
+        (event) => event.kind === "flag"
+      )
+    ).toBe(false);
+    await expect.poll(() => signalMock.collects.length).toBeGreaterThan(0);
+    const viewsBefore = signalMock.collects.length;
+    await signalPage.evaluate(
+      (key) => window.sessionStorage.removeItem(key),
+      DISABLE_TRACE_KEY
+    );
+    await signalPage
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    await signalPage
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    await expect(signalPage).toHaveURL(marketing("/"));
+    const withdrawn = deniedUpdateAfterFlag(await readDisableTrace(signalPage));
+    expect(withdrawn.flag?.flag).toBe(true);
+    expect(withdrawn.denied?.flag).toBe(true);
+    expect(
+      withdrawn.flag &&
+        withdrawn.denied &&
+        withdrawn.flag.at <= withdrawn.denied.at
+    ).toBe(true);
+    await signalPage.waitForTimeout(200);
+    expect(signalMock.collects.length).toBeGreaterThanOrEqual(viewsBefore);
+    const afterReloadBaseline = signalMock.scriptRequests.length;
+    await signalPage.reload({ waitUntil: "load" });
+    await expect.poll(() => gtmLoads(signalPage)).toBe(0);
+    expect(signalMock.scriptRequests).toHaveLength(afterReloadBaseline);
+    expect(signalMock.google).toEqual([]);
+    timing.sameTab = withdrawn;
+    timing.pageHide = pageHideTrace;
+    timing.restored = restored;
+    await signals.close();
+
+    const tabs = await browser.newContext();
+    const originTab = await tabs.newPage();
+    const observingTab = await tabs.newPage();
+    await installDisableTrace(originTab);
+    await installDisableTrace(observingTab);
+    const originMock = await installMock(originTab);
+    const observingMock = await installMock(observingTab);
+    await originTab.goto(marketing("/"), { waitUntil: "load" });
+    await observingTab.goto(marketing("/pricing"), { waitUntil: "load" });
+    await accept(originTab);
+    await expect.poll(() => gtmLoads(observingTab)).toBe(1);
+    await originTab
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    const originatingAt = Date.now();
+    await originTab
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    await expect.poll(() => gtmLoads(observingTab)).toBe(0);
+    const observed = deniedUpdateAfterFlag(
+      await readDisableTrace(observingTab)
+    );
+    expect(observed.flag?.flag).toBe(true);
+    expect(observed.denied?.flag).toBe(true);
+    expect(
+      observed.flag && observed.denied && observed.flag.at <= observed.denied.at
+    ).toBe(true);
+    const crossTabDelayMs =
+      observed.flag === undefined ? null : observed.flag.at - originatingAt;
+    expect(typeof crossTabDelayMs).toBe("number");
+    expect(observingMock.google).toEqual([]);
+    const originSettled = originMock.collects.length;
+    await originTab.waitForTimeout(200);
+    expect(originMock.collects.length).toBe(originSettled);
+    timing.originatingAt = originatingAt;
+    timing.crossTabDelayMs = crossTabDelayMs;
+    timing.observed = observed;
+    await tabs.close();
+
+    const founder = await browser.newContext();
+    const founderPage = await founder.newPage();
+    const founderOther = await founder.newPage();
+    await installDisableTrace(founderPage);
+    await installDisableTrace(founderOther);
+    await installMock(founderPage);
+    await installMock(founderOther);
+    await founderPage.goto(marketing("/"), { waitUntil: "load" });
+    await founderOther.goto(marketing("/about"), { waitUntil: "load" });
+    await accept(founderPage);
+    await expect.poll(() => gtmLoads(founderOther)).toBe(1);
+    const founderOriginAt = Date.now();
+    await founderPage.evaluate(() => {
+      window.localStorage.setItem("va-disable", "1");
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "va-disable", newValue: "1" })
+      );
+    });
+    await expect.poll(() => gtmLoads(founderPage)).toBe(0);
+    await expect.poll(() => gtmLoads(founderOther)).toBe(0);
+    const founderSame = deniedUpdateAfterFlag(
+      await readDisableTrace(founderPage)
+    );
+    const founderCross = deniedUpdateAfterFlag(
+      await readDisableTrace(founderOther)
+    );
+    expect(founderSame.flag?.flag).toBe(true);
+    expect(founderSame.denied?.flag).toBe(true);
+    expect(founderCross.flag?.flag).toBe(true);
+    expect(founderCross.denied?.flag).toBe(true);
+    expect(founderCross.flag && founderCross.flag.at >= founderOriginAt).toBe(
+      true
+    );
+    timing.founderSame = founderSame;
+    timing.founderCross = founderCross;
+    timing.founderCrossDelayMs =
+      founderCross.flag === undefined
+        ? null
+        : founderCross.flag.at - founderOriginAt;
+    await founder.close();
+
+    const hidden = await browser.newContext();
+    const visiblePage = await hidden.newPage();
+    const hiddenPage = await hidden.newPage();
+    await installDisableTrace(visiblePage);
+    await installDisableTrace(hiddenPage);
+    await installMock(visiblePage);
+    await installMock(hiddenPage);
+    await visiblePage.goto(marketing("/"), { waitUntil: "load" });
+    await hiddenPage.goto(marketing("/dental"), { waitUntil: "load" });
+    await accept(visiblePage);
+    await expect.poll(() => gtmLoads(hiddenPage)).toBe(1);
+    await hiddenPage.evaluate(
+      (key) => window.sessionStorage.removeItem(key),
+      DISABLE_TRACE_KEY
+    );
+    let hiddenMode = "visible-page";
+    try {
+      const client = await hidden.newCDPSession(hiddenPage);
+      await client.send("Page.setWebLifecycleState", { state: "frozen" });
+      hiddenMode = "cdp-frozen";
+    } catch (error) {
+      hiddenMode = `cdp-unavailable:${error instanceof Error ? error.message : "error"}`;
+    }
+    const hiddenWithdrawAt = Date.now();
+    await visiblePage
+      .getByRole("button", { name: "Privacy preferences" })
+      .click();
+    await visiblePage
+      .getByRole("button", { name: "Decline optional analytics" })
+      .click();
+    let resumedAt: number | null = null;
+    if (hiddenMode === "cdp-frozen") {
+      timing.duringFreeze =
+        "not-observed: frozen page JavaScript does not run, so the trace cannot be read until the page is resumed";
+      const client = await hidden.newCDPSession(hiddenPage);
+      await client.send("Page.setWebLifecycleState", { state: "active" });
+      resumedAt = Date.now();
+    }
+    await expect.poll(() => gtmLoads(hiddenPage)).toBe(0);
+    const hiddenObserved = deniedUpdateAfterFlag(
+      await readDisableTrace(hiddenPage)
+    );
+    expect(hiddenObserved.flag?.flag).toBe(true);
+    expect(hiddenObserved.denied?.flag).toBe(true);
+    timing.hiddenMode = hiddenMode;
+    timing.hiddenWithdrawAt = hiddenWithdrawAt;
+    timing.resumedAt = resumedAt;
+    timing.hiddenObserved = hiddenObserved;
+    timing.hiddenDelayMs =
+      hiddenObserved.flag === undefined
+        ? null
+        : hiddenObserved.flag.at - hiddenWithdrawAt;
+    await hidden.close();
+
+    console.log(`withdrawal-timing ${JSON.stringify(timing)}`);
+    await testInfo.attach("withdrawal-timing.json", {
+      body: JSON.stringify(timing, null, 2),
+      contentType: "application/json",
+    });
   });
 });
 

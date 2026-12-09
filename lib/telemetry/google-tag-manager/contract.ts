@@ -6,6 +6,12 @@
 
 export const GTM_CONTAINER_ID_PATTERN = /^GTM-[A-Z0-9]{6,12}$/;
 
+/**
+ * GA4 web-stream measurement ids are `G-` plus 10 uppercase letters or digits.
+ * A shorter, longer, lowercase, or non-string value fails closed.
+ */
+export const GA4_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{10}$/;
+
 /** Canonical production apex. Tenant and staff hosts are never accepted. */
 export const GTM_PRODUCTION_HOSTNAME = "riveraftercare.com.au";
 
@@ -228,12 +234,21 @@ export type OptionalEventParameter = (typeof OPTIONAL_EVENT_PARAMETERS)[number];
 
 export type GoogleTagManagerPublicConfig = {
   containerId: string;
+  measurementId: string;
   mode: "production" | "harness";
   hostname: string;
 };
 
-export function isGoogleTagManagerContainerId(value: string): boolean {
-  return GTM_CONTAINER_ID_PATTERN.test(value);
+/**
+ * Rejects non-strings before the pattern runs. `RegExp.test` would coerce
+ * numbers and objects, and a coerced value must not pass.
+ */
+export function isGoogleTagManagerContainerId(value: unknown): value is string {
+  return typeof value === "string" && GTM_CONTAINER_ID_PATTERN.test(value);
+}
+
+export function isGa4MeasurementId(value: unknown): value is string {
+  return typeof value === "string" && GA4_MEASUREMENT_ID_PATTERN.test(value);
 }
 
 export function isGoogleTagManagerPagePath(

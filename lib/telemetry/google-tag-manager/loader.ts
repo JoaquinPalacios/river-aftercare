@@ -2,6 +2,7 @@ import {
   GTM_SCRIPT_ELEMENT_ID,
   GTM_SCRIPT_ORIGIN,
   GTM_HARNESS_SCRIPT_PATH,
+  isGa4MeasurementId,
   isGoogleTagManagerContainerId,
   type GoogleTagManagerPublicConfig,
 } from "@/lib/telemetry/google-tag-manager/contract";
@@ -26,10 +27,45 @@ type GtmWindow = Window & {
 
 let scriptState: "absent" | "inserted" | "failed" = "absent";
 let insertedContainerId: string | null = null;
+let insertedMeasurementId: string | null = null;
 
 export function resetGoogleTagManagerLoaderForTests(): void {
   scriptState = "absent";
   insertedContainerId = null;
+  insertedMeasurementId = null;
+}
+
+/**
+ * Google's documented opt-out property. It is not stored, and this module
+ * never assigns it false.
+ *
+ * Google documents setting `window['ga-disable-MEASUREMENT_ID'] = true`
+ * before the tag initialises. Setting it during a session that has already
+ * loaded the tag is a separate, observed suppression of later hits, including
+ * the cookieless `user_engagement` ping. That mid-session behaviour is not a
+ * guaranteed permanent behaviour of Google's library.
+ */
+export function ga4DisablePropertyName(measurementId: string): string {
+  return `ga-disable-${measurementId}`;
+}
+
+export function disableGoogleAnalyticsCollection(
+  measurementId: unknown
+): boolean {
+  if (typeof window === "undefined" || !isGa4MeasurementId(measurementId)) {
+    return false;
+  }
+  const target = window as unknown as Record<string, unknown>;
+  target[ga4DisablePropertyName(measurementId)] = true;
+  return true;
+}
+
+function collectionAlreadyDisabled(measurementId: string): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  const target = window as unknown as Record<string, unknown>;
+  return target[ga4DisablePropertyName(measurementId)] === true;
 }
 
 export function googleTagManagerScriptSource(
@@ -58,19 +94,34 @@ export function isGoogleTagManagerInserted(): boolean {
  * `next/script` is not used: it belongs in the server tree, and this loader
  * must stay absent until every gate has passed in the browser.
  */
+function insertedConfigStillValid(
+  config: GoogleTagManagerPublicConfig
+): boolean {
+  return (
+    isGoogleTagManagerContainerId(config.containerId) &&
+    isGa4MeasurementId(config.measurementId) &&
+    insertedContainerId === config.containerId &&
+    insertedMeasurementId === config.measurementId
+  );
+}
+
 export function loadGoogleTagManager(
   config: GoogleTagManagerPublicConfig
 ): boolean {
   if (typeof document === "undefined") {
     return false;
   }
-  if (
-    scriptState === "inserted" &&
-    insertedContainerId === config.containerId
-  ) {
-    return true;
+  if (scriptState === "inserted") {
+    return insertedConfigStillValid(config);
   }
-  if (scriptState === "inserted" || scriptState === "failed") {
+  if (scriptState === "failed") {
+    return false;
+  }
+  if (
+    !isGoogleTagManagerContainerId(config.containerId) ||
+    !isGa4MeasurementId(config.measurementId) ||
+    collectionAlreadyDisabled(config.measurementId)
+  ) {
     return false;
   }
 
@@ -103,13 +154,19 @@ export function loadGoogleTagManager(
   document.head.appendChild(script);
   scriptState = "inserted";
   insertedContainerId = config.containerId;
+  insertedMeasurementId = config.measurementId;
   return true;
 }
 
-export function applyDeniedConsent(): void {
+/**
+ * Sets the measurement opt-out before the denied consent update. An invalid
+ * id does not invent a property name. The denied update still runs.
+ */
+export function applyDeniedConsent(measurementId: unknown): void {
   if (typeof window === "undefined") {
     return;
   }
+  disableGoogleAnalyticsCollection(measurementId);
   const dataLayer = ensureDataLayer();
   pushConsentCommand(dataLayer, "update", deniedConsent());
 }

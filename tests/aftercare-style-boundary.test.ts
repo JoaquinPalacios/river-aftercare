@@ -363,6 +363,8 @@ describe("aftercare style boundary", () => {
       "app/(aftercare)/%5Fsites/[tenant]/error.tsx",
     ]);
     const allowedMarketingClient = new Set([
+      "app/(marketing)/components/marketing-analytics.tsx",
+      "app/(marketing)/components/privacy-preferences-trigger.tsx",
       "app/(marketing)/components/marketing-theme-control.tsx",
       "app/(marketing)/components/marketing-experience.tsx",
       "app/(marketing)/components/marketing-reveal.tsx",
