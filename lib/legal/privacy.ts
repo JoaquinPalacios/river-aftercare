@@ -201,15 +201,39 @@ const SECTIONS: readonly LegalSection[] = [
       },
       {
         type: "p",
-        text: `${PRODUCT_NAME} uses privacy-focused, aggregated web analytics and performance measurement provided through its application-hosting infrastructure. These tools are used to understand matters such as page views and application performance. ${PRODUCT_NAME} does not use this information to build behavioural advertising profiles.`,
+        text: `**Website measurement on our public website.** ${PRODUCT_NAME} uses Vercel Web Analytics and Vercel Speed Insights, provided by our hosting provider, only on approved public pages of riveraftercare.com.au: the home, about, clinics, pricing, contact and specialty pages, and our Privacy Policy and Terms pages. They are not used in the staff application, on sign-in, registration, account or billing pages, on patient aftercare guides, on clinic websites or on the demo clinic. These tools help us understand page views, the type of device and browser used, approximate location at country level and how quickly pages load. Before anything is sent, query strings and fragments are removed from the reported page addresses. We use this information to run and improve the website, and we do not use it for advertising or to build behavioural advertising profiles. This measurement is separate from the optional Google analytics described below and is not turned on or off by the analytics choice.`,
+      },
+      {
+        type: "p",
+        text: `**Optional Google analytics on our commercial website.** On the public pages of riveraftercare.com.au that describe our product for clinics and practices (the home, about, clinics, pricing and contact pages, and our specialty pages for dental, oral surgery, physiotherapy, chiropractic, podiatry, cosmetic clinics, dermatology and ophthalmology), we may use Google Tag Manager and Google Analytics to understand how those pages are used. This measurement is off until you select "Accept analytics". If you select "Decline optional analytics", the website and the demo enquiry form continue to work.`,
+      },
+      {
+        type: "p",
+        text: "Google Tag Manager and Google Analytics are not used on our Privacy Policy or Terms pages, patient aftercare guides, clinic websites, the demo clinic or the staff application.",
+      },
+      {
+        type: "p",
+        text: "**What is collected.** If you accept, we record page views and a small number of actions on those pages, such as selecting a demo or pricing button, choosing a plan and successfully sending a demo enquiry. To provide the service, Google receives technical information from your browser, including your IP address, device and browser details, the web address of the page without any query string, the website you came from when it is a major search engine or LinkedIn, and a randomly generated identifier stored in a cookie. We do not send the contents of our contact form, names, email addresses, phone numbers, patient information, clinical guide content or account identifiers to Google Analytics, and we do not collect campaign tags or advertising click identifiers.",
+      },
+      {
+        type: "p",
+        text: "**How we use it.** We use Google Analytics through aggregated reports, such as the number of visits to a page or how many visitors selected a plan. We do not use it to identify individual visitors. Google keeps the underlying event-level and user-level analytics information for two months, and that period is not extended when you return to the website. Aggregated reports derived from that information may be kept for longer.",
+      },
+      {
+        type: "p",
+        text: "**Cookies and your choice.** Google Analytics uses first-party cookies named `_ga` and `_ga_<ID>`. We configure these cookies for riveraftercare.com.au only, so they are not shared with clinic, demo or staff websites, and to expire 180 days after they are set. Your analytics choice is stored separately in your browser's local storage on riveraftercare.com.au and is kept for 180 days, after which we ask again. If the stored choice has expired or cannot be read, Google analytics stays off until you choose again.",
+      },
+      {
+        type: "p",
+        text: `**Changing your mind.** You can change or withdraw your choice at any time using "Privacy preferences" in the footer of our public website, including on our Privacy Policy and Terms pages. When you withdraw, our website deletes the Google Analytics cookies it can access in that browser, even on pages where Google analytics was not running, and stops loading Google analytics. If Google analytics was running on the page, the page also reloads. You can also delete cookies at any time in your browser settings. Withdrawing does not delete information that Google has already received.`,
+      },
+      {
+        type: "p",
+        text: `**No advertising.** ${PRODUCT_NAME} does not use Google Ads conversion tracking, remarketing, advertising pixels or advertising personalisation, and Google signals is not enabled. Accepting analytics does not allow advertising cookies. If we decide to introduce advertising measurement, we will update this Policy before it starts and ask for any consent required.`,
       },
       {
         type: "p",
         text: "The Contact form and clinic registration use Cloudflare Turnstile for bot and abuse prevention as described above.",
-      },
-      {
-        type: "p",
-        text: `${PRODUCT_NAME} does not currently use behavioural advertising pixels or cookie-based advertising trackers. If this changes, we will update this Policy and implement any consent or notification mechanisms required by applicable law.`,
       },
       {
         type: "p",
@@ -223,11 +247,11 @@ const SECTIONS: readonly LegalSection[] = [
     blocks: [
       {
         type: "p",
-        text: `${PRODUCT_NAME} uses service providers to operate the Service. Current production providers include Vercel for application hosting, deployment, network delivery and related website measurement; Neon for the production PostgreSQL database; Cloudflare for object storage and Turnstile security services; Resend for application email, including registration confirmation and account-security messages, and for contact email delivery; and business email providers including Hostinger and Google for email routing, forwarding and mailbox functions. ${PRODUCT_NAME} uses Stripe as the payment and billing processor for subscription payments and billing management. Card and bank-account details entered for payment are handled by Stripe on Stripe-hosted pages. ${PRODUCT_NAME} does not receive those full payment credentials. Stripe's handling of personal information is described in ${STRIPE_PRIVACY_POLICY_MARKDOWN}.`,
+        text: `${PRODUCT_NAME} uses service providers to operate the Service. Current production providers include Vercel for application hosting, deployment and network delivery, and for website measurement and performance monitoring on our public website; Neon for the production PostgreSQL database; Cloudflare for object storage and Turnstile security services; Resend for application email, including registration confirmation and account-security messages, and for contact email delivery; and business email providers including Hostinger and Google for email routing, forwarding and mailbox functions. Where a visitor accepts optional analytics on our public commercial website, Google also provides Google Tag Manager and Google Analytics. ${PRODUCT_NAME} uses Stripe as the payment and billing processor for subscription payments and billing management. Card and bank-account details entered for payment are handled by Stripe on Stripe-hosted pages. ${PRODUCT_NAME} does not receive those full payment credentials. Stripe's handling of personal information is described in ${STRIPE_PRIVACY_POLICY_MARKDOWN}.`,
       },
       {
         type: "p",
-        text: "We provide these service providers only with information reasonably necessary for the relevant service. They may in turn use authorised subprocessors in operating their infrastructure.",
+        text: "We provide these service providers only with information reasonably necessary for the relevant service. They may in turn use authorised subprocessors in operating their infrastructure. Contact form contents, patient aftercare guides and clinic account information are not provided to Google Analytics.",
       },
       {
         type: "p",
@@ -249,15 +273,19 @@ const SECTIONS: readonly LegalSection[] = [
       },
       {
         type: "p",
-        text: "The main River Aftercare application database is hosted using Neon's Sydney, Australia region.",
+        text: `The main ${PRODUCT_NAME} application database is hosted using Neon's Sydney, Australia region.`,
       },
       {
         type: "p",
-        text: "Some other providers operate internationally. In particular, information processed through Vercel, Cloudflare, Resend, Google, Stripe and other infrastructure or payment providers may be processed outside Australia.",
+        text: "Some other providers operate internationally. In particular, information processed through Vercel, Cloudflare, Resend, Google, Stripe and other infrastructure or payment providers may be processed outside Australia. This includes website measurement and performance information from our public website processed by Vercel Inc. in the United States, and, where a visitor has accepted optional analytics, Google Tag Manager and Google Analytics information processed by Google LLC in the United States and other countries where Google operates.",
       },
       {
         type: "p",
         text: "Likely overseas locations include the **United States** and countries within **Europe**. Global network providers may also process transient network or security information in other countries through distributed infrastructure. Where a provider operates a large global network or changes subprocessors over time, a complete country-by-country list may not be practicable.",
+      },
+      {
+        type: "p",
+        text: "Before disclosing personal information to an overseas provider, we take reasonable steps to ensure the provider handles it consistently with the Australian Privacy Principles, including through the provider's contractual data protection terms.",
       },
       {
         type: "p",

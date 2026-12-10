@@ -1,6 +1,7 @@
 /**
- * Shared launch legal status. Public `/privacy` and `/terms` copy is the
- * owner-approved 28 November 2026 wording, published without a draft banner.
+ * Shared launch legal status. Public `/terms` copy is the owner-approved
+ * 28 November 2026 wording. Public `/privacy` copy is the owner-approved
+ * 11 December 2026 wording. Both are published without a draft banner.
  * Acceptance versions stay on the document dates below. This status does not
  * rewrite stored `LegalAcceptance` rows.
  */
@@ -8,7 +9,7 @@ export const LEGAL_DOCUMENT_STATUS = "OWNER_APPROVED";
 
 export const LEGAL_LAST_UPDATED_ISO = "2026-09-17";
 
-export const PRIVACY_LAST_UPDATED_ISO = "2026-11-28";
+export const PRIVACY_LAST_UPDATED_ISO = "2026-12-11";
 
 export const TERMS_LAST_UPDATED_ISO = "2026-11-28";
 
