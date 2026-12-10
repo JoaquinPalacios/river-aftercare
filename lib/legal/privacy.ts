@@ -221,7 +221,7 @@ const SECTIONS: readonly LegalSection[] = [
       },
       {
         type: "p",
-        text: "**Cookies and your choice.** Google Analytics uses first-party cookies named `_ga` and `_ga_<ID>`. We configure these cookies for riveraftercare.com.au only, so they are not shared with clinic, demo or staff websites, and to expire 180 days after they are set. Your analytics choice is stored separately in your browser's local storage on riveraftercare.com.au and is kept for 180 days, after which we ask again. If the stored choice has expired or cannot be read, Google analytics stays off until you choose again.",
+        text: "**Cookies and your choice.** Google Analytics uses first-party cookies named _ga and _ga_<ID>. We configure these cookies for riveraftercare.com.au only, so they are not shared with clinic, demo or staff websites, and to expire 180 days after they are set. Your analytics choice is stored separately in your browser's local storage on riveraftercare.com.au and is kept for 180 days, after which we ask again. If the stored choice has expired or cannot be read, Google analytics stays off until you choose again.",
       },
       {
         type: "p",

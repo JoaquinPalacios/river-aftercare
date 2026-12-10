@@ -88,7 +88,7 @@ const APPROVED_PRIVACY_PARAGRAPHS_9_TO_11 = {
     "Google Tag Manager and Google Analytics are not used on our Privacy Policy or Terms pages, patient aftercare guides, clinic websites, the demo clinic or the staff application.",
     "**What is collected.** If you accept, we record page views and a small number of actions on those pages, such as selecting a demo or pricing button, choosing a plan and successfully sending a demo enquiry. To provide the service, Google receives technical information from your browser, including your IP address, device and browser details, the web address of the page without any query string, the website you came from when it is a major search engine or LinkedIn, and a randomly generated identifier stored in a cookie. We do not send the contents of our contact form, names, email addresses, phone numbers, patient information, clinical guide content or account identifiers to Google Analytics, and we do not collect campaign tags or advertising click identifiers.",
     "**How we use it.** We use Google Analytics through aggregated reports, such as the number of visits to a page or how many visitors selected a plan. We do not use it to identify individual visitors. Google keeps the underlying event-level and user-level analytics information for two months, and that period is not extended when you return to the website. Aggregated reports derived from that information may be kept for longer.",
-    "**Cookies and your choice.** Google Analytics uses first-party cookies named `_ga` and `_ga_<ID>`. We configure these cookies for riveraftercare.com.au only, so they are not shared with clinic, demo or staff websites, and to expire 180 days after they are set. Your analytics choice is stored separately in your browser's local storage on riveraftercare.com.au and is kept for 180 days, after which we ask again. If the stored choice has expired or cannot be read, Google analytics stays off until you choose again.",
+    "**Cookies and your choice.** Google Analytics uses first-party cookies named _ga and _ga_<ID>. We configure these cookies for riveraftercare.com.au only, so they are not shared with clinic, demo or staff websites, and to expire 180 days after they are set. Your analytics choice is stored separately in your browser's local storage on riveraftercare.com.au and is kept for 180 days, after which we ask again. If the stored choice has expired or cannot be read, Google analytics stays off until you choose again.",
     '**Changing your mind.** You can change or withdraw your choice at any time using "Privacy preferences" in the footer of our public website, including on our Privacy Policy and Terms pages. When you withdraw, our website deletes the Google Analytics cookies it can access in that browser, even on pages where Google analytics was not running, and stops loading Google analytics. If Google analytics was running on the page, the page also reloads. You can also delete cookies at any time in your browser settings. Withdrawing does not delete information that Google has already received.',
     "**No advertising.** River Aftercare does not use Google Ads conversion tracking, remarketing, advertising pixels or advertising personalisation, and Google signals is not enabled. Accepting analytics does not allow advertising cookies. If we decide to introduce advertising measurement, we will update this Policy before it starts and ask for any consent required.",
     "The Contact form and clinic registration use Cloudflare Turnstile for bot and abuse prevention as described above.",
@@ -370,7 +370,7 @@ describe("legal documents", () => {
     expect(changes).toContain("additional Location");
     expect(changes).not.toContain("Stripe Tax");
     expect(changes).not.toContain("including GST");
-    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-11");
+    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-10");
 
     const templates = sectionText(TERMS_DOCUMENT, "platform-templates");
     expect(templates).toContain("Essential plan may use available");
@@ -472,8 +472,8 @@ describe("legal documents", () => {
     expect(PRIVACY_DOCUMENT.status).toBe(LEGAL_DOCUMENT_STATUS);
     expect(PRIVACY_DOCUMENT.draftBanner).toBeNull();
     expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe(PRIVACY_LAST_UPDATED_ISO);
-    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-11");
-    expect(PRIVACY_DOCUMENT.lastUpdatedLabel).toBe("11 December 2026");
+    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-10");
+    expect(PRIVACY_DOCUMENT.lastUpdatedLabel).toBe("10 December 2026");
     expect(PRIVACY_DOCUMENT.lastUpdatedIso).not.toBe(LEGAL_LAST_UPDATED_ISO);
     expect(LEGAL_DOCUMENT_STATUS).toBe("OWNER_APPROVED");
     expect(PRIVACY_PAGE_LEGALLY_APPROVED).toBe(true);
@@ -714,7 +714,7 @@ describe("legal documents", () => {
     ]);
   });
 
-  it("renders privacy sections 9 to 11 as the approved 11 December 2026 paragraphs", () => {
+  it("renders privacy sections 9 to 11 as the approved 10 December 2026 paragraphs", () => {
     for (const id of ["cookies", "providers", "overseas"] as const) {
       const section = PRIVACY_DOCUMENT.sections.find(
         (entry) => entry.id === id

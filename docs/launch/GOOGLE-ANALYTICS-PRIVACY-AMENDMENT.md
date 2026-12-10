@@ -1,8 +1,8 @@
 # Draft privacy amendment — optional marketing analytics
 
-**Status: not published. Not legal advice. Not a compliance claim.**
+**Status: superseded for publication. Not legal advice. Not a compliance claim.**
 
-The published Privacy Policy in `lib/legal/privacy.ts` stays the owner-approved text dated 2026-11-28. Do not replace it from this draft. Google Tag Manager stays off until the founder and an appropriate legal reviewer approve a published amendment and the rest of the activation checklist in [../architecture/GOOGLE-TAG-MANAGER.md](../architecture/GOOGLE-TAG-MANAGER.md) is complete.
+On 10 December 2026 the founder approved publication of Privacy sections 9, 10 and 11. The published Privacy Policy is `lib/legal/privacy.ts`, dated `2026-12-10`. Do not replace that published text from this draft. The description of "current section 9" below is the 28 November 2026 wording, kept as the review record. Google Tag Manager stays off until the activation checklist in [../architecture/GOOGLE-TAG-MANAGER.md](../architecture/GOOGLE-TAG-MANAGER.md) is complete.
 
 ## Technical correction before this draft is published
 
