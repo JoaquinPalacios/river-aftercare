@@ -370,7 +370,7 @@ describe("legal documents", () => {
     expect(changes).toContain("additional Location");
     expect(changes).not.toContain("Stripe Tax");
     expect(changes).not.toContain("including GST");
-    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-10");
+    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-11");
 
     const templates = sectionText(TERMS_DOCUMENT, "platform-templates");
     expect(templates).toContain("Essential plan may use available");
@@ -472,8 +472,8 @@ describe("legal documents", () => {
     expect(PRIVACY_DOCUMENT.status).toBe(LEGAL_DOCUMENT_STATUS);
     expect(PRIVACY_DOCUMENT.draftBanner).toBeNull();
     expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe(PRIVACY_LAST_UPDATED_ISO);
-    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-10");
-    expect(PRIVACY_DOCUMENT.lastUpdatedLabel).toBe("10 December 2026");
+    expect(PRIVACY_DOCUMENT.lastUpdatedIso).toBe("2026-12-11");
+    expect(PRIVACY_DOCUMENT.lastUpdatedLabel).toBe("11 December 2026");
     expect(PRIVACY_DOCUMENT.lastUpdatedIso).not.toBe(LEGAL_LAST_UPDATED_ISO);
     expect(LEGAL_DOCUMENT_STATUS).toBe("OWNER_APPROVED");
     expect(PRIVACY_PAGE_LEGALLY_APPROVED).toBe(true);
@@ -714,7 +714,7 @@ describe("legal documents", () => {
     ]);
   });
 
-  it("renders privacy sections 9 to 11 as the approved 10 December 2026 paragraphs", () => {
+  it("renders privacy sections 9 to 11 as the approved 11 December 2026 paragraphs", () => {
     for (const id of ["cookies", "providers", "overseas"] as const) {
       const section = PRIVACY_DOCUMENT.sections.find(
         (entry) => entry.id === id

@@ -2,7 +2,7 @@
 
 **Status: superseded for publication. Not legal advice. Not a compliance claim.**
 
-On 10 December 2026 the founder approved publication of Privacy sections 9, 10 and 11. The published Privacy Policy is `lib/legal/privacy.ts`, dated `2026-12-10`. Do not replace that published text from this draft. The description of "current section 9" below is the 28 November 2026 wording, kept as the review record. Google Tag Manager stays off until the activation checklist in [../architecture/GOOGLE-TAG-MANAGER.md](../architecture/GOOGLE-TAG-MANAGER.md) is complete.
+On 11 December 2026 the founder approved publication of Privacy sections 9, 10 and 11. The published Privacy Policy is `lib/legal/privacy.ts`, dated `2026-12-11`. Do not replace that published text from this draft. The description of "current section 9" below is the 28 November 2026 wording, kept as the review record. Google Tag Manager stays off until the activation checklist in [../architecture/GOOGLE-TAG-MANAGER.md](../architecture/GOOGLE-TAG-MANAGER.md) is complete.
 
 ## Technical correction before this draft is published
 

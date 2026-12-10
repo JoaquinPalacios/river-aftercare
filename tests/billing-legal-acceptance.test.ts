@@ -29,11 +29,11 @@ describe("legal acceptance records", () => {
       clinicId: "clinic_1",
       userId: "user_1",
       termsVersion: "2026-11-28",
-      privacyVersionAcknowledged: "2026-12-10",
+      privacyVersionAcknowledged: "2026-12-11",
       acceptedAt,
     });
     expect(TERMS_ACCEPTANCE_VERSION).toBe("2026-11-28");
-    expect(PRIVACY_ACKNOWLEDGEMENT_VERSION).toBe("2026-12-10");
+    expect(PRIVACY_ACKNOWLEDGEMENT_VERSION).toBe("2026-12-11");
   });
 
   it("appends a later version without rewriting the earlier acceptance", async () => {

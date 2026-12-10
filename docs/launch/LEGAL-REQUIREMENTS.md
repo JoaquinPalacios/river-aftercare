@@ -1,8 +1,8 @@
 # Legal launch requirements — River Aftercare
 
-Public `/privacy` and `/terms` are published without a draft banner. On 28 November 2026 the owner confirmed legal approval of the Terms and Privacy text dated **28 November 2026**. On 10 December 2026 the owner approved publication of Privacy sections 9, 10 and 11, dated **10 December 2026**, and Option A: `PRIVACY_ACKNOWLEDGEMENT_VERSION` stays the privacy document date. Terms stay dated **28 November 2026**. Stored `LegalAcceptance` rows are not rewritten.
+Public `/privacy` and `/terms` are published without a draft banner. On 28 November 2026 the owner confirmed legal approval of the Terms and Privacy text dated **28 November 2026**. On 11 December 2026 the owner approved publication of Privacy sections 9, 10 and 11, dated **11 December 2026**, and Option A: `PRIVACY_ACKNOWLEDGEMENT_VERSION` stays the privacy document date. Terms stay dated **28 November 2026**. Stored `LegalAcceptance` rows are not rewritten.
 
-`LEGAL_DOCUMENT_STATUS` is `OWNER_APPROVED`. `TERMS_PAGE_LEGALLY_APPROVED` and `PRIVACY_PAGE_LEGALLY_APPROVED` are `true`. Source robots for both pages are `index, follow`. A route is included in the sitemap when `resolveMarketingSeo(...).robots.index` is true, so `/privacy` and `/terms` are included. Privacy `lastModified` is `2026-12-10`. Terms `lastModified` stays `2026-11-28`. A stored `MarketingPageSeo.index` value still overrides that code default. `llms.txt` continues to list both paths. `robots.txt` already allows them.
+`LEGAL_DOCUMENT_STATUS` is `OWNER_APPROVED`. `TERMS_PAGE_LEGALLY_APPROVED` and `PRIVACY_PAGE_LEGALLY_APPROVED` are `true`. Source robots for both pages are `index, follow`. A route is included in the sitemap when `resolveMarketingSeo(...).robots.index` is true, so `/privacy` and `/terms` are included. Privacy `lastModified` is `2026-12-11`. Terms `lastModified` stays `2026-11-28`. A stored `MarketingPageSeo.index` value still overrides that code default. `llms.txt` continues to list both paths. `robots.txt` already allows them.
 
 Do not enable `REGISTRATION_ENABLED`. Do not enable `STRIPE_PROMOTIONAL_REDEMPTION_ENABLED`, `STRIPE_PROMOTIONAL_REDEMPTION_LIVE_ENABLED`, or `STRIPE_PROMOTION_WITH_TRIAL_ENABLED`.
 
@@ -11,15 +11,15 @@ Do not enable `REGISTRATION_ENABLED`. Do not enable `STRIPE_PROMOTIONAL_REDEMPTI
 | Document | Last updated         | Acceptance identifier                          | Previous published version             |
 | -------- | -------------------- | ---------------------------------------------- | -------------------------------------- |
 | Terms    | **28 November 2026** | `TERMS_ACCEPTANCE_VERSION` `2026-11-28`        | `2026-10-01`, and earlier `2026-09-21` |
-| Privacy  | **10 December 2026** | `PRIVACY_ACKNOWLEDGEMENT_VERSION` `2026-12-10` | `2026-11-28`, and earlier `2026-09-21` |
+| Privacy  | **11 December 2026** | `PRIVACY_ACKNOWLEDGEMENT_VERSION` `2026-12-11` | `2026-11-28`, and earlier `2026-09-21` |
 
 The version identifier is the document's last-updated ISO date in `lib/legal/status.ts`. `PRIVACY_ACKNOWLEDGEMENT_VERSION` is that privacy date. New registration intents store the versions current at submission. Provisioning writes those stored versions on a `LegalAcceptance` row with source `REGISTRATION`. Billing setup writes a separate append-only row with source `BILLING_CHECKOUT` for the versions current at that acceptance. A current `REGISTRATION` or `BILLING_CHECKOUT` row for the same user and clinic satisfies the document check used by Checkout and the billing setup page. Account-split destination readiness still requires source `BILLING_CHECKOUT`.
 
-Historical rows are not rewritten. Accepting `2026-12-10` does not replace a stored `2026-11-28`, `2026-10-01`, or `2026-09-21` row. This change does not add a prompt that forces an already active subscriber or a trial to accept again. A later Checkout, a payable negotiated offer, and an account-split destination use Terms `2026-11-28` and Privacy `2026-12-10`.
+Historical rows are not rewritten. Accepting `2026-12-11` does not replace a stored `2026-11-28`, `2026-10-01`, or `2026-09-21` row. This change does not add a prompt that forces an already active subscriber or a trial to accept again. A later Checkout, a payable negotiated offer, and an account-split destination use Terms `2026-11-28` and Privacy `2026-12-11`.
 
-## Privacy sections 9 to 11 published on 10 December 2026
+## Privacy sections 9 to 11 published on 11 December 2026
 
-Option A. The acknowledgement mechanism is unchanged. The displayed privacy date and `PRIVACY_ACKNOWLEDGEMENT_VERSION` are both `2026-12-10`. Terms acceptance stays `2026-11-28`.
+Option A. The acknowledgement mechanism is unchanged. The displayed privacy date and `PRIVACY_ACKNOWLEDGEMENT_VERSION` are both `2026-12-11`. Terms acceptance stays `2026-11-28`.
 
 - Existing acceptance records stay stored, including `privacyVersionAcknowledged` `2026-11-28`.
 - There is no database migration and no new acknowledgement mechanism.
@@ -123,7 +123,7 @@ Readiness before 1 July 2027, without claiming the drafts already satisfy the ne
 
 These are launch gates. This change does not perform them.
 
-- Owner approval of the 28 November 2026 Terms, and of the 10 December 2026 Privacy sections 9, 10 and 11, is recorded. `TERMS_PAGE_LEGALLY_APPROVED` and `PRIVACY_PAGE_LEGALLY_APPROVED` are true, `LEGAL_DOCUMENT_STATUS` is `OWNER_APPROVED`, and both pages are `index, follow` and included in the sitemap. Historical acceptance rows are not rewritten. Privacy acknowledgement is `2026-12-10`. Terms acceptance stays `2026-11-28`.
+- Owner approval of the 28 November 2026 Terms, and of the 11 December 2026 Privacy sections 9, 10 and 11, is recorded. `TERMS_PAGE_LEGALLY_APPROVED` and `PRIVACY_PAGE_LEGALLY_APPROVED` are true, `LEGAL_DOCUMENT_STATUS` is `OWNER_APPROVED`, and both pages are `index, follow` and included in the sitemap. Historical acceptance rows are not rewritten. Privacy acknowledgement is `2026-12-11`. Terms acceptance stays `2026-11-28`.
 - `REGISTRATION_ENABLED` stays off until the registration launch checklist in [REGISTRATION-SECURITY.md](REGISTRATION-SECURITY.md) is done, including the registration migration and real Turnstile keys.
 - Promotional redemption flags stay off. Public pages advertise the 14-day trial only.
 - Stripe Live prices, portal configuration, and dunning. The customer-email settings recorded here were supplied for this wording and were not re-checked from this environment. Sandbox evidence is not live configuration.
@@ -154,5 +154,5 @@ This disclaimer is not counsel-approved.
 | Registration                                 | Implemented. Production flag `REGISTRATION_ENABLED` stays off until the launch checklist is approved.                                                                                                                                                                                                                                                                       |
 | Promotional redemption                       | Implemented only behind disabled flags. Do not describe it as publicly available.                                                                                                                                                                                                                                                                                           |
 | Billing                                      | Stripe-hosted Checkout, Customer Portal, entitlement enforcement, and the 14-day catalogue trial are implemented. Sandbox acceptance on 28 November 2026 is recorded in [../architecture/BILLING.md](../architecture/BILLING.md). Live Stripe and production enforcement are not verified by this change.                                                                   |
-| Legal approval                               | Terms confirmed on 28 November 2026. Privacy sections 9, 10 and 11 confirmed on 10 December 2026, Option A. `TERMS_PAGE_LEGALLY_APPROVED=true`, `PRIVACY_PAGE_LEGALLY_APPROVED=true`, `LEGAL_DOCUMENT_STATUS=OWNER_APPROVED`. Both pages are `index, follow` and are included in the sitemap. Terms acceptance stays `2026-11-28`. Privacy acknowledgement is `2026-12-10`. |
+| Legal approval                               | Terms confirmed on 28 November 2026. Privacy sections 9, 10 and 11 confirmed on 11 December 2026, Option A. `TERMS_PAGE_LEGALLY_APPROVED=true`, `PRIVACY_PAGE_LEGALLY_APPROVED=true`, `LEGAL_DOCUMENT_STATUS=OWNER_APPROVED`. Both pages are `index, follow` and are included in the sitemap. Terms acceptance stays `2026-11-28`. Privacy acknowledgement is `2026-12-11`. |
 | Production subprocessors named in `/privacy` | Vercel, Neon (Sydney), Cloudflare, Resend, Hostinger, Google, and Stripe.                                                                                                                                                                                                                                                                                                   |
