@@ -18,6 +18,22 @@ import {
  * route so the refusing proxy can see them. The proxy never opens an
  * upstream socket. Script GETs of gtm.js and gtag/js are fulfilled locally
  * and reported separately from measurement transmissions.
+ *
+ * Execution, from the repository root, after a `.next-e2e` production build
+ * with the marketing measurement env (see `e2e/withdrawal-flush-server.mjs`):
+ *
+ *   PATH="/usr/local/bin:$PATH" \
+ *   RIVER_WITHDRAWAL_GTAG_PATH=/tmp/withdrawal-flush/gtag.js \
+ *   pnpm exec playwright test -c playwright.withdrawal-flush.config.ts
+ *
+ * The Google tag library is not in the repository. `beforeAll` reads
+ * `RIVER_WITHDRAWAL_GTAG_PATH` or `/tmp/withdrawal-flush/gtag.js` and fails
+ * the run when that file is missing or empty. A missing fixture does not
+ * skip the spec. The accepted validation fingerprint is SHA-256
+ * 150c4fef708144d8cefaeed3eec52ed8dabb55969e1f05c26c189b607e4e6333
+ * (491760 bytes). The run prints the fingerprint of the file it actually
+ * read. That fingerprint is not an assertion: a different library stays
+ * visible in the log instead of being swapped in silently.
  */
 
 const BASE = "https://riveraftercare.com.au";
@@ -210,12 +226,32 @@ function printCase(payload: Record<string, unknown>) {
   );
 }
 
+const ACCEPTED_LIBRARY_SHA256 =
+  "150c4fef708144d8cefaeed3eec52ed8dabb55969e1f05c26c189b607e4e6333";
+const ACCEPTED_LIBRARY_BYTES = 491760;
+
 function readLibrary(): Buffer {
-  const bytes = readFileSync(LIBRARY_PATH);
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(LIBRARY_PATH);
+  } catch (error) {
+    const code =
+      error instanceof Error && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "unknown";
+    throw new Error(
+      `Withdrawal-flush Google library fixture is unavailable at ${LIBRARY_PATH} (${code}). The run fails closed. Set RIVER_WITHDRAWAL_GTAG_PATH or place the library at that path. Accepted validation fingerprint sha256 ${ACCEPTED_LIBRARY_SHA256} (${ACCEPTED_LIBRARY_BYTES} bytes).`
+    );
+  }
+  if (bytes.length === 0) {
+    throw new Error(
+      `Withdrawal-flush Google library fixture at ${LIBRARY_PATH} is empty. The run fails closed.`
+    );
+  }
   librarySha256 = createHash("sha256").update(bytes).digest("hex");
   libraryBytes = bytes.length;
   console.log(
-    `gtag library sha256 ${librarySha256} bytes ${libraryBytes} path reused`
+    `gtag library sha256 ${librarySha256} bytes ${libraryBytes} path ${LIBRARY_PATH} accepted fingerprint ${ACCEPTED_LIBRARY_SHA256} ${librarySha256 === ACCEPTED_LIBRARY_SHA256 ? "match" : "different"}`
   );
   return bytes;
 }
@@ -462,7 +498,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await proxy.close();
+  await proxy?.close();
 });
 
 test("independent proxy observes pass-through measurement and refuses external network", async ({

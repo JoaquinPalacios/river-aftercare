@@ -8,6 +8,10 @@ import { defineConfig } from "@playwright/test";
  * rather than a high port. Google measurement hosts are not mapped to
  * 0.0.0.0: the spec's refusing proxy is what observes and blocks them.
  * Traces and HAR stay off so request URLs are not stored.
+ *
+ * The Google library file is required. A missing or empty file fails
+ * `beforeAll` in the spec; the suite does not skip. The accepted
+ * validation fingerprint is recorded in that spec.
  */
 export default defineConfig({
   testDir: "./e2e",

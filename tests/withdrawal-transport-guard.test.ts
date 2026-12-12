@@ -119,14 +119,20 @@ describe("withdrawal transport guard", () => {
     ]);
   });
 
-  it("installs once", () => {
-    const original = vi.fn(() => Promise.resolve(new Response(null)));
+  it("installs once and a repeated withdrawal still reports success", async () => {
+    const original = vi.fn(() => Promise.resolve(new Response("original")));
     window.fetch = original;
     installWithdrawalTransportGuard();
     const first = window.fetch;
     installWithdrawalTransportGuard();
     expect(window.fetch).toBe(first);
-    void window.fetch("/ok");
+    await window.fetch("/ok");
+    expect(original).toHaveBeenCalledTimes(1);
+    const response = await window.fetch(
+      "https://www.google.com/g/collect?en=page_view",
+      { method: "POST", keepalive: true }
+    );
+    expect(response.status).toBe(204);
     expect(original).toHaveBeenCalledTimes(1);
   });
 });
