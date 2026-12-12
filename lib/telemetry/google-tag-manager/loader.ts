@@ -6,6 +6,7 @@ import {
   isGoogleTagManagerContainerId,
   type GoogleTagManagerPublicConfig,
 } from "@/lib/telemetry/google-tag-manager/contract";
+import { installWithdrawalTransportGuard } from "@/lib/telemetry/google-tag-manager/withdrawal-transport-guard";
 
 type ConsentState = {
   analytics_storage: "granted" | "denied";
@@ -55,6 +56,7 @@ export function disableGoogleAnalyticsCollection(
   if (typeof window === "undefined" || !isGa4MeasurementId(measurementId)) {
     return false;
   }
+  installWithdrawalTransportGuard();
   const target = window as unknown as Record<string, unknown>;
   target[ga4DisablePropertyName(measurementId)] = true;
   return true;
