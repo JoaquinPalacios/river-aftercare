@@ -135,7 +135,7 @@ test.describe("self-serve registration", () => {
         page.getByRole("heading", { name: "Billing setup" })
       ).toBeVisible();
       await expect(page.getByText("Essential", { exact: true })).toBeVisible();
-      await expect(page.getByText("A$49 / month")).toBeVisible();
+      await expect(page.getByText("A$39 / month")).toBeVisible();
       await expect(page.getByText(/14 days of River Aftercare/)).toBeVisible();
       const help = page.getByRole("link", { name: "Request onboarding help" });
       await expect(help).toBeVisible();
@@ -189,7 +189,7 @@ test.describe("self-serve registration", () => {
         timeout: 20_000,
       });
       await expect(page.getByText("Practice", { exact: true })).toBeVisible();
-      await expect(page.getByText("A$1,190 / year")).toBeVisible();
+      await expect(page.getByText("A$990 / year")).toBeVisible();
       await page.goto(staffUrl("/dashboard"));
       await expect(page).toHaveURL(/\/account\/billing\/setup$/);
     } finally {

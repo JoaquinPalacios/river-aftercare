@@ -40,7 +40,7 @@ describe("billing page width", () => {
           attentionMessage: null,
         },
         summary: {
-          priceLabel: "A$119 / month",
+          priceLabel: "A$99 / month",
         },
         billingLabel: "Active",
         planLabel: "Practice",
@@ -79,7 +79,7 @@ describe("billing page width", () => {
     expect(html).not.toContain("overflow-x");
     expect(html).toContain("billingSummaryGrid");
     expect(html).toContain(">Price<");
-    expect(html).toContain("A$119 / month");
+    expect(html).toContain("A$99 / month");
     expect(html).toContain("billingSummaryActions");
     expect(html).toContain("md:grid-cols-2");
     expect(html).toContain("Practice → Essential");

@@ -306,7 +306,7 @@ Migration `20260926140000_add_group_capacity_foundation` is additive. Migration 
 
 ### Practice Additional Location
 
-Practice base is A$119/month or A$1,190/year and includes the first physical Location and one Clinic Site. There is no Essential additional-location Price. Essential is A$49/month or A$490/year and stays 1 Clinic Site and 1 Location.
+Practice base is A$99/month or A$990/year and includes the first physical Location and one Clinic Site. There is no Essential additional-location Price. Essential is A$39/month or A$390/year and stays 1 Clinic Site and 1 Location.
 
 One per-unit Price per interval, `River Aftercare Practice — Additional Location`:
 
@@ -726,10 +726,10 @@ The current Group catalogue is in **Group billing foundation** above. The table 
 
 Follow Stripe’s catalogue rule: **one Product per plan the customer can choose**; monthly/yearly are Prices on that Product.
 
-| Stripe Product            | Monthly Price                   | Yearly Price                    |
-| ------------------------- | ------------------------------- | ------------------------------- |
-| River Aftercare Essential | AUD 4900 cents, interval month  | AUD 49000 cents, interval year  |
-| River Aftercare Practice  | AUD 11900 cents, interval month | AUD 119000 cents, interval year |
+| Stripe Product            | Monthly Price                  | Yearly Price                   |
+| ------------------------- | ------------------------------ | ------------------------------ |
+| River Aftercare Essential | AUD 3900 cents, interval month | AUD 39000 cents, interval year |
+| River Aftercare Practice  | AUD 9900 cents, interval month | AUD 99000 cents, interval year |
 
 Currency `aud`. Do not mark these Prices tax inclusive. River Aftercare is not registering for GST, and Stripe Tax stays off. Nickname the Prices clearly (`essential_monthly`, etc.).
 
@@ -771,18 +771,18 @@ Clients never send Price IDs. Operators never paste Price IDs into clinic UI.
 
 Why not Stripe Tax (Option B) for launch:
 
-| Concern                                               | Option A (manual inclusive 10% GST)                                                                                           | Option B (Stripe Tax)                                                                                                     |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Advertised totals stay A$49 / A$119 / A$490 / A$1,190 | Yes, if `inclusive: true`                                                                                                     | Yes only if `tax_behavior: inclusive` **and** tax actually calculates                                                     |
-| AU-only, fixed B2B SaaS                               | Matches                                                                                                                       | Extra machinery                                                                                                           |
-| ABN on a domestic AU→AU sale                          | GST still charged; customer claims input tax credits                                                                          | Stripe Tax docs treat ABN as **no GST for remote sellers**. A mis-set origin could omit GST on taxable domestic supplies. |
-| Fees                                                  | None beyond Billing                                                                                                           | Tax Basic is **0.5% per transaction** (Billing/Checkout) where registered; Tax Complete from A$140/month                  |
-| Future international                                  | Replace later with Stripe Tax (cannot combine `automatic_tax` with manual `tax_rates` on the same object — a planned cutover) | Better later, not needed now                                                                                              |
-| Registration mistake                                  | Rate is explicit                                                                                                              | `automatic_tax` with no active registration **silently collects $0 tax**                                                  |
+| Concern                                            | Option A (manual inclusive 10% GST)                                                                                           | Option B (Stripe Tax)                                                                                                     |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Advertised totals stay A$39 / A$99 / A$390 / A$990 | Yes, if `inclusive: true`                                                                                                     | Yes only if `tax_behavior: inclusive` **and** tax actually calculates                                                     |
+| AU-only, fixed B2B SaaS                            | Matches                                                                                                                       | Extra machinery                                                                                                           |
+| ABN on a domestic AU→AU sale                       | GST still charged; customer claims input tax credits                                                                          | Stripe Tax docs treat ABN as **no GST for remote sellers**. A mis-set origin could omit GST on taxable domestic supplies. |
+| Fees                                               | None beyond Billing                                                                                                           | Tax Basic is **0.5% per transaction** (Billing/Checkout) where registered; Tax Complete from A$140/month                  |
+| Future international                               | Replace later with Stripe Tax (cannot combine `automatic_tax` with manual `tax_rates` on the same object — a planned cutover) | Better later, not needed now                                                                                              |
+| Registration mistake                               | Rate is explicit                                                                                                              | `automatic_tax` with no active registration **silently collects $0 tax**                                                  |
 
 This is **not** a tax determination. Joaquín’s accountant must confirm: GST registration, that these plans are taxable supplies, that inclusive 10% is correct, and invoice wording.
 
-Stripe’s own [Australia invoicing guide](https://docs.stripe.com/invoicing/australia-invoicing) still applies: seller identity, ABN, “Tax Invoice” subtitle via custom field, GST amount (required to be explicit for supplies **A$1,000+** — Practice annual is A$1,190), buyer identity or ABN. Current decision remains: River Aftercare is not registering for GST, Prices are not marked tax inclusive, and Stripe Tax stays off. The inclusive-GST option in this section is the historical investigation, not the live setting.
+Stripe’s own [Australia invoicing guide](https://docs.stripe.com/invoicing/australia-invoicing) still applies: seller identity, ABN, “Tax Invoice” subtitle via custom field, GST amount (required to be explicit for supplies **A$1,000+** — the current Practice annual price is A$990, under that figure), buyer identity or ABN. Current decision remains: River Aftercare is not registering for GST, Prices are not marked tax inclusive, and Stripe Tax stays off. The inclusive-GST option in this section is the historical investigation, not the live setting.
 
 ### E.4 Amounts vs marketing
 
@@ -1041,7 +1041,7 @@ Persist `StripeInvoiceRef` (IDs + URLs) optionally for the Billing page; **alway
 
 ### J.2 A$1,000+ recipient identity
 
-Practice annual A$1,190 **requires** buyer identity or ABN on the tax invoice under the superseded inclusive-GST investigation below. The live setting does not charge GST. Therefore **before Checkout**:
+Practice annual is A$990. The superseded inclusive-GST investigation below required buyer identity or ABN on the tax invoice for supplies of A$1,000 or more. The previous Practice annual amount was in that range. The current amount is not. The live setting does not charge GST. Therefore **before Checkout**:
 
 Collect on `ClinicBillingProfile`: legal entity name, trading/practice name (if different), ABN (strongly recommended for all; **required for annual Practice**), billing address, billing contact, billing email, plan, interval.
 
@@ -1144,7 +1144,7 @@ Do not enable public self-serve signup, coupons, Group automation, location add-
 - [ ] Inclusive 10% GST tax rate named `GST`, inclusive, display name GST
 - [ ] Default on subscription invoices
 - [ ] Invoice custom field: `Tax Invoice`
-- [ ] Inclusive tax shown on PDF; GST amount visible (historical investigation for Practice annual A$1,190; live setting does not charge GST)
+- [ ] Inclusive tax shown on PDF; GST amount visible (historical investigation; current Practice annual is A$990, under A$1,000; live setting does not charge GST)
 - [ ] Email: finalised invoices, receipts, failed payments
 - [ ] Do **not** also send River billing duplicates
 - [ ] Hosted invoice page on

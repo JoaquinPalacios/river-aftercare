@@ -121,7 +121,7 @@ Group stays Talk to us. Registration response shape and anti-abuse behaviour sta
 
 Unchanged catalogue rules:
 
-- Essential A$49 monthly and A$490 annually. Practice A$119 monthly and A$1,190 annually.
+- Essential A$39 monthly and A$390 annually. Practice A$99 monthly and A$990 annually.
 - 14 days for a new Essential or Practice clinic with no Stripe subscription, no stored trial end, and no active billing state.
 - Checkout collects a payment method (`payment_method_collection: "always"`). A card or Australian bank debit is required.
 - Trial activation is the subscription reaching `trialing` with that payment method, then the entitlement becoming `ACTIVE` / `TRIALING`. The success URL is not activation.

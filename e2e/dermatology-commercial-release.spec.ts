@@ -289,7 +289,7 @@ test("dermatology registration reaches billing, an empty library, and a publishe
       page.getByRole("heading", { name: "Billing setup" })
     ).toBeVisible();
     await expect(page.getByText("Essential", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$49 / month")).toBeVisible();
+    await expect(page.getByText("A$39 / month")).toBeVisible();
     await expect(page.getByText(/14 days of River Aftercare/)).toBeVisible();
     await expect(
       page.getByText(

@@ -203,8 +203,8 @@ describe("marketing pricing page", () => {
     expect(html).not.toContain("plus GST");
     expect(html).not.toMatch(/\bGST\b/);
     expect(html).not.toContain("2 months free");
-    expect(html).not.toContain("A$490/year");
-    expect(html).not.toContain("A$1,190/year");
+    expect(html).not.toContain("A$390/year");
+    expect(html).not.toContain("A$990/year");
     expect(html).not.toContain("12 months for the price of 10");
     expect(html).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
     expect(html).not.toContain("billed annually");
@@ -534,10 +534,10 @@ describe("billing interval price presentation", () => {
     const essentialShown = priceLayer(essential, "true");
     const essentialHidden = priceLayer(essential, "false");
 
-    expect(essentialShown).toContain(">A$49<");
+    expect(essentialShown).toContain(">A$39<");
     expect(essentialShown).toContain("per month");
     expect(essentialShown).not.toContain("aria-hidden");
-    expect(essentialHidden).toContain(">A$490<");
+    expect(essentialHidden).toContain(">A$390<");
     expect(essentialHidden).toContain("per year");
     expect(essentialHidden).toContain('aria-hidden="true"');
     expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
@@ -546,10 +546,10 @@ describe("billing interval price presentation", () => {
 
     const practiceShown = priceLayer(practice, "true");
     const practiceHidden = priceLayer(practice, "false");
-    expect(practiceShown).toContain(">A$119<");
+    expect(practiceShown).toContain(">A$99<");
     expect(practiceShown).toContain("per month");
     expect(practiceShown).not.toContain("aria-hidden");
-    expect(practiceHidden).toContain(">A$1,190<");
+    expect(practiceHidden).toContain(">A$990<");
     expect(practiceHidden).toContain('aria-hidden="true"');
     expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
     expect(practice).toMatch(/data-visible="false"[^>]*aria-hidden="true"/);
@@ -570,26 +570,26 @@ describe("billing interval price presentation", () => {
     const essentialShown = priceLayer(essential, "true");
     const essentialHidden = priceLayer(essential, "false");
 
-    expect(essentialShown).toContain(">A$490<");
+    expect(essentialShown).toContain(">A$390<");
     expect(essentialShown).toContain("per year");
     expect(essentialShown).not.toContain("per month");
     expect(essentialShown).not.toContain("aria-hidden");
-    expect(essentialHidden).toMatch(/>A\$49</);
+    expect(essentialHidden).toMatch(/>A\$39</);
     expect(essentialHidden).toContain('aria-hidden="true"');
     expect(essential).toContain("2 months free");
     expect(essential).toContain('data-visible="true"');
     expect(essential).not.toMatch(/data-visible="true"[^>]*aria-hidden/);
     expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(essential).not.toContain("A$490/year");
+    expect(essential).not.toContain("A$390/year");
     expect(essential).toContain("interval=yearly");
 
     const practiceShown = priceLayer(practice, "true");
-    expect(practiceShown).toContain(">A$1,190<");
+    expect(practiceShown).toContain(">A$990<");
     expect(practiceShown).toContain("per year");
-    expect(practiceShown).not.toContain(">A$119<");
+    expect(practiceShown).not.toContain(">A$99<");
     expect(practice).toContain("2 months free");
     expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
-    expect(practice).not.toContain("A$1,190/year");
+    expect(practice).not.toContain("A$990/year");
     expect(practice).toContain("interval=yearly");
 
     expect((html.match(/2 months free/g) ?? []).length).toBe(2);
@@ -602,16 +602,16 @@ describe("billing interval price presentation", () => {
 
 describe("canonical plan prices", () => {
   it("keeps advertised production amounts in one source", () => {
-    expect(PLAN_PRICES.essential.monthlyAudInclGst).toBe(49);
-    expect(PLAN_PRICES.essential.annualAudInclGst).toBe(490);
+    expect(PLAN_PRICES.essential.monthlyAudInclGst).toBe(39);
+    expect(PLAN_PRICES.essential.annualAudInclGst).toBe(390);
     expect(PLAN_PRICES.essential.annualAudInclGst).toBe(
       PLAN_PRICES.essential.monthlyAudInclGst * 10
     );
     expect(PLAN_PRICES.essential.includedLocations).toBe(1);
     expect(PLAN_PRICES.essential.customGuides).toBe(2);
     expect(PLAN_PRICES.essential.clinicTeamMembers).toBe(2);
-    expect(PLAN_PRICES.practice.monthlyAudInclGst).toBe(119);
-    expect(PLAN_PRICES.practice.annualAudInclGst).toBe(1190);
+    expect(PLAN_PRICES.practice.monthlyAudInclGst).toBe(99);
+    expect(PLAN_PRICES.practice.annualAudInclGst).toBe(990);
     expect(PLAN_PRICES.practice.annualAudInclGst).toBe(
       PLAN_PRICES.practice.monthlyAudInclGst * 10
     );

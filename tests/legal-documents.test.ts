@@ -277,8 +277,8 @@ describe("legal documents", () => {
       "Paid-plan entitlements activate only once the first invoice or payment is confirmed as paid"
     );
     expect(fees).toContain("price disclosed for the selected plan");
-    expect(fees).not.toContain("A$49");
-    expect(fees).not.toContain("A$119");
+    expect(fees).not.toContain("A$39");
+    expect(fees).not.toContain("A$99");
     expect(fees).toContain("GST will be charged where applicable");
     expect(fees).toContain("no routine refunds for change of mind");
     expect(fees).toContain("Duplicate charges");

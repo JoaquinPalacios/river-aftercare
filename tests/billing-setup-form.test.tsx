@@ -140,7 +140,7 @@ describe("billing setup form validation", () => {
         <BillingSetupForm
           clinicName="Harbour Dental"
           planName="Essential"
-          priceLabel="A$49 / month"
+          priceLabel="A$39 / month"
           annualNote={null}
           contactHref="/contact"
           termsHref="/terms"

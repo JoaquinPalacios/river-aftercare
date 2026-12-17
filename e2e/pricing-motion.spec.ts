@@ -92,14 +92,14 @@ test.describe("pricing motion", () => {
       "href",
       "/contact"
     );
-    await expect(page.getByText("A$490", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$1,190", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$49", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$390", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$990", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$39", { exact: true })).toBeHidden();
     await expect(
       page.getByText("2 months free", { exact: true }).first()
     ).toBeVisible();
     await expect(status).toHaveText(
-      "Annual billing. Essential A$490 per year. Practice A$1,190 per year. Annual plans include 2 months free."
+      "Annual billing. Essential A$390 per year. Practice A$990 per year. Annual plans include 2 months free."
     );
 
     const afterAnnual = await cardMetrics(page);
@@ -109,13 +109,13 @@ test.describe("pricing motion", () => {
     await expect(
       page.locator('[data-plan-card="essential"] a[data-plan-selection]')
     ).toHaveAttribute("href", /interval=monthly/);
-    await expect(page.getByText("A$49", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$490", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$39", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$390", { exact: true })).toBeHidden();
     await expect(
       page.getByText("2 months free", { exact: true }).first()
     ).toBeHidden();
     await expect(status).toHaveText(
-      "Monthly billing. Essential A$49 per month. Practice A$119 per month."
+      "Monthly billing. Essential A$39 per month. Practice A$99 per month."
     );
     expect(await cardMetrics(page)).toEqual(before);
 
@@ -127,8 +127,8 @@ test.describe("pricing motion", () => {
     await expect(
       page.locator('[data-plan-card="practice"] a[data-plan-selection]')
     ).toHaveAttribute("href", /interval=monthly/);
-    await expect(page.getByText("A$119", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$1,190", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$99", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$990", { exact: true })).toBeHidden();
     expect(await cardMetrics(page)).toEqual(before);
 
     const shift = await page.evaluate(
@@ -181,7 +181,7 @@ test.describe("pricing motion", () => {
     expect(resting.duration).toBe("0s");
 
     await page.getByRole("radio", { name: "Annual" }).check();
-    await expect(page.getByText("A$490", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$390", { exact: true })).toBeVisible();
     await expect(
       page.getByText("2 months free", { exact: true }).first()
     ).toBeVisible();

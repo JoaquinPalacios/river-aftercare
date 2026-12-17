@@ -49,8 +49,8 @@ test.describe("marketing conversion routes", () => {
     ).toBeVisible();
     await expect(page.getByText("Connected aftercare plans")).toHaveCount(0);
     await expect(page.getByText("Connected recovery plans")).toHaveCount(0);
-    await expect(page.getByText("A$49", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$119", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$39", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$99", { exact: true })).toBeVisible();
     await expect(page.getByText("2 months free", { exact: true })).toHaveCount(
       2
     );
@@ -60,11 +60,11 @@ test.describe("marketing conversion routes", () => {
     await expect(
       page.getByText("2 months free", { exact: true }).nth(1)
     ).toBeHidden();
-    await expect(page.getByText("A$490", { exact: true })).toBeHidden();
-    await expect(page.getByText("A$1,190", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$390", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$990", { exact: true })).toBeHidden();
     await page.getByRole("radio", { name: "Annual" }).check();
-    await expect(page.getByText("A$490", { exact: true })).toBeVisible();
-    await expect(page.getByText("A$1,190", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$390", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$990", { exact: true })).toBeVisible();
     await expect(page.getByText("2 months free", { exact: true })).toHaveCount(
       2
     );
@@ -74,10 +74,10 @@ test.describe("marketing conversion routes", () => {
     await expect(
       page.getByText("2 months free", { exact: true }).nth(1)
     ).toBeVisible();
-    await expect(page.getByText("A$49", { exact: true })).toBeHidden();
-    await expect(page.getByText("A$119", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$39", { exact: true })).toBeHidden();
+    await expect(page.getByText("A$99", { exact: true })).toBeHidden();
     await page.getByRole("radio", { name: "Monthly" }).check();
-    await expect(page.getByText("A$49", { exact: true })).toBeVisible();
+    await expect(page.getByText("A$39", { exact: true })).toBeVisible();
     await expect(
       page.getByText("2 months free", { exact: true }).nth(0)
     ).toBeHidden();
@@ -831,7 +831,7 @@ test.describe("marketing conversion routes", () => {
       });
       expect(tenant?.status(), `tenant ${pathname}`).toBe(404);
       await expectGenericNotFound(page);
-      await expect(page.getByText("A$49")).toHaveCount(0);
+      await expect(page.getByText("A$39")).toHaveCount(0);
       await expect(page.getByText("Request a demo")).toHaveCount(0);
 
       const staff = await page.goto(staffUrl(pathname), {

@@ -65,7 +65,7 @@ Set these on Vercel Production after the live Dashboard objects exist. Use the l
 
 The ten current Price IDs must be unique. Preview uses the same names with test-mode values. Local uses the same names when a test is needed.
 
-The legacy variables are optional comma-separated lists of retired `price_` ids. The Essential and Practice lists are required in any environment that already has subscriptions on a previous base amount. That includes the immediately previous Essential A$59 / A$590 and Practice A$129 / A$1,290 Prices, and any still-older A$79 / A$790 and A$149 / A$1,490 Prices. The Group lists are required when a subscription still uses the previous Group base amounts (A$449 / A$4,490). The two Additional Location lists are required when a subscription still has the previous graduated Additional Location Price. Leave a list unset when that environment has no such subscription. A legacy id must not repeat a current Price id. Checkout never uses a legacy id. Webhooks still map a legacy base id to the same plan and interval, and a legacy Additional Location id to the Practice location add-on, so an existing subscription can renew. Practice Additional Location stays A$59 / A$590, and Group Additional Site stays A$50 / A$500, so those current Price ids stay and have no new legacy entries. See [Price change](#price-change-for-essential-practice-and-group) below.
+The legacy variables are optional comma-separated lists of retired `price_` ids. The Essential and Practice lists are required in any environment that already has subscriptions on a previous base amount. That includes the immediately previous Essential A$49 / A$490 and Practice A$119 / A$1,190 Prices, and any still-older A$59 / A$590, A$129 / A$1,290, A$79 / A$790, and A$149 / A$1,490 Prices. The Group lists are required when a subscription still uses the previous Group base amounts (A$449 / A$4,490). The two Additional Location lists are required when a subscription still has the previous graduated Additional Location Price. Leave a list unset when that environment has no such subscription. A legacy id must not repeat a current Price id. Checkout never uses a legacy id. Webhooks still map a legacy base id to the same plan and interval, and a legacy Additional Location id to the Practice location add-on, so an existing subscription can renew. Practice Additional Location stays A$59 / A$590, and Group Additional Site stays A$50 / A$500, so those current Price ids stay and have no new legacy entries. See [Price change](#price-change-for-essential-practice-and-group) below.
 
 A missing Group base Price for the prepared interval blocks that Group Checkout. A missing Additional Site Price blocks only an offer whose quantity is above zero. Essential and Practice continue to work. If the Practice Additional Location Price IDs are missing, base-only Practice billing continues to work and a retrieved base-only activation stores quantity 0. A new Practice activation still requires that retrieved subscription. An unrecognised extra subscription item still fails closed. An Additional Site Price and an Additional Location Price are not plans.
 
@@ -75,10 +75,10 @@ Create these objects in Stripe **live mode**. Currency **AUD**. Do not mark pric
 
 | Product                                        | Price                 | Capacity                                        |
 | ---------------------------------------------- | --------------------- | ----------------------------------------------- |
-| River Aftercare Essential                      | A$49 / month          | 1 Clinic Site and 1 Location                    |
-| River Aftercare Essential                      | A$490 / year          | 1 Clinic Site and 1 Location                    |
-| River Aftercare Practice                       | A$119 / month         | 1 Clinic Site and the first Location            |
-| River Aftercare Practice                       | A$1,190 / year        | 1 Clinic Site and the first Location            |
+| River Aftercare Essential                      | A$39 / month          | 1 Clinic Site and 1 Location                    |
+| River Aftercare Essential                      | A$390 / year          | 1 Clinic Site and 1 Location                    |
+| River Aftercare Practice                       | A$99 / month          | 1 Clinic Site and the first Location            |
+| River Aftercare Practice                       | A$990 / year          | 1 Clinic Site and the first Location            |
 | River Aftercare Practice — Additional Location | A$59 / month per unit | Each Location above the included first Location |
 | River Aftercare Practice — Additional Location | A$590 / year per unit | Each Location above the included first Location |
 | River Aftercare Group                          | A$399 / month         | 2 Clinic Sites and 5 Locations                  |
@@ -94,7 +94,7 @@ Copy each live `price_...` id into the matching Production variable above. Do no
 
 ## Price change for Essential, Practice, and Group
 
-Public Essential is A$49 per month or A$490/year. Public Practice is A$119 per month or A$1,190/year. The public cards keep the “/year — 2 months free” line, and the annual note stays “Annual plans include 12 months for the price of 10.” Operator Group base stays A$399 per month or A$3,990 per year. Public Group pricing stays Custom. This change does not replace Group Prices or their environment variables. The yearly Stripe charge is still 10 monthly payments for 12 months of access.
+Public Essential is A$39 per month or A$390/year. Public Practice is A$99 per month or A$990/year. The public cards keep the “/year — 2 months free” line, and the annual note stays “Annual plans include 12 months for the price of 10.” Operator Group base stays A$399 per month or A$3,990 per year. Public Group pricing stays Custom. This change does not replace Group Prices or their environment variables. The yearly Stripe charge is still 10 monthly payments for 12 months of access.
 
 Group Additional Site stays A$50 per month or A$500 per year. Practice Additional Location stays a flat per-unit Price: A$59 per additional Location per month, including the first additional Location, and A$590 per additional Location per year. There is no decreasing tier. Those two amounts did not change, so their current Price ids stay. Negotiated offers keep the amount stored on the offer. Feature limits are unchanged. GST treatment is unchanged: do not register for GST, do not mark Prices tax inclusive, and do not enable Stripe Tax.
 
@@ -104,9 +104,9 @@ This repository does not create, archive, or modify Stripe Prices or live subscr
 
 In each mode that will charge the new amounts (live for Production, test for Preview and local):
 
-1. Open the existing Essential Product. Add a new recurring AUD Price: A$49, interval month, `tax_behavior` not inclusive. Add a second recurring AUD Price: A$490, interval year, `tax_behavior` not inclusive.
-2. Open the existing Practice Product. Add A$119 / month and A$1,190 / year the same way.
-3. Leave the previous Essential A$59 / A$590 and Practice A$129 / A$1,290 Prices active. Also leave any older Essential A$79 / A$790 and Practice A$149 / A$1,490 Prices active. Do not archive a Price while a subscription, schedule, invoice, or quote still references it. Do not edit `unit_amount` on an existing Price.
+1. Open the existing Essential Product. Add a new recurring AUD Price: A$39, interval month, `tax_behavior` not inclusive. Add a second recurring AUD Price: A$390, interval year, `tax_behavior` not inclusive.
+2. Open the existing Practice Product. Add A$99 / month and A$990 / year the same way.
+3. Leave the previous Essential A$49 / A$490 and Practice A$119 / A$1,190 Prices active. Also leave any older Essential A$59 / A$590 and A$79 / A$790 Prices, and any older Practice A$129 / A$1,290 and A$149 / A$1,490 Prices, active. Do not archive a Price while a subscription, schedule, invoice, or quote still references it. Do not edit `unit_amount` on an existing Price.
 4. Do not create a new Group base Price. Leave the current A$399 / month and A$3,990 / year Prices, and `STRIPE_GROUP_MONTHLY_PRICE_ID` and `STRIPE_GROUP_YEARLY_PRICE_ID`, unchanged. Leave any older Group A$449 / A$4,490 Prices active. Do not change the Group Additional Site Prices or their environment variables. Those amounts stay A$50 / A$500, so the existing Price ids remain the current ids and do not need a legacy list.
 5. Do not create a replacement Practice Additional Location Price. The current per-unit Prices stay A$59 / month and A$590 / year. Confirm they are still `billing_scheme` `per_unit` before this deploy. See [Verify `billing_scheme`](#verify-billing_scheme-before-use). Do not edit the graduated Prices.
 6. Leave the graduated monthly Price (first unit A$79, then A$59) and the graduated yearly Price (first unit A$790, then A$590) active while any subscription, schedule, invoice, or quote references them.
@@ -149,24 +149,24 @@ Checkout does not send the Additional Location Price today, because buying locat
 
 Set these in the same change, before the deployment that serves this code:
 
-| Variable                                                       | Value                                                             |
-| -------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `STRIPE_ESSENTIAL_MONTHLY_PRICE_ID`                            | new A$49 Price                                                    |
-| `STRIPE_ESSENTIAL_YEARLY_PRICE_ID`                             | new A$490 Price                                                   |
-| `STRIPE_PRACTICE_MONTHLY_PRICE_ID`                             | new A$119 Price                                                   |
-| `STRIPE_PRACTICE_YEARLY_PRICE_ID`                              | new A$1,190 Price                                                 |
-| `STRIPE_ESSENTIAL_MONTHLY_LEGACY_PRICE_IDS`                    | previous A$59 Price, plus any older A$79 Price still in use       |
-| `STRIPE_ESSENTIAL_YEARLY_LEGACY_PRICE_IDS`                     | previous A$590 Price, plus any older A$790 Price still in use     |
-| `STRIPE_PRACTICE_MONTHLY_LEGACY_PRICE_IDS`                     | previous A$129 Price, plus any older A$149 Price still in use     |
-| `STRIPE_PRACTICE_YEARLY_LEGACY_PRICE_IDS`                      | previous A$1,290 Price, plus any older A$1,490 Price still in use |
-| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_PRICE_ID`         | unchanged A$59 per-unit Price                                     |
-| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_PRICE_ID`          | unchanged A$590 per-unit Price                                    |
-| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_LEGACY_PRICE_IDS` | previous graduated monthly Price, if any subscription uses it     |
-| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_LEGACY_PRICE_IDS`  | previous graduated yearly Price, if any subscription uses it      |
-| `STRIPE_GROUP_MONTHLY_PRICE_ID`                                | unchanged A$399 Price                                             |
-| `STRIPE_GROUP_YEARLY_PRICE_ID`                                 | unchanged A$3,990 Price                                           |
-| `STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS`                        | previous A$449 Price, if any subscription uses it                 |
-| `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS`                         | previous A$4,490 Price, if any subscription uses it               |
+| Variable                                                       | Value                                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `STRIPE_ESSENTIAL_MONTHLY_PRICE_ID`                            | new A$39 Price                                                               |
+| `STRIPE_ESSENTIAL_YEARLY_PRICE_ID`                             | new A$390 Price                                                              |
+| `STRIPE_PRACTICE_MONTHLY_PRICE_ID`                             | new A$99 Price                                                               |
+| `STRIPE_PRACTICE_YEARLY_PRICE_ID`                              | new A$990 Price                                                              |
+| `STRIPE_ESSENTIAL_MONTHLY_LEGACY_PRICE_IDS`                    | previous A$49 Price, plus any older A$59 or A$79 Price still in use          |
+| `STRIPE_ESSENTIAL_YEARLY_LEGACY_PRICE_IDS`                     | previous A$490 Price, plus any older A$590 or A$790 Price still in use       |
+| `STRIPE_PRACTICE_MONTHLY_LEGACY_PRICE_IDS`                     | previous A$119 Price, plus any older A$129 or A$149 Price still in use       |
+| `STRIPE_PRACTICE_YEARLY_LEGACY_PRICE_IDS`                      | previous A$1,190 Price, plus any older A$1,290 or A$1,490 Price still in use |
+| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_PRICE_ID`         | unchanged A$59 per-unit Price                                                |
+| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_PRICE_ID`          | unchanged A$590 per-unit Price                                               |
+| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_LEGACY_PRICE_IDS` | previous graduated monthly Price, if any subscription uses it                |
+| `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_LEGACY_PRICE_IDS`  | previous graduated yearly Price, if any subscription uses it                 |
+| `STRIPE_GROUP_MONTHLY_PRICE_ID`                                | unchanged A$399 Price                                                        |
+| `STRIPE_GROUP_YEARLY_PRICE_ID`                                 | unchanged A$3,990 Price                                                      |
+| `STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS`                        | previous A$449 Price, if any subscription uses it                            |
+| `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS`                         | previous A$4,490 Price, if any subscription uses it                          |
 
 Several retired ids for one slot are comma-separated. Do not put a new Price id in a legacy variable. The names above use `YEARLY`, matching the existing `STRIPE_*_YEARLY_PRICE_ID` variables.
 
@@ -174,14 +174,14 @@ Several retired ids for one slot are comma-separated. Do not put a new Price id 
 
 1. Create the four new Essential and Practice base Prices. Do not create Group Prices. Leave the existing Group base Prices, Additional Location Prices, and Group Additional Site Prices in place. Do not change env vars yet. Existing Checkout still uses the previous Essential and Practice base Prices. Marketing still shows the previous Essential and Practice amounts until this code is deployed. Public Group stays Custom. Creating a Price does not change an existing subscription.
 2. In Vercel, save the new current Essential and Practice base ids, and append each replaced id to the matching legacy list, in the same environment update. Keep older legacy ids that a subscription still uses. Do not change `STRIPE_GROUP_MONTHLY_PRICE_ID`, `STRIPE_GROUP_YEARLY_PRICE_ID`, the Group legacy lists, the Additional Location variables, or the Group Additional Site variables. Saving variables does not change the deployment that is already running. Do not redeploy the previous build after this save. That build would read the new Essential and Practice Price ids, refuse Checkout because those unit amounts do not match its catalogue, and would fail existing-subscription webhooks if the replaced ids were not still recognised.
-3. Deploy this code only as the deployment that first reads those variables. Checkout retrieves each charged Price and refuses the session unless currency is AUD, the interval matches, the unit amount matches the catalogue, `billing_scheme` is per unit when Stripe reports it, and `tax_behavior` is not `inclusive`. Catalogue cents are Essential 4900 / 49000, Practice 11900 / 119000, Group base 39900 / 399000, Group Additional Site 5000 / 50000, and Additional Location 5900 / 59000. A mismatch returns “Secure payment isn't available right now.” It does not charge the previous amount. Practice add-on purchase is not implemented, so Checkout does not send the Additional Location Price.
+3. Deploy this code only as the deployment that first reads those variables. Checkout retrieves each charged Price and refuses the session unless currency is AUD, the interval matches, the unit amount matches the catalogue, `billing_scheme` is per unit when Stripe reports it, and `tax_behavior` is not `inclusive`. Catalogue cents are Essential 3900 / 39000, Practice 9900 / 99000, Group base 39900 / 399000, Group Additional Site 5000 / 50000, and Additional Location 5900 / 59000. A mismatch returns “Secure payment isn't available right now.” It does not charge the previous amount. Practice add-on purchase is not implemented, so Checkout does not send the Additional Location Price.
 4. Run `pnpm stripe:config:check` with `VERCEL_ENV` and the variables for that environment. Expect the current rows `configured`, the legacy rows `configured` when subscribers exist, and `Catalogue unique: yes`. The command still does not call Stripe and does not print Price ids. Retrieve each new base Price and confirm `unit_amount`, currency, interval, `billing_scheme` `per_unit`, and `tax_behavior` not `inclusive`. The Additional Location check in [Verify `billing_scheme`](#verify-billing_scheme-before-use) is unchanged: those current ids stay the existing per-unit A$59 / A$590 Prices. A one-tier Volume Price fails that check. Graduated Additional Location Prices belong in the legacy lists only when a subscription still uses them.
 
 Do not deploy this code while the current Essential or Practice base variables still point at the previous amounts. Checkout for that Price would stay closed, but a renewal reminder for a subscription on that Price id can name the new catalogue amount. Group stays on the current A$399 / A$3,990 Prices. The previous A$449 / A$4,490 ids belong in `STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS` and `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS` when a subscription still uses them. Do not move the current Group ids into those lists. The current Additional Location variables stay on the existing per-unit Prices. A later charge that retrieves a graduated Price as the current Additional Location Price refuses `billing_scheme`, because that Price is not per unit.
 
 ### Existing customers
 
-Subscriptions, invoices, discounts, negotiated Prices, and entitlements stay on the Stripe Price already on the subscription. This change does not migrate them. A renewal of a previous base Price keeps that Price's amount. Webhooks accept the legacy base id and keep the plan. Renewal copy omits a catalogue amount when the stored base Price id is not the current base Price id, so a grandfathered clinic is not told they will be charged A$49 or A$119.
+Subscriptions, invoices, discounts, negotiated Prices, and entitlements stay on the Stripe Price already on the subscription. This change does not migrate them. A renewal of a previous base Price keeps that Price's amount. Webhooks accept the legacy base id and keep the plan. Renewal copy omits a catalogue amount when the stored base Price id is not the current base Price id, so a grandfathered clinic is not told they will be charged A$39 or A$99.
 
 A Practice subscription that already has the graduated Additional Location item keeps that item and its tiered charge. This change does not rewrite the item. Webhooks accept that Price only when its id is in `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_LEGACY_PRICE_IDS` or `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_LEGACY_PRICE_IDS`. The app does not store the add-on Price id. Renewal copy therefore omits the combined Practice total whenever purchased additional locations are above zero, including when the live item is already the current per-unit Price. A base-only Practice subscription can still quote the current base amount when its base Price id is the current id. Buying additional locations in the app is still not implemented.
 
@@ -193,7 +193,7 @@ New Checkout, a new operator offer, and a plan change for a clinic already on a 
 
 ### Rollback
 
-1. Point the Essential and Practice current base variables back at the previous base Prices (Essential A$59 / A$590, Practice A$129 / A$1,290). Leave the Group variables on the current A$399 / A$3,990 Prices.
+1. Point the Essential and Practice current base variables back at the previous base Prices (Essential A$49 / A$490, Practice A$119 / A$1,190). Leave the Group variables on the current A$399 / A$3,990 Prices.
 2. Remove those ids from the matching legacy variables. Leave a new Price id in a legacy list only if a subscription was created on it and must keep renewing. Do not list an id in both a current variable and a legacy variable. Leave the Additional Location and Group Additional Site variables unchanged.
 3. Keep `STRIPE_PRACTICE_ADDITIONAL_LOCATION_MONTHLY_PRICE_ID` and `STRIPE_PRACTICE_ADDITIONAL_LOCATION_YEARLY_PRICE_ID` on the current per-unit A$59 / A$590 Prices. Do not point them at a graduated Price with this build.
 4. Redeploy the previous application build if the marketing copy must show the previous base amounts again. Env rollback alone keeps the new public copy and closes Checkout, because this code rejects the previous base unit amounts.

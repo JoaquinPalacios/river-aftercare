@@ -125,11 +125,15 @@ describe("marketing JSON-LD", () => {
       "Practice yearly",
     ]);
     expect(offers.map((offer) => offer.price)).toEqual([
-      "49",
-      "490",
-      "119",
-      "1190",
+      "39",
+      "390",
+      "99",
+      "990",
     ]);
+    expect(offers.map((offer) => offer.price)).not.toContain("49");
+    expect(offers.map((offer) => offer.price)).not.toContain("490");
+    expect(offers.map((offer) => offer.price)).not.toContain("119");
+    expect(offers.map((offer) => offer.price)).not.toContain("1190");
     expect(offers.map((offer) => offer.price)).not.toContain("59");
     expect(offers.map((offer) => offer.price)).not.toContain("590");
     expect(offers.map((offer) => offer.price)).not.toContain("129");
