@@ -145,10 +145,10 @@ test.describe("Phase 2B SEO and discovery", () => {
       "Practice yearly",
     ]);
     expect(offers?.map((offer) => offer.price)).toEqual([
-      "49",
-      "490",
-      "119",
-      "1190",
+      "39",
+      "390",
+      "99",
+      "990",
     ]);
     expect(offers?.every((offer) => offer.priceCurrency === "AUD")).toBe(true);
     expect(pricingLd).not.toContain("valueAddedTaxIncluded");

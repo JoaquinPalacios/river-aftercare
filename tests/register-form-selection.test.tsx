@@ -86,7 +86,7 @@ describe("registration form selection", () => {
     await render({});
     expect(checkedValue(container, "commercialPlan")).toBe("ESSENTIAL");
     expect(checkedValue(container, "billingInterval")).toBe("MONTHLY");
-    expect(summaryPrice(container)).toBe("A$49permonth");
+    expect(summaryPrice(container)).toBe("A$39permonth");
     expect(container.textContent).toContain("Create account");
     expect(container.textContent).toContain(
       "Your clinic workspace is created when you open that link."
@@ -100,7 +100,7 @@ describe("registration form selection", () => {
     await render({ initialPlan: "PRACTICE", initialInterval: "YEARLY" });
     expect(checkedValue(container, "commercialPlan")).toBe("PRACTICE");
     expect(checkedValue(container, "billingInterval")).toBe("YEARLY");
-    expect(container.textContent).toContain("A$1,190");
+    expect(container.textContent).toContain("A$990");
     expect(container.textContent).toContain("per year");
     expect(container.textContent).toContain(
       "Annual billing is 12 months for the price of 10."
@@ -121,14 +121,14 @@ describe("registration form selection", () => {
     await act(async () => {
       practice!.click();
     });
-    expect(summaryPrice(container)).toBe("A$119permonth");
+    expect(summaryPrice(container)).toBe("A$99permonth");
 
     await act(async () => {
       yearly!.click();
     });
     expect(checkedValue(container, "commercialPlan")).toBe("PRACTICE");
     expect(checkedValue(container, "billingInterval")).toBe("YEARLY");
-    expect(summaryPrice(container)).toBe("A$1,190peryear");
+    expect(summaryPrice(container)).toBe("A$990peryear");
   });
 
   it("records only the catalogue choice when registration is accepted", async () => {

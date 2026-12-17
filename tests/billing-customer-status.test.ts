@@ -42,7 +42,7 @@ describe("customer billing status", () => {
       paidThrough: null,
       trialEndsAt: TRIAL_END,
       now: NOW,
-      recurringPriceLabel: "A$49 per month",
+      recurringPriceLabel: "A$39 per month",
     });
 
     expect(labelFor(presentation)).toBe("Free trial");
@@ -56,11 +56,11 @@ describe("customer billing status", () => {
     expect(presentation.trial?.message).toBe(
       activeTrialAccessMessage({
         endsAt: TRIAL_END,
-        recurringPriceLabel: "A$49 per month",
+        recurringPriceLabel: "A$39 per month",
       })
     );
     expect(presentation.trial?.message).toContain("12 December 2026");
-    expect(presentation.trial?.message).toContain("A$49 per month");
+    expect(presentation.trial?.message).toContain("A$39 per month");
     expect(presentation.trial?.message).toContain("first subscription charge");
     expect(presentation.trial?.message).not.toContain(
       "You will not be charged"
@@ -91,7 +91,7 @@ describe("customer billing status", () => {
       paidThrough: null,
       trialEndsAt: TRIAL_END,
       now: NOW,
-      recurringPriceLabel: "A$49 per month",
+      recurringPriceLabel: "A$39 per month",
     });
 
     expect(labelFor(presentation)).toBe("Trial cancelled");

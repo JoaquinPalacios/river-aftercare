@@ -185,7 +185,7 @@ describe("pricing interval interaction", () => {
     const essentialActive = card("essential").querySelector(
       '[data-active="true"]'
     );
-    expect(essentialActive?.textContent).toContain("A$490");
+    expect(essentialActive?.textContent).toContain("A$390");
     expect(essentialActive?.getAttribute("aria-hidden")).toBeNull();
     expect(
       card("essential")
@@ -200,7 +200,7 @@ describe("pricing interval interaction", () => {
     expect(
       container.querySelector("#pricing-billing-status")?.textContent
     ).toBe(
-      "Annual billing. Essential A$490 per year. Practice A$1,190 per year. Annual plans include 2 months free."
+      "Annual billing. Essential A$390 per year. Practice A$990 per year. Annual plans include 2 months free."
     );
 
     act(() => {
@@ -217,7 +217,7 @@ describe("pricing interval interaction", () => {
     expect(
       container.querySelector("#pricing-billing-status")?.textContent
     ).toBe(
-      "Monthly billing. Essential A$49 per month. Practice A$119 per month."
+      "Monthly billing. Essential A$39 per month. Practice A$99 per month."
     );
     expect(card("group").textContent).toContain("Custom pricing");
     expect(card("group").textContent).not.toContain("A$");

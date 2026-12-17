@@ -178,9 +178,9 @@ describe("introductory promotion terms", () => {
         trial: false,
       })
     ).toMatchObject({
-      priceLabel: "A$24.50 / month for 6 months",
-      renewalLabel: "Then A$49 / month.",
-      discountedCents: 2450,
+      priceLabel: "A$19.50 / month for 6 months",
+      renewalLabel: "Then A$39 / month.",
+      discountedCents: 1950,
     });
     expect(
       promotionQuote({
@@ -189,7 +189,7 @@ describe("introductory promotion terms", () => {
         term: "TWELVE_MONTHS",
         trial: true,
       }).priceLabel
-    ).toBe("A$59.50 / month for 12 months");
+    ).toBe("A$49.50 / month for 12 months");
     expect(
       promotionQuote({
         plan: "ESSENTIAL",
@@ -198,9 +198,9 @@ describe("introductory promotion terms", () => {
         trial: false,
       })
     ).toMatchObject({
-      priceLabel: "A$367.50 for the first year",
-      renewalLabel: "Then A$490 / year.",
-      discountedCents: 36750,
+      priceLabel: "A$292.50 for the first year",
+      renewalLabel: "Then A$390 / year.",
+      discountedCents: 29250,
     });
     expect(
       promotionQuote({
@@ -209,7 +209,7 @@ describe("introductory promotion terms", () => {
         term: "TWELVE_MONTHS",
         trial: false,
       }).discountedCents
-    ).toBe(59500);
+    ).toBe(49500);
   });
 
   it("counts six paid monthly invoices inside a coupon that starts with the trial", () => {

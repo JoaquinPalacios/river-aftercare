@@ -257,8 +257,8 @@ Approved Group catalogue:
 
 | Item                   | Monthly | Yearly  | Included capacity                           |
 | ---------------------- | ------- | ------- | ------------------------------------------- |
-| Group base             | A$399   | A$3,990 | 2 Clinic Sites and 5 Locations              |
-| Additional Site bundle | A$50    | A$500   | +1 Clinic Site and +1 Location per quantity |
+| Group base             | A$359   | A$3,590 | 2 Clinic Sites and 5 Locations              |
+| Additional Site bundle | A$40    | A$400   | +1 Clinic Site and +1 Location per quantity |
 
 Group has no standalone paid Additional Location product. Practice Additional Location is a separate per-unit Price, documented below. Server environment variables, blank in `.env.example`:
 
@@ -268,6 +268,8 @@ Group has no standalone paid Additional Location product. Practice Additional Lo
 - `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS`
 - `STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_PRICE_ID`
 - `STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_PRICE_ID`
+- `STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS`
+- `STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS`
 
 All ten configured Price IDs must be unique. A missing Group base Price for the selected interval blocks that Group Checkout and leaves Essential and Practice operational. A base-only Group offer (N=0) does not require the Additional Site Price. N greater than 0 requires the matching-interval Additional Site Price and does not substitute another interval or plan. Unknown Prices stay fail-closed. `planFromStripePriceId` still resolves only Essential and Practice. An Additional Site Price is never a `CommercialPlan` and never a Practice location quantity.
 
@@ -306,19 +308,19 @@ Migration `20260926140000_add_group_capacity_foundation` is additive. Migration 
 
 ### Practice Additional Location
 
-Practice base is A$119/month or A$1,190/year and includes the first physical Location and one Clinic Site. There is no Essential additional-location Price. Essential is A$49/month or A$490/year and stays 1 Clinic Site and 1 Location.
+Practice base is A$99/month or A$990/year and includes the first physical Location and one Clinic Site. There is no Essential additional-location Price. Essential is A$39/month or A$390/year and stays 1 Clinic Site and 1 Location.
 
 One per-unit Price per interval, `River Aftercare Practice — Additional Location`:
 
 | Additional physical Location              | Monthly | Yearly |
 | ----------------------------------------- | ------- | ------ |
-| Each Location above the included Location | A$59    | A$590  |
+| Each Location above the included Location | A$49    | A$490  |
 
 Every additional Location uses that rate, including the first. There is no decreasing tier. N on that Price is the number of Locations above the included first Location. Annual billing stays 12 months for the price of 10. No GST and no Stripe Tax. Checkout does not add this line item yet.
 
-The current Price for each interval must be `billing_scheme` `per_unit` (Dashboard pricing model Standard). A one-tier Volume Price is `billing_scheme` `tiered` and `tiers_mode` `volume`, with `unit_amount` null and the amount on the tier. Graduated pricing is also `tiered`. `cataloguePriceMismatchReason` refuses any retrieved catalogue Price whose `billing_scheme` is not `per_unit`. Do not accept a Volume Price because its single tier is A$59 or A$590. `billing_scheme` is immutable, so that object needs a replacement per-unit Price. `pnpm stripe:config:check` does not retrieve Prices. Confirm `billing_scheme`, `tiers_mode`, and `unit_amount` on the Price object before the id is used as the current variable. The exact field checks are in [STRIPE-SETUP.md](../launch/STRIPE-SETUP.md#verify-billing_scheme-before-use).
+The current Price for each interval must be `billing_scheme` `per_unit` (Dashboard pricing model Standard). A one-tier Volume Price is `billing_scheme` `tiered` and `tiers_mode` `volume`, with `unit_amount` null and the amount on the tier. Graduated pricing is also `tiered`. `cataloguePriceMismatchReason` refuses any retrieved catalogue Price whose `billing_scheme` is not `per_unit`. Do not accept a Volume Price because its single tier is A$49 or A$490, or the previous per-unit A$59 or A$590. `billing_scheme` is immutable, so that object needs a replacement per-unit Price. `pnpm stripe:config:check` does not retrieve Prices. Confirm `billing_scheme`, `tiers_mode`, and `unit_amount` on the Price object before the id is used as the current variable. The exact field checks are in [STRIPE-SETUP.md](../launch/STRIPE-SETUP.md#verify-billing_scheme-before-use).
 
-The previous graduated Prices (first extra Location A$79 / A$790, later Locations A$59 / A$590) stay active while a subscription, schedule, invoice, or quote references them. They are not the current catalogue Price. When a subscription still has one, its id goes in the matching legacy list below before the current variable is replaced. Webhooks then keep classifying it as the location add-on and keep its quantity. This change does not rewrite the subscription item.
+The previous per-unit Prices (A$59 / A$590) and the earlier graduated Prices (first extra Location A$79 / A$790, later Locations A$59 / A$590) stay active while a subscription, schedule, invoice, or quote references them. They are not the current catalogue Price. When a subscription still has one, its id goes in the matching legacy list below before the current variable is replaced. Webhooks then keep classifying it as the location add-on and keep its quantity. This change does not rewrite the subscription item.
 
 `purchasedAdditionalLocationQuantity` is null for an established Practice row that has not been converted. Null keeps the stored `locationAllowance`. Zero means the derived model with no paid additional Location. `extraLocationAllowance` is the shared complimentary location delta for Practice and Group. A converted ACTIVE Practice account is 1 Clinic Site and `1 + N + extraLocationAllowance`. A pending offer does not gain that capacity. Historical Practice totals are not inferred as paid N or as extras.
 
@@ -726,14 +728,14 @@ The current Group catalogue is in **Group billing foundation** above. The table 
 
 Follow Stripe’s catalogue rule: **one Product per plan the customer can choose**; monthly/yearly are Prices on that Product.
 
-| Stripe Product            | Monthly Price                   | Yearly Price                    |
-| ------------------------- | ------------------------------- | ------------------------------- |
-| River Aftercare Essential | AUD 4900 cents, interval month  | AUD 49000 cents, interval year  |
-| River Aftercare Practice  | AUD 11900 cents, interval month | AUD 119000 cents, interval year |
+| Stripe Product            | Monthly Price                  | Yearly Price                   |
+| ------------------------- | ------------------------------ | ------------------------------ |
+| River Aftercare Essential | AUD 3900 cents, interval month | AUD 39000 cents, interval year |
+| River Aftercare Practice  | AUD 9900 cents, interval month | AUD 99000 cents, interval year |
 
 Currency `aud`. Do not mark these Prices tax inclusive. River Aftercare is not registering for GST, and Stripe Tax stays off. Nickname the Prices clearly (`essential_monthly`, etc.).
 
-Group is a Stripe Product in the approved catalogue above: base A$399/month or A$3,990/year, plus an Additional Site Price of A$50/month or A$500/year. Retired Group base Prices stay recognisable through `STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS` and `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS`. Additional Site Price ids stay current because that amount is unchanged. Group Checkout is operator-prepared. Public Group pricing stays custom. Group has no standalone paid Additional Location Price. Practice Additional Location is a separate per-unit Price at A$59 per month or A$590 per year for every additional Location, not quantity on the Practice base Price. Retired graduated Prices stay recognisable through the additional-location legacy Price id lists. Until an account is converted, an operator may still raise the stored Practice location allowance. Public Group copy stays custom. Site and location capacity is still enforced in the product. A missing entitlement is 1 site and 1 location, never unlimited. Essential is always 1/1. Practice is always one site.
+Group is a Stripe Product in the approved catalogue above: base A$359/month or A$3,590/year, plus an Additional Site Price of A$40/month or A$400/year. Retired Group base Prices stay recognisable through `STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS` and `STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS`. Retired Additional Site Prices stay recognisable through `STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS` and `STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS`. Group Checkout is operator-prepared. Public Group pricing stays custom. Group has no standalone paid Additional Location Price. Practice Additional Location is a separate per-unit Price at A$49 per month or A$490 per year for every additional Location, not quantity on the Practice base Price. Retired per-unit and graduated Prices stay recognisable through the additional-location legacy Price id lists. Until an account is converted, an operator may still raise the stored Practice location allowance. Public Group copy stays custom. Site and location capacity is still enforced in the product. A missing entitlement is 1 site and 1 location, never unlimited. Essential is always 1/1. Practice is always one site.
 
 ### E.2 Price ID mapping
 
@@ -757,11 +759,13 @@ STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS
 STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS
 STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_PRICE_ID
 STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_PRICE_ID
+STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS
+STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS
 ```
 
 `VERCEL_ENV=production` accepts `sk_live_` or `rk_live_` and rejects test keys. Preview and local accept `sk_test_` or `rk_test_` and reject live keys. Vercel **Preview** uses test-mode keys and test Price IDs. Vercel **Production** uses live-mode keys and live Price IDs. Never mix. There is no publishable Stripe key.
 
-River mapping is a closed server table: env Price ID → `{ commercialPlan, billingInterval, expectedAmountCents }` checked against `PLAN_PRICES`. Checkout retrieves the Price and refuses the session unless the unit amount, AUD currency, interval, and non-inclusive tax behaviour match. It does not charge a previous amount. Incoming webhooks resolve a base `stripePriceId` through the current map plus optional legacy Price ids for the previous Essential, Practice, and Group amounts. A Practice Additional Location item resolves through the current per-unit Price or the optional graduated legacy lists. Group Additional Site stays on its current Price id. Unknown Price IDs are a hard error (alert operator, do not grant entitlements). A legacy id keeps the existing subscription; it is not used for a new Checkout. Renewal copy omits the combined Practice total when purchased additional locations are above zero, because the add-on Price id is not stored. See [STRIPE-SETUP.md](../launch/STRIPE-SETUP.md).
+River mapping is a closed server table: env Price ID → `{ commercialPlan, billingInterval, expectedAmountCents }` checked against `PLAN_PRICES`. Checkout retrieves the Price and refuses the session unless the unit amount, AUD currency, interval, and non-inclusive tax behaviour match. It does not charge a previous amount. Incoming webhooks resolve a base `stripePriceId` through the current map plus optional legacy Price ids for the previous Essential, Practice, and Group amounts. A Practice Additional Location item resolves through the current per-unit Price or the optional legacy lists. A Group Additional Site item resolves through the current Price or `STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS` and `STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS`. Unknown Price IDs are a hard error (alert operator, do not grant entitlements). A legacy id keeps the existing subscription; it is not used for a new Checkout. Renewal copy omits the combined Practice total when purchased additional locations are above zero, because the add-on Price id is not stored. See [STRIPE-SETUP.md](../launch/STRIPE-SETUP.md).
 
 Clients never send Price IDs. Operators never paste Price IDs into clinic UI.
 
@@ -771,18 +775,18 @@ Clients never send Price IDs. Operators never paste Price IDs into clinic UI.
 
 Why not Stripe Tax (Option B) for launch:
 
-| Concern                                               | Option A (manual inclusive 10% GST)                                                                                           | Option B (Stripe Tax)                                                                                                     |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Advertised totals stay A$49 / A$119 / A$490 / A$1,190 | Yes, if `inclusive: true`                                                                                                     | Yes only if `tax_behavior: inclusive` **and** tax actually calculates                                                     |
-| AU-only, fixed B2B SaaS                               | Matches                                                                                                                       | Extra machinery                                                                                                           |
-| ABN on a domestic AU→AU sale                          | GST still charged; customer claims input tax credits                                                                          | Stripe Tax docs treat ABN as **no GST for remote sellers**. A mis-set origin could omit GST on taxable domestic supplies. |
-| Fees                                                  | None beyond Billing                                                                                                           | Tax Basic is **0.5% per transaction** (Billing/Checkout) where registered; Tax Complete from A$140/month                  |
-| Future international                                  | Replace later with Stripe Tax (cannot combine `automatic_tax` with manual `tax_rates` on the same object — a planned cutover) | Better later, not needed now                                                                                              |
-| Registration mistake                                  | Rate is explicit                                                                                                              | `automatic_tax` with no active registration **silently collects $0 tax**                                                  |
+| Concern                                            | Option A (manual inclusive 10% GST)                                                                                           | Option B (Stripe Tax)                                                                                                     |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Advertised totals stay A$39 / A$99 / A$390 / A$990 | Yes, if `inclusive: true`                                                                                                     | Yes only if `tax_behavior: inclusive` **and** tax actually calculates                                                     |
+| AU-only, fixed B2B SaaS                            | Matches                                                                                                                       | Extra machinery                                                                                                           |
+| ABN on a domestic AU→AU sale                       | GST still charged; customer claims input tax credits                                                                          | Stripe Tax docs treat ABN as **no GST for remote sellers**. A mis-set origin could omit GST on taxable domestic supplies. |
+| Fees                                               | None beyond Billing                                                                                                           | Tax Basic is **0.5% per transaction** (Billing/Checkout) where registered; Tax Complete from A$140/month                  |
+| Future international                               | Replace later with Stripe Tax (cannot combine `automatic_tax` with manual `tax_rates` on the same object — a planned cutover) | Better later, not needed now                                                                                              |
+| Registration mistake                               | Rate is explicit                                                                                                              | `automatic_tax` with no active registration **silently collects $0 tax**                                                  |
 
 This is **not** a tax determination. Joaquín’s accountant must confirm: GST registration, that these plans are taxable supplies, that inclusive 10% is correct, and invoice wording.
 
-Stripe’s own [Australia invoicing guide](https://docs.stripe.com/invoicing/australia-invoicing) still applies: seller identity, ABN, “Tax Invoice” subtitle via custom field, GST amount (required to be explicit for supplies **A$1,000+** — Practice annual is A$1,190), buyer identity or ABN. Current decision remains: River Aftercare is not registering for GST, Prices are not marked tax inclusive, and Stripe Tax stays off. The inclusive-GST option in this section is the historical investigation, not the live setting.
+Stripe’s own [Australia invoicing guide](https://docs.stripe.com/invoicing/australia-invoicing) still applies: seller identity, ABN, “Tax Invoice” subtitle via custom field, GST amount (required to be explicit for supplies **A$1,000+** — the current Practice annual price is A$990, under that figure), buyer identity or ABN. Current decision remains: River Aftercare is not registering for GST, Prices are not marked tax inclusive, and Stripe Tax stays off. The inclusive-GST option in this section is the historical investigation, not the live setting.
 
 ### E.4 Amounts vs marketing
 
@@ -1041,7 +1045,7 @@ Persist `StripeInvoiceRef` (IDs + URLs) optionally for the Billing page; **alway
 
 ### J.2 A$1,000+ recipient identity
 
-Practice annual A$1,190 **requires** buyer identity or ABN on the tax invoice under the superseded inclusive-GST investigation below. The live setting does not charge GST. Therefore **before Checkout**:
+Practice annual is A$990. The superseded inclusive-GST investigation below required buyer identity or ABN on the tax invoice for supplies of A$1,000 or more. The previous Practice annual amount was in that range. The current amount is not. The live setting does not charge GST. Therefore **before Checkout**:
 
 Collect on `ClinicBillingProfile`: legal entity name, trading/practice name (if different), ABN (strongly recommended for all; **required for annual Practice**), billing address, billing contact, billing email, plan, interval.
 
@@ -1144,7 +1148,7 @@ Do not enable public self-serve signup, coupons, Group automation, location add-
 - [ ] Inclusive 10% GST tax rate named `GST`, inclusive, display name GST
 - [ ] Default on subscription invoices
 - [ ] Invoice custom field: `Tax Invoice`
-- [ ] Inclusive tax shown on PDF; GST amount visible (historical investigation for Practice annual A$1,190; live setting does not charge GST)
+- [ ] Inclusive tax shown on PDF; GST amount visible (historical investigation; current Practice annual is A$990, under A$1,000; live setting does not charge GST)
 - [ ] Email: finalised invoices, receipts, failed payments
 - [ ] Do **not** also send River billing duplicates
 - [ ] Hosted invoice page on

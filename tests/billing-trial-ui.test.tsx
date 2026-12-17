@@ -31,7 +31,7 @@ const trialView = {
       phase: "in_trial" as const,
       endsAt: new Date("2026-11-15T00:00:00.000Z"),
       message:
-        "Your free trial includes full access until 15 November 2026. The first subscription charge of A$49 per month is scheduled for that date. That price continues for each following billing period unless you cancel from Billing before the trial ends.",
+        "Your free trial includes full access until 15 November 2026. The first subscription charge of A$39 per month is scheduled for that date. That price continues for each following billing period unless you cancel from Billing before the trial ends.",
     },
   },
   summary: null,
@@ -47,7 +47,7 @@ const trialView = {
   publicGuideRetentionLabel: null,
   scheduledPlanChange: null,
   commercialDetail: {
-    currentPriceLabel: "A$49 per month",
+    currentPriceLabel: "A$39 per month",
     annualReminder: null,
     priceChange: null,
   },
@@ -73,7 +73,7 @@ describe("catalogue trial billing copy", () => {
     expect(html).toContain("Free trial");
     expect(html).toContain("Trial ends");
     expect(html).toContain("15 November 2026");
-    expect(html).toContain("first subscription charge of A$49 per month");
+    expect(html).toContain("first subscription charge of A$39 per month");
     expect(html).not.toContain("You will not be charged");
     expect(html).not.toContain("Next renewal");
     expect(html).not.toContain("Paid through");
@@ -116,7 +116,7 @@ describe("catalogue trial billing copy", () => {
       <BillingSetupForm
         clinicName="Harbour Dental"
         planName="Essential"
-        priceLabel="A$49 per month"
+        priceLabel="A$39 per month"
         annualNote={null}
         contactHref="/contact"
         termsHref="/terms"
@@ -160,7 +160,7 @@ describe("catalogue trial billing copy", () => {
       <BillingSetupForm
         clinicName="Harbour Dental"
         planName="Essential"
-        priceLabel="A$49 per month"
+        priceLabel="A$39 per month"
         annualNote={null}
         contactHref="/contact"
         termsHref="/terms"

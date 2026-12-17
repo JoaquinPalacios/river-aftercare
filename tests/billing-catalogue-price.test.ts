@@ -25,14 +25,14 @@ import {
 
 describe("catalogue price amounts", () => {
   it("charges 10 monthly payments for 12 months of access", () => {
-    expect(ESSENTIAL_MONTHLY_CENTS).toBe(4_900);
-    expect(ESSENTIAL_YEARLY_CENTS).toBe(49_000);
-    expect(PRACTICE_MONTHLY_CENTS).toBe(11_900);
-    expect(PRACTICE_YEARLY_CENTS).toBe(119_000);
+    expect(ESSENTIAL_MONTHLY_CENTS).toBe(3_900);
+    expect(ESSENTIAL_YEARLY_CENTS).toBe(39_000);
+    expect(PRACTICE_MONTHLY_CENTS).toBe(9_900);
+    expect(PRACTICE_YEARLY_CENTS).toBe(99_000);
     expect(ESSENTIAL_YEARLY_CENTS).toBe(ESSENTIAL_MONTHLY_CENTS * 10);
     expect(PRACTICE_YEARLY_CENTS).toBe(PRACTICE_MONTHLY_CENTS * 10);
-    expect(PRACTICE_ADDITIONAL_LOCATION_MONTHLY_CENTS).toBe(5_900);
-    expect(PRACTICE_ADDITIONAL_LOCATION_YEARLY_CENTS).toBe(59_000);
+    expect(PRACTICE_ADDITIONAL_LOCATION_MONTHLY_CENTS).toBe(4_900);
+    expect(PRACTICE_ADDITIONAL_LOCATION_YEARLY_CENTS).toBe(49_000);
     expect(PRACTICE_ADDITIONAL_LOCATION_YEARLY_CENTS).toBe(
       PRACTICE_ADDITIONAL_LOCATION_MONTHLY_CENTS * 10
     );
@@ -66,6 +66,26 @@ describe("catalogue price amounts", () => {
         ESSENTIAL_MONTHLY_CENTS,
         "MONTHLY",
         conformingCataloguePrice("price_test_essential_monthly", {
+          unit_amount: 4_900,
+          unit_amount_decimal: "4900",
+        })
+      )
+    ).toBe("amount");
+    expect(
+      cataloguePriceMismatchReason(
+        ESSENTIAL_YEARLY_CENTS,
+        "YEARLY",
+        conformingCataloguePrice("price_test_essential_yearly", {
+          unit_amount: 49_000,
+          unit_amount_decimal: "49000",
+        })
+      )
+    ).toBe("amount");
+    expect(
+      cataloguePriceMismatchReason(
+        ESSENTIAL_MONTHLY_CENTS,
+        "MONTHLY",
+        conformingCataloguePrice("price_test_essential_monthly", {
           unit_amount: 5_900,
           unit_amount_decimal: "5900",
         })
@@ -78,6 +98,26 @@ describe("catalogue price amounts", () => {
         conformingCataloguePrice("price_test_essential_monthly", {
           unit_amount: 7_900,
           unit_amount_decimal: "7900",
+        })
+      )
+    ).toBe("amount");
+    expect(
+      cataloguePriceMismatchReason(
+        PRACTICE_MONTHLY_CENTS,
+        "MONTHLY",
+        conformingCataloguePrice("price_test_practice_monthly", {
+          unit_amount: 11_900,
+          unit_amount_decimal: "11900",
+        })
+      )
+    ).toBe("amount");
+    expect(
+      cataloguePriceMismatchReason(
+        PRACTICE_YEARLY_CENTS,
+        "YEARLY",
+        conformingCataloguePrice("price_test_practice_yearly", {
+          unit_amount: 119_000,
+          unit_amount_decimal: "119000",
         })
       )
     ).toBe("amount");
@@ -111,7 +151,7 @@ describe("catalogue price amounts", () => {
         conformingCataloguePrice("price_test_essential_monthly", {
           unit_amount_decimal: {
             toString() {
-              return "4900.00";
+              return "3900.00";
             },
           },
         })
@@ -132,9 +172,9 @@ describe("catalogue price amounts", () => {
     ).toBe("amount");
   });
 
-  it("expects Group base at A$399 and A$3,990 and leaves additional sites unchanged", async () => {
-    expect(catalogueBaseUnitAmountCents("GROUP", "MONTHLY")).toBe(39_900);
-    expect(catalogueBaseUnitAmountCents("GROUP", "YEARLY")).toBe(399_000);
+  it("expects Group base at A$359 and A$3,590 and additional sites at A$40 and A$400", async () => {
+    expect(catalogueBaseUnitAmountCents("GROUP", "MONTHLY")).toBe(35_900);
+    expect(catalogueBaseUnitAmountCents("GROUP", "YEARLY")).toBe(359_000);
     expect(catalogueBaseUnitAmountCents("GROUP", "YEARLY")).toBe(
       catalogueBaseUnitAmountCents("GROUP", "MONTHLY") * 10
     );
@@ -144,8 +184,11 @@ describe("catalogue price amounts", () => {
     expect(catalogueGroupSiteUnitAmountCents("YEARLY")).toBe(
       GROUP_ADDITIONAL_SITE_YEARLY_CENTS
     );
-    expect(GROUP_ADDITIONAL_SITE_MONTHLY_CENTS).toBe(5_000);
-    expect(GROUP_ADDITIONAL_SITE_YEARLY_CENTS).toBe(50_000);
+    expect(GROUP_ADDITIONAL_SITE_MONTHLY_CENTS).toBe(4_000);
+    expect(GROUP_ADDITIONAL_SITE_YEARLY_CENTS).toBe(40_000);
+    expect(GROUP_ADDITIONAL_SITE_YEARLY_CENTS).toBe(
+      GROUP_ADDITIONAL_SITE_MONTHLY_CENTS * 10
+    );
     const priceId = GROUP_BILLING_TEST_ENV.STRIPE_GROUP_MONTHLY_PRICE_ID;
     await expect(
       cataloguePriceRejection({
@@ -177,7 +220,7 @@ describe("catalogue price amounts", () => {
         retrieve: async () =>
           conformingCataloguePrice(priceId, {
             unit_amount: PRACTICE_ADDITIONAL_LOCATION_MONTHLY_CENTS,
-            unit_amount_decimal: "5900",
+            unit_amount_decimal: "4900",
             recurring: { interval: "month", interval_count: 1 },
           }),
       })
@@ -196,8 +239,8 @@ describe("catalogue price amounts", () => {
       })
     ).resolves.toBe("catalogue_price_mismatch_billing_scheme");
     // A one-tier Volume Price is still billing_scheme "tiered". Stripe leaves
-    // unit_amount null and stores A$59 on the tier. Matching the tier amount
-    // does not make that Price acceptable.
+    // unit_amount null and stores the amount on the tier. Matching the tier
+    // amount does not make that Price acceptable.
     await expect(
       cataloguePriceRejection({
         priceId,
@@ -206,11 +249,23 @@ describe("catalogue price amounts", () => {
           conformingCataloguePrice(priceId, {
             billing_scheme: "tiered",
             unit_amount: PRACTICE_ADDITIONAL_LOCATION_MONTHLY_CENTS,
-            unit_amount_decimal: "5900",
+            unit_amount_decimal: "4900",
             recurring: { interval: "month", interval_count: 1 },
           }),
       })
     ).resolves.toBe("catalogue_price_mismatch_billing_scheme");
+    await expect(
+      cataloguePriceRejection({
+        priceId,
+        env: PRACTICE_LOCATION_BILLING_TEST_ENV,
+        retrieve: async () =>
+          conformingCataloguePrice(priceId, {
+            unit_amount: 5_900,
+            unit_amount_decimal: "5900",
+            recurring: { interval: "month", interval_count: 1 },
+          }),
+      })
+    ).resolves.toBe("catalogue_price_mismatch_amount");
     await expect(
       cataloguePriceRejection({
         priceId,
