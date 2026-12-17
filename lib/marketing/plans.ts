@@ -59,8 +59,8 @@ export const PLAN_PRICES = {
      * Do not format these amounts into public UI, metadata, or JSON-LD.
      */
     additionalLocation: {
-      monthlyAudInclGst: 59,
-      annualAudInclGst: annualAudFromMonthly(59),
+      monthlyAudInclGst: 49,
+      annualAudInclGst: annualAudFromMonthly(49),
     },
   },
 } as const;

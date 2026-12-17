@@ -161,7 +161,11 @@ test.describe("marketing conversion routes", () => {
     await expect(page.getByText("All prices include GST.")).toHaveCount(0);
     await expect(page.getByText("GST included")).toHaveCount(0);
     await expect(page.getByText("Second location:")).toHaveCount(0);
+    await expect(page.getByText("A$49", { exact: true })).toHaveCount(0);
     await expect(page.getByText("A$59", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("A$40", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("A$359", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("A$3,590", { exact: true })).toHaveCount(0);
     await expect(page.getByText("A$129", { exact: true })).toHaveCount(0);
     await expect(page.getByText("A$590/year — 2 months free")).toHaveCount(0);
     await expect(page.getByText("A$1,290/year — 2 months free")).toHaveCount(0);

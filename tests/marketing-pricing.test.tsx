@@ -185,12 +185,17 @@ describe("marketing pricing page", () => {
     expect(html).not.toContain("Second location:");
     expect(html).not.toContain("Third and subsequent");
     expect(html).not.toContain("Additional location");
+    expect(html).not.toContain("A$49");
     expect(html).not.toContain("A$59");
     expect(html).not.toContain("A$129");
+    expect(html).not.toContain("A$490");
     expect(html).not.toContain("A$590");
     expect(html).not.toContain("A$1,290");
     expect(html).not.toContain("A$79");
     expect(html).not.toContain("A$790");
+    expect(html).not.toContain("A$40");
+    expect(html).not.toContain("A$359");
+    expect(html).not.toContain("A$3,590");
     expect(html).not.toContain("A$399");
     expect(html).not.toContain("A$3,990");
     expect(html).not.toContain("A$449");
@@ -367,6 +372,8 @@ describe("marketing pricing page", () => {
       "Multi-location practice? Talk to us about your setup."
     );
     expect(practiceBlock).not.toContain("Need a larger guide library");
+    expect(practiceBlock).not.toContain("A$49");
+    expect(practiceBlock).not.toContain("A$490");
     expect(practiceBlock).not.toContain("A$59");
     expect(practiceBlock).not.toContain("A$590");
     expect(groupBlock).toContain("Custom pricing");
@@ -619,8 +626,8 @@ describe("canonical plan prices", () => {
     expect(PLAN_PRICES.practice.includedLocations).toBe(1);
     expect(PLAN_PRICES.practice.customGuides).toBe(30);
     expect(PLAN_PRICES.practice.clinicTeamMembers).toBe(5);
-    expect(PLAN_PRICES.practice.additionalLocation.monthlyAudInclGst).toBe(59);
-    expect(PLAN_PRICES.practice.additionalLocation.annualAudInclGst).toBe(590);
+    expect(PLAN_PRICES.practice.additionalLocation.monthlyAudInclGst).toBe(49);
+    expect(PLAN_PRICES.practice.additionalLocation.annualAudInclGst).toBe(490);
     expect(PLAN_PRICES.practice.additionalLocation.annualAudInclGst).toBe(
       PLAN_PRICES.practice.additionalLocation.monthlyAudInclGst * 10
     );

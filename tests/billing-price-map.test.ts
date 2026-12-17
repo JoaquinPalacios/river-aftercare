@@ -10,6 +10,7 @@ import {
   planFromStripePriceId,
   recognizedBasePriceIds,
   stripeGroupBasePriceId,
+  stripeGroupSiteAddonPriceId,
   stripePriceIdForPlan,
 } from "@/lib/billing/price-map";
 import {
@@ -169,6 +170,28 @@ describe("Stripe Price catalogue mapping", () => {
     expect(() =>
       planFromStripePriceId("price_legacy_group_monthly", env)
     ).toThrow(UnknownStripePriceError);
+  });
+
+  it("recognises a retired Group Additional Site Price without using it for Checkout", () => {
+    const env = {
+      ...GROUP_BILLING_TEST_ENV,
+      STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS:
+        "price_legacy_group_site_monthly",
+    };
+    expect(stripeGroupSiteAddonPriceId("MONTHLY", env)).toBe(
+      "price_test_group_site_monthly"
+    );
+    expect(
+      classifyConfiguredStripePrice("price_legacy_group_site_monthly", env)
+    ).toEqual({
+      role: "GROUP_SITE_ADDON",
+      interval: "MONTHLY",
+      priceId: "price_legacy_group_site_monthly",
+    });
+    expect(cataloguePriceIdsForSubscription("GROUP", "MONTHLY", env)).toEqual({
+      catalogueBasePriceId: "price_test_group_monthly",
+      catalogueAddonPriceId: "price_test_group_site_monthly",
+    });
   });
 
   it("rejects a legacy additional-location Price id that repeats the current Price id", () => {

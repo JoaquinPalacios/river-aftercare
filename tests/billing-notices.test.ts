@@ -200,6 +200,7 @@ describe("billing notice decisions", () => {
       "expected renewal amount"
     );
     expect(result.emails[0]?.text ?? "").not.toContain("A$990");
+    expect(result.emails[0]?.text ?? "").not.toContain("A$490");
     expect(result.emails[0]?.text ?? "").not.toContain("A$590");
   });
 
@@ -603,6 +604,7 @@ describe("billing notice decisions", () => {
     });
 
     expect(result.page.currentPriceLabel).toBeNull();
+    expect(result.overview?.body ?? "").not.toContain("A$3,590");
     expect(result.overview?.body ?? "").not.toContain("A$3,990");
     expect(result.overview?.body ?? "").not.toContain("A$4,490");
     expect(result.emails[0]?.text ?? "").not.toContain(
@@ -623,8 +625,8 @@ describe("billing notice decisions", () => {
     });
 
     expect(result.overview?.title).toContain("Group");
-    expect(result.overview?.body).toContain("A$3,990");
-    expect(GROUP_BASE_YEARLY_CENTS).toBe(399_000);
+    expect(result.overview?.body).toContain("A$3,590");
+    expect(GROUP_BASE_YEARLY_CENTS).toBe(359_000);
     expect(result.emails).toHaveLength(1);
   });
 });

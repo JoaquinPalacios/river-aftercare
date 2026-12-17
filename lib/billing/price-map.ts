@@ -5,7 +5,9 @@ import {
   STRIPE_ESSENTIAL_MONTHLY_PRICE_ID_ENV,
   STRIPE_ESSENTIAL_YEARLY_LEGACY_PRICE_IDS_ENV,
   STRIPE_ESSENTIAL_YEARLY_PRICE_ID_ENV,
+  STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS_ENV,
   STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_PRICE_ID_ENV,
+  STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS_ENV,
   STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_PRICE_ID_ENV,
   STRIPE_GROUP_MONTHLY_LEGACY_PRICE_IDS_ENV,
   STRIPE_GROUP_MONTHLY_PRICE_ID_ENV,
@@ -57,7 +59,7 @@ type CatalogueSlot =
       role: "GROUP_SITE_ADDON";
       interval: BillingIntervalCode;
       envKey: string;
-      generation: "current";
+      generation: "current" | "legacy";
     };
 
 export const STRIPE_CATALOG_SLOTS: readonly StripeCatalogSlot[] = [
@@ -187,6 +189,20 @@ const LEGACY_GROUP_BASE_PRICE_ENV = [
   {
     interval: "YEARLY",
     envKey: STRIPE_GROUP_YEARLY_LEGACY_PRICE_IDS_ENV,
+  },
+] as const satisfies ReadonlyArray<{
+  interval: BillingIntervalCode;
+  envKey: string;
+}>;
+
+const LEGACY_GROUP_SITE_PRICE_ENV = [
+  {
+    interval: "MONTHLY",
+    envKey: STRIPE_GROUP_ADDITIONAL_SITE_MONTHLY_LEGACY_PRICE_IDS_ENV,
+  },
+  {
+    interval: "YEARLY",
+    envKey: STRIPE_GROUP_ADDITIONAL_SITE_YEARLY_LEGACY_PRICE_IDS_ENV,
   },
 ] as const satisfies ReadonlyArray<{
   interval: BillingIntervalCode;
@@ -376,6 +392,28 @@ export function inspectStripeCatalogue(
       slots.push({
         role: "BASE_PLAN",
         plan: "GROUP",
+        interval: slot.interval,
+        envKey: slot.envKey,
+        generation: "legacy",
+        priceId,
+      });
+    }
+  }
+
+  for (const slot of LEGACY_GROUP_SITE_PRICE_ENV) {
+    const legacy = readLegacyPriceIds(env, slot.envKey);
+    if (legacy.invalid) {
+      legacyInvalid = true;
+      continue;
+    }
+    for (const priceId of legacy.ids) {
+      if (seen.has(priceId)) {
+        duplicate = true;
+      } else {
+        seen.add(priceId);
+      }
+      slots.push({
+        role: "GROUP_SITE_ADDON",
         interval: slot.interval,
         envKey: slot.envKey,
         generation: "legacy",
