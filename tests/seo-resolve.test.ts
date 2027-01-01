@@ -187,19 +187,16 @@ describe("marketing SEO resolution", () => {
       origin: "https://example.test",
     });
     expect(dental.absoluteTitle).toBe(true);
-    expect(dental.title).toBe(
-      "Dental Aftercare & Postoperative Instructions | River Aftercare"
-    );
+    expect(dental.title).toBe("Dental Aftercare Software | River Aftercare");
     expect(dental.title).not.toContain("River Aftercare — River Aftercare");
     expect(brandCountInTitle(dental.title, "River Aftercare")).toBe(1);
 
     const metadata = marketingSeoToMetadata(dental);
     expect(metadata.title).toEqual({
-      absolute:
-        "Dental Aftercare & Postoperative Instructions | River Aftercare",
+      absolute: "Dental Aftercare Software | River Aftercare",
     });
     expect(metadata.description).toBe(
-      "Digital dental aftercare software for practices. Create and share branded postoperative instructions, recovery guidance and patient home-care information."
+      "Digital dental aftercare software for Australian practices. Create and share branded post-operative instructions patients can revisit by link or QR code."
     );
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates?.canonical).toBe("https://example.test/dental");

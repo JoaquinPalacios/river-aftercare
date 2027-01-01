@@ -80,7 +80,7 @@ describe("clinic vertical landing pages", () => {
     expect(cosmetic.match(/<h1\b/g)).toHaveLength(1);
 
     expect(dental).toContain(
-      "Make post-treatment instructions part of your dental experience."
+      "Digital post-operative instructions for dental practices."
     );
     expect(physio).toContain(
       "Keep recovery guidance clear between appointments."

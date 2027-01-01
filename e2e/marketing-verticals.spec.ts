@@ -15,10 +15,10 @@ import {
 const VERTICALS = [
   {
     path: "/dental",
-    h1: "Make post-treatment instructions part of your dental experience.",
-    title: "Dental Aftercare & Postoperative Instructions | River Aftercare",
+    h1: "Digital post-operative instructions for dental practices.",
+    title: "Dental Aftercare Software | River Aftercare",
     description:
-      "Digital dental aftercare software for practices. Create and share branded postoperative instructions, recovery guidance and patient home-care information.",
+      "Digital dental aftercare software for Australian practices. Create and share branded post-operative instructions patients can revisit by link or QR code.",
     ogTitle: "Dental Aftercare & Postoperative Instructions | River Aftercare",
     unique: "leave the chair",
     absent: ["Riverside Physio", "exercise-adherence tracker"],
@@ -71,10 +71,10 @@ const VERTICALS = [
   },
   {
     path: "/oral-surgery",
-    h1: "Postoperative instructions patients can reopen after they leave.",
+    h1: "Digital post-operative instructions for oral surgery practices.",
     title: "Oral Surgery Aftercare Software | River Aftercare",
     description:
-      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+      "Digital aftercare software for oral and maxillofacial surgery practices. Share clinic-branded post-operative instructions by link or QR code.",
     ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
@@ -167,7 +167,9 @@ test.describe("clinic vertical acquisition pages", () => {
       ).toHaveAttribute("href", "/pricing");
       await expect(
         page.getByRole("link", { name: "Request a demo" })
-      ).toHaveCount(0);
+      ).toHaveCount(
+        vertical.path === "/dental" || vertical.path === "/oral-surgery" ? 2 : 0
+      );
       await expect(
         page.getByRole("link", { name: "Pricing" }).first()
       ).toHaveAttribute("href", "/pricing");
@@ -618,9 +620,9 @@ test.describe("clinic vertical acquisition pages", () => {
     await page.goto(marketingUrl("/dental"), { waitUntil: "load" });
 
     const cta = page.locator('[aria-labelledby="dental-cta"]');
-    await expect(cta.getByRole("link", { name: "Request a demo" })).toHaveCount(
-      0
-    );
+    await expect(
+      cta.getByRole("link", { name: "Request a demo" })
+    ).toHaveAttribute("href", "/contact");
     await expect(cta.getByRole("link", { name: "View plans" })).toHaveAttribute(
       "href",
       "/pricing"

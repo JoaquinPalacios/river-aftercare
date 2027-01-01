@@ -9,7 +9,6 @@ import { MarketingAssistedClose } from "@/app/(marketing)/components/marketing-a
 import { MarketingFaq } from "@/app/(marketing)/components/marketing-faq";
 import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-primary-anchor";
 import { marketingPrimaryClassName } from "@/app/(marketing)/components/marketing-primary-class";
-import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
 import { SpecialtyAcquisitionLink } from "@/app/(marketing)/components/specialty-acquisition-link";
 import {
@@ -22,7 +21,10 @@ import {
   VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
-import { demoViewAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
+import {
+  demoViewAnalytics,
+  knownCommercialLinkAnalytics,
+} from "@/lib/telemetry/google-tag-manager/attributes";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import type {
@@ -42,6 +44,18 @@ function ContextLinkSentence({ link }: { link: VerticalContextLink }) {
       </Link>
       {link.after}
     </p>
+  );
+}
+
+function RequestDemoLink({ location }: { location: "hero" | "close" }) {
+  return (
+    <Link
+      className={`${styles.legalInlineLink} ${styles.verticalDemoLink}`}
+      href="/contact"
+      {...knownCommercialLinkAnalytics("/contact", "Request a demo", location)}
+    >
+      Request a demo
+    </Link>
   );
 }
 
@@ -113,6 +127,8 @@ export function MarketingVerticalLanding({
   releaseView?: SpecialtyReleaseView;
 }) {
   const id = content.themeId;
+  const isDentalOrOralSurgery =
+    content.path === "/dental" || content.path === "/oral-surgery";
   const example = content.extras.find((extra) => extra.kind === "example");
   const anchorSecondary =
     content.hero.secondaryCta.kind === "anchor"
@@ -167,10 +183,21 @@ export function MarketingVerticalLanding({
           secondary={currentSecondary}
           extra={
             registration.enabled
-              ? undefined
+              ? isDentalOrOralSurgery && <RequestDemoLink location="hero" />
               : promotedDemo
                 ? undefined
                 : exampleAction
+          }
+          note={
+            isDentalOrOralSurgery && (
+              <p className={styles.verticalHeroPricing}>
+                <Link className={styles.legalInlineLink} href="/pricing">
+                  Plans from A$39/month
+                </Link>
+                . Essential and Practice include a 14-day free trial for
+                eligible new clinics. A valid payment method is required.
+              </p>
+            )
           }
         />
 
@@ -276,6 +303,12 @@ export function MarketingVerticalLanding({
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
+                    ) : null}
+                    {isDentalOrOralSurgery &&
+                    content.guidance.procedureParagraph ? (
+                      <p className={styles.copy}>
+                        {content.guidance.procedureParagraph}
+                      </p>
                     ) : null}
                   </MarketingRevealItem>
                 </div>
@@ -557,6 +590,11 @@ export function MarketingVerticalLanding({
                     }}
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
                     commercialAction={acquisitionLink("close") ?? undefined}
+                    commercialExtra={
+                      isDentalOrOralSurgery && (
+                        <RequestDemoLink location="close" />
+                      )
+                    }
                     productAlternate={
                       registration.enabled && promotedDemo && anchorSecondary
                         ? {

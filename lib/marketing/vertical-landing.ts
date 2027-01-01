@@ -160,6 +160,7 @@ export interface VerticalLandingContent {
     h2: string;
     body: string;
     items?: readonly string[];
+    procedureParagraph?: string;
     note?: string;
     boundary?: string;
     status?: VerticalGuidanceStatus;
@@ -195,7 +196,7 @@ export const DENTAL_LANDING: VerticalLandingContent = {
   },
   hero: {
     eyebrow: `${PRODUCT_NAME} for dental practices`,
-    h1: "Make post-treatment instructions part of your dental experience.",
+    h1: "Digital post-operative instructions for dental practices.",
     body: "Create and share practice-branded postoperative and post-treatment instructions that patients can revisit after dental care — by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: { kind: "demo", label: "View the dental demo" },
@@ -265,6 +266,8 @@ export const DENTAL_LANDING: VerticalLandingContent = {
     eyebrow: "Clinic-approved guidance",
     h2: "Start with an available guide, or bring your own clinic-approved aftercare.",
     body: `${PUBLIC_PLAN_ALLOWANCE_SUMMARY} Your practice approves the clinical guidance it publishes.`,
+    procedureParagraph:
+      "Create and share practice-approved post-operative instructions for dental extractions and other treatments your practice provides. Your clinicians remain in control of the guidance published for patients.",
     status: {
       label: "Current dental demo",
       value: "Tooth Extraction",

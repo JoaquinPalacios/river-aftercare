@@ -5146,6 +5146,20 @@ html:not([data-theme-mode]) .navThemeToggleToLight {
   margin-bottom: 1.15rem;
 }
 
+.verticalHeroPricing {
+  max-width: 36rem;
+  margin: 0.65rem 0 0;
+  color: var(--mk-muted);
+  font-size: 0.9375rem;
+}
+
+.verticalDemoLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 2.75rem;
+}
+
 .verticalHeroPanelSlot {
   min-width: 0;
   height: auto;

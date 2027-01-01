@@ -34,7 +34,7 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   },
   hero: {
     eyebrow: `${PRODUCT_NAME} for oral surgery practices`,
-    h1: "Postoperative instructions patients can reopen after they leave.",
+    h1: "Digital post-operative instructions for oral surgery practices.",
     body: "Share clinic-branded postoperative instructions that patients can reopen after they leave, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {
@@ -116,6 +116,8 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
       "what the practice wants patients to avoid while recovering",
       "practice contact and escalation details",
     ],
+    procedureParagraph:
+      "Publish your practice's approved post-operative instructions for surgical extractions and other oral surgery procedures, using guidance written and approved by your clinicians.",
     boundary: `${PRODUCT_NAME} publishes the instructions your practice writes or approves. It does not decide clinical care, and it is not a substitute for urgent contact with the practice or emergency services.`,
     note: practitionerAuthoredNote(ORAL_SURGERY_TEMPLATE_DISCLOSURE),
   },
