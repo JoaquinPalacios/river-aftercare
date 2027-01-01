@@ -85,43 +85,43 @@ describe("dental and oral surgery marketing", () => {
     ).toEqual([
       ["View plans", "/pricing"],
       page.secondary,
-      ["Request a demo", "/contact"],
     ]);
     expect(
       linksIn(close).map((a) => [a.textContent, a.getAttribute("href")])
-    ).toEqual([
-      ["View plans", "/pricing"],
-      ["Request a demo", "/contact"],
-    ]);
+    ).toEqual([["View plans", "/pricing"]]);
 
     for (const [section, location] of [
       [heroActions, "hero"],
       [close, "close"],
     ] as const) {
-      const demo = linksIn(section).find(
-        (a) => a.textContent === "Request a demo"
-      )!;
-      expect(demo.getAttribute("data-river-analytics-event")).toBe(
-        "demo_cta_click"
+      const plans = linksIn(section)[0];
+      expect(plans.getAttribute("data-river-analytics-event")).toBe(
+        "pricing_cta_click"
       );
-      expect(demo.getAttribute("data-river-analytics-cta-type")).toBe(
-        "demo_request"
+      expect(plans.getAttribute("data-river-analytics-cta-type")).toBe(
+        "view_plans"
       );
-      expect(demo.getAttribute("data-river-analytics-cta-location")).toBe(
+      expect(plans.getAttribute("data-river-analytics-cta-location")).toBe(
         location
       );
+    }
+    if (page.path === "/dental") {
+      const demo = linksIn(heroActions)[1];
+      expect(demo.getAttribute("data-river-analytics-event")).toBe(
+        "demo_view_click"
+      );
+      expect(demo.getAttribute("data-river-analytics-cta-type")).toBe("view_demo");
+      expect(demo.getAttribute("data-river-analytics-cta-location")).toBe("hero");
     }
 
     const pricing = heroActions.nextElementSibling!;
     expect(pricing.tagName).toBe("P");
     expect(pricing.textContent).toBe(PRICING_LINE);
-    const [pricingLink] = linksIn(pricing);
-    expect(pricingLink?.textContent).toBe(PRICING_LABEL);
-    expect(pricingLink?.getAttribute("href")).toBe("/pricing");
+    expect(pricing.querySelector("a, button, [role], [tabindex]")).toBeNull();
     expect(
-      pricingLink
-        ?.getAttributeNames()
-        .filter((name) => name.startsWith("data-river-analytics-"))
+      pricing.getAttributeNames().filter((name) =>
+        name.startsWith("data-river-analytics-")
+      )
     ).toEqual([]);
     expect(close.textContent).not.toContain(PRICING_LABEL);
   });

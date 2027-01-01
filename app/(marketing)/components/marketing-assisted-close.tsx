@@ -19,7 +19,6 @@ export function MarketingAssistedClose({
   secondary,
   commercial,
   commercialAction,
-  commercialExtra,
   productAlternate,
 }: {
   primaryLabel: string;
@@ -27,7 +26,6 @@ export function MarketingAssistedClose({
   secondary?: { href: string; label: string };
   commercial?: { href: string; label: string };
   commercialAction?: ReactNode;
-  commercialExtra?: ReactNode;
   productAlternate?: { href: string; label: string; external?: boolean };
 }) {
   const registration = marketingRegistrationOffer();
@@ -55,11 +53,7 @@ export function MarketingAssistedClose({
     ) : null;
     return (
       <div
-        className={
-          alternate || commercialExtra
-            ? styles.verticalCtaActions
-            : styles.closingCtaAction
-        }
+        className={alternate ? styles.verticalCtaActions : styles.closingCtaAction}
       >
         {commercialAction ?? (
           <MarketingPrimaryLink
@@ -74,7 +68,6 @@ export function MarketingAssistedClose({
           </MarketingPrimaryLink>
         )}
         {alternate}
-        {commercialExtra}
       </div>
     );
   }

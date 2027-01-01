@@ -3676,7 +3676,8 @@ html:not([data-theme-mode]) .navThemeToggleToLight {
   background: color-mix(in srgb, var(--mk-ink) 3.5%, var(--mk-card));
 }
 
-.planLocationsNote {
+.planLocationsNote,
+.verticalHeroPricing {
   margin: 0;
   color: var(--mk-muted);
   font-size: 0.92rem;
@@ -5152,17 +5153,8 @@ html:not([data-theme-mode]) .navThemeToggleToLight {
 
 .verticalHeroPricing {
   max-width: 36rem;
-  margin: 0.65rem 0 0;
-  color: var(--mk-muted);
-  font-size: 0.9375rem;
-}
-
-.verticalDemoLink {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  min-height: 2.75rem;
-  color: light-dark(var(--river-deep), var(--mk-brand));
+  margin-top: var(--mk-body-gap);
+  text-wrap: pretty;
 }
 
 .verticalHeroPanelSlot {

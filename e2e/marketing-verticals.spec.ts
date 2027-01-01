@@ -167,9 +167,7 @@ test.describe("clinic vertical acquisition pages", () => {
       ).toHaveAttribute("href", "/pricing");
       await expect(
         page.getByRole("link", { name: "Request a demo" })
-      ).toHaveCount(
-        vertical.path === "/dental" || vertical.path === "/oral-surgery" ? 2 : 0
-      );
+      ).toHaveCount(0);
       await expect(
         page.getByRole("link", { name: "Pricing" }).first()
       ).toHaveAttribute("href", "/pricing");
@@ -622,7 +620,7 @@ test.describe("clinic vertical acquisition pages", () => {
     const cta = page.locator('[aria-labelledby="dental-cta"]');
     await expect(
       cta.getByRole("link", { name: "Request a demo" })
-    ).toHaveAttribute("href", "/contact");
+    ).toHaveCount(0);
     await expect(cta.getByRole("link", { name: "View plans" })).toHaveAttribute(
       "href",
       "/pricing"

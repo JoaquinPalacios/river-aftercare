@@ -401,7 +401,7 @@ describe("oral surgery commercial release candidate", () => {
     expect(enabled).toContain("See how it works");
     expect(enabled).toContain('data-originating-specialty="oral-surgery"');
     expect(enabled).toContain('href="/pricing"');
-    expect(enabled.match(/>Request a demo<\/a>/g)).toHaveLength(2);
+    expect(enabled).not.toContain("Request a demo");
     expect(enabled).toContain(ORAL_SURGERY_LANDING.hero.h1);
     expect(enabled).toContain("How patients receive oral surgery instructions");
     expect(enabled).toContain("Clinic approved");

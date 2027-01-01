@@ -293,7 +293,7 @@ describe("self-service registration CTAs", () => {
 
     const dentalMain = between(dental, "<main", 'data-mk-chapter="closing"');
     expect(dentalMain).toContain(VIEW_PLANS_LABEL);
-    expect(dentalMain.match(/>Request a demo<\/a>/g)).toHaveLength(1);
+    expect(dentalMain).not.toContain("Request a demo");
     expect(dentalMain).toContain("View the dental demo");
     expect(dentalMain).not.toContain("/register");
     const dentalClose = between(dental, 'data-mk-chapter="closing"', "<footer");
@@ -302,7 +302,7 @@ describe("self-service registration CTAs", () => {
     expect(dentalClose).toContain(
       "Choose a plan and publish the instructions your practice approves."
     );
-    expect(dentalClose.match(/>Request a demo<\/a>/g)).toHaveLength(1);
+    expect(dentalClose).not.toContain("Request a demo");
     expect(dentalClose).not.toContain("View pricing");
     expect(dentalClose).not.toContain("/register");
 

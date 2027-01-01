@@ -21,10 +21,7 @@ import {
   VIEW_PLANS_LABEL,
 } from "@/lib/marketing/registration-cta";
 import { marketingRegistrationOffer } from "@/lib/marketing/registration-offer";
-import {
-  demoViewAnalytics,
-  knownCommercialLinkAnalytics,
-} from "@/lib/telemetry/google-tag-manager/attributes";
+import { demoViewAnalytics } from "@/lib/telemetry/google-tag-manager/attributes";
 import { editorialRevealDelay } from "@/lib/marketing/reveal-timing";
 import type { SpecialtyReleaseView } from "@/lib/marketing/specialty-directory";
 import type {
@@ -44,18 +41,6 @@ function ContextLinkSentence({ link }: { link: VerticalContextLink }) {
       </Link>
       {link.after}
     </p>
-  );
-}
-
-function RequestDemoLink({ location }: { location: "hero" | "close" }) {
-  return (
-    <Link
-      className={`${styles.legalInlineLink} ${styles.verticalDemoLink}`}
-      href="/contact"
-      {...knownCommercialLinkAnalytics("/contact", "Request a demo", location)}
-    >
-      Request a demo
-    </Link>
   );
 }
 
@@ -191,23 +176,13 @@ export function MarketingVerticalLanding({
           }
           primary={acquisitionLink() ?? undefined}
           secondary={currentSecondary}
-          extra={
-            registration.enabled
-              ? isPublicDentalOrOralSurgery && (
-                  <RequestDemoLink location="hero" />
-                )
-              : promotedDemo
-                ? undefined
-                : exampleAction
-          }
+          extra={registration.enabled || promotedDemo ? undefined : exampleAction}
           note={
             isPublicDentalOrOralSurgery && (
               <p className={styles.verticalHeroPricing}>
-                <Link className={styles.legalInlineLink} href="/pricing">
-                  Plans from A$39/month
-                </Link>
-                . Essential and Practice include a 14-day free trial for
-                eligible new clinics. A valid payment method is required.
+                Plans from A$39/month. Essential and Practice include a 14-day
+                free trial for eligible new clinics. A valid payment method is
+                required.
               </p>
             )
           }
@@ -602,11 +577,6 @@ export function MarketingVerticalLanding({
                     }}
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
                     commercialAction={acquisitionLink("close") ?? undefined}
-                    commercialExtra={
-                      isPublicDentalOrOralSurgery && (
-                        <RequestDemoLink location="close" />
-                      )
-                    }
                     productAlternate={
                       registration.enabled && promotedDemo && anchorSecondary
                         ? {
