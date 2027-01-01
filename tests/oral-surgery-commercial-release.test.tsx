@@ -348,14 +348,14 @@ describe("oral surgery commercial release candidate", () => {
 
   it("keeps the oral surgery page on practitioner-authored publishing", () => {
     expect(ORAL_SURGERY_LANDING.hero.h1).toBe(
-      "Postoperative instructions patients can reopen after they leave."
+      "Digital post-operative instructions for oral surgery practices."
     );
     expect(DEFAULT_MARKETING_PAGE_SEO["/oral-surgery"]).toMatchObject({
       seoTitle: "Oral Surgery Aftercare Software | River Aftercare",
       metaDescription:
-        "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+        "Digital aftercare software for oral and maxillofacial surgery practices. Share clinic-branded post-operative instructions by link or QR code.",
       ogImagePath: "/marketing/og/oral-surgery.png",
-      lastModified: "2026-12-06",
+      lastModified: "2026-12-31",
     });
     const copy = JSON.stringify(ORAL_SURGERY_LANDING);
     expect(copy).toContain(ORAL_SURGERY_POSITIONING);
@@ -401,7 +401,7 @@ describe("oral surgery commercial release candidate", () => {
     expect(enabled).toContain("See how it works");
     expect(enabled).toContain('data-originating-specialty="oral-surgery"');
     expect(enabled).toContain('href="/pricing"');
-    expect(enabled).not.toContain("Request a demo");
+    expect(enabled.match(/>Request a demo<\/a>/g)).toHaveLength(2);
     expect(enabled).toContain(ORAL_SURGERY_LANDING.hero.h1);
     expect(enabled).toContain("How patients receive oral surgery instructions");
     expect(enabled).toContain("Clinic approved");

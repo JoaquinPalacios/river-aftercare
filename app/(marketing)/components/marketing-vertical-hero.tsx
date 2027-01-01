@@ -19,6 +19,7 @@ import styles from "../marketing.module.css";
 
 export function MarketingVerticalHero({
   content,
+  heading = content.hero.h1,
   primaryHref = "/contact",
   primaryLabel,
   primary,
@@ -27,6 +28,7 @@ export function MarketingVerticalHero({
   note,
 }: {
   content: VerticalLandingContent;
+  heading?: string;
   primaryHref?: string;
   primaryLabel?: string;
   primary?: ReactNode;
@@ -50,7 +52,7 @@ export function MarketingVerticalHero({
             </MarketingRevealItem>
             <MarketingRevealItem delay={editorialRevealDelay(1)}>
               <h1 id={titleId} className={styles.verticalHeroTitle}>
-                {content.hero.h1}
+                {heading}
               </h1>
             </MarketingRevealItem>
             <MarketingRevealItem delay={editorialRevealDelay(2)}>

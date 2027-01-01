@@ -198,6 +198,10 @@
   color: var(--vertical-accent-text);
 }
 
+.oralSurgeryLanding .verticalSurfaceSoft .eyebrow {
+  color: light-dark(var(--river-blue), var(--vertical-accent-text));
+}
+
 .page[data-vertical] .top {
   border-bottom-color: color-mix(
     in srgb,
@@ -5144,6 +5148,21 @@ html:not([data-theme-mode]) .navThemeToggleToLight {
   max-width: 36rem;
   margin-top: var(--mk-heading-intro-gap);
   margin-bottom: 1.15rem;
+}
+
+.verticalHeroPricing {
+  max-width: 36rem;
+  margin: 0.65rem 0 0;
+  color: var(--mk-muted);
+  font-size: 0.9375rem;
+}
+
+.verticalDemoLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 2.75rem;
+  color: light-dark(var(--river-deep), var(--mk-brand));
 }
 
 .verticalHeroPanelSlot {

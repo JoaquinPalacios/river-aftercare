@@ -118,16 +118,16 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
     lastModified: "2026-11-25",
   },
   "/dental": {
-    seoTitle: "Dental Aftercare & Postoperative Instructions | River Aftercare",
+    seoTitle: "Dental Aftercare Software | River Aftercare",
     metaDescription:
-      "Digital dental aftercare software for practices. Create and share branded postoperative instructions, recovery guidance and patient home-care information.",
+      "Digital dental aftercare software for Australian practices. Create and share branded post-operative instructions patients can revisit by link or QR code.",
     ogTitle: "Dental Aftercare & Postoperative Instructions | River Aftercare",
     ogDescription:
       "Digital dental aftercare software for practices. Create and share branded postoperative instructions, recovery guidance and patient home-care information.",
     ogImagePath: null,
     index: true,
     follow: true,
-    lastModified: "2026-12-06",
+    lastModified: "2026-12-31",
   },
   "/physiotherapy": {
     seoTitle: "Physiotherapy Aftercare & Home Exercise Plans | River Aftercare",
@@ -168,14 +168,14 @@ export const DEFAULT_MARKETING_PAGE_SEO: Record<
   "/oral-surgery": {
     seoTitle: "Oral Surgery Aftercare Software | River Aftercare",
     metaDescription:
-      "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+      "Digital aftercare software for oral and maxillofacial surgery practices. Share clinic-branded post-operative instructions by link or QR code.",
     ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
     ogDescription:
       "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
     ogImagePath: "/marketing/og/oral-surgery.png",
     index: true,
     follow: true,
-    lastModified: "2026-12-06",
+    lastModified: "2026-12-31",
   },
   "/podiatry": {
     seoTitle: "Podiatry Patient Aftercare Software | River Aftercare",

@@ -57,7 +57,7 @@ describe("specialty marketing release gate", () => {
       new Set(NEW_LANDINGS.map((path) => VERTICAL_LANDINGS[path].hero.h1)).size
     ).toBe(4);
     expect(VERTICAL_LANDINGS["/oral-surgery"].hero.h1).toBe(
-      "Postoperative instructions patients can reopen after they leave."
+      "Digital post-operative instructions for oral surgery practices."
     );
   });
 

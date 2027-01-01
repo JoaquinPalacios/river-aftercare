@@ -201,7 +201,7 @@ describe("marketing JSON-LD", () => {
     expect(dentalPage?.["@type"]).toBe("WebPage");
     expect(dentalPage?.url).toBe("https://example.test/dental");
     expect(dentalPage?.name).toBe(
-      "Dental Aftercare & Postoperative Instructions | River Aftercare"
+      "Dental Aftercare Software | River Aftercare"
     );
     expect(dentalPage?.inLanguage).toBe("en");
     expect(dentalPage?.isPartOf).toEqual({

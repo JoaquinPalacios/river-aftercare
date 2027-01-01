@@ -28,6 +28,7 @@ import { buildMarketingSitemap } from "@/lib/seo/sitemap";
 import { MARKETING_SEO_PATHS } from "@/lib/seo/types";
 
 const CONTENT_DATE = "2026-12-06";
+const DENTAL_AND_ORAL_SURGERY_DATE = "2026-12-31";
 
 const REVISED_PATHS = [
   "/about",
@@ -131,7 +132,7 @@ describe("specialty commercial context links", () => {
 
   it("keeps practitioner-authored disclosures, plan limits and distinct headings", () => {
     expect(ORAL_SURGERY_LANDING.hero.h1).toBe(
-      "Postoperative instructions patients can reopen after they leave."
+      "Digital post-operative instructions for oral surgery practices."
     );
     expect(PODIATRY_LANDING.hero.h1).toBe(
       "Home-care guidance that stays available between appointments."
@@ -200,16 +201,16 @@ describe("specialty commercial context links", () => {
     );
   });
 
-  it("updates sitemap dates for revised pages and leaves SEO fields unchanged", () => {
+  it("keeps sitemap dates and SEO fields for revised pages", () => {
     expect(DEFAULT_MARKETING_PAGE_SEO["/oral-surgery"]).toMatchObject({
       seoTitle: "Oral Surgery Aftercare Software | River Aftercare",
       metaDescription:
-        "Digital aftercare for oral surgery practices. Share clinic-branded postoperative instructions patients can reopen by link or QR code, without an app or login.",
+        "Digital aftercare software for oral and maxillofacial surgery practices. Share clinic-branded post-operative instructions by link or QR code.",
       ogTitle: "Oral Surgery Aftercare Software | River Aftercare",
       ogImagePath: "/marketing/og/oral-surgery.png",
       index: true,
       follow: true,
-      lastModified: CONTENT_DATE,
+      lastModified: DENTAL_AND_ORAL_SURGERY_DATE,
     });
     expect(DEFAULT_MARKETING_PAGE_SEO["/about"]).toMatchObject({
       seoTitle: "About River Aftercare | Digital Patient Aftercare",
@@ -227,7 +228,11 @@ describe("specialty commercial context links", () => {
     expect(DEFAULT_MARKETING_PAGE_SEO["/"].lastModified).toBe("2026-11-25");
 
     for (const path of REVISED_PATHS) {
-      expect(DEFAULT_MARKETING_PAGE_SEO[path].lastModified).toBe(CONTENT_DATE);
+      const expectedDate =
+        path === "/dental" || path === "/oral-surgery"
+          ? DENTAL_AND_ORAL_SURGERY_DATE
+          : CONTENT_DATE;
+      expect(DEFAULT_MARKETING_PAGE_SEO[path].lastModified).toBe(expectedDate);
       expect(DEFAULT_MARKETING_PAGE_SEO[path].index).toBe(true);
       expect(DEFAULT_MARKETING_PAGE_SEO[path].follow).toBe(true);
       expect(marketingCanonicalUrl(path, "https://riveraftercare.com.au")).toBe(
@@ -242,7 +247,11 @@ describe("specialty commercial context links", () => {
     for (const path of REVISED_PATHS) {
       expect(
         sitemap.find((entry) => entry.url.endsWith(path))?.lastModified
-      ).toBe(CONTENT_DATE);
+      ).toBe(
+        path === "/dental" || path === "/oral-surgery"
+          ? DENTAL_AND_ORAL_SURGERY_DATE
+          : CONTENT_DATE
+      );
     }
     expect(
       sitemap.find((entry) => entry.url.endsWith("/chiropractic"))?.lastModified
