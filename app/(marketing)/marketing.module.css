@@ -5162,6 +5162,7 @@ html:not([data-theme-mode]) .navThemeToggleToLight {
   align-items: center;
   align-self: center;
   min-height: 2.75rem;
+  color: light-dark(var(--river-deep), var(--mk-brand));
 }
 
 .verticalHeroPanelSlot {
