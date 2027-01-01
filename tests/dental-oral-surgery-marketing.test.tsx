@@ -8,7 +8,7 @@ import { VERTICAL_LANDINGS } from "@/lib/marketing/vertical-landing";
 const DEMO_HREF = "http://demodental.localhost:3000/extraction";
 const PRICING_LABEL = "Plans from A$39/month";
 const PRICING_LINE =
-  "Plans from A$39/month. All new clinics on Essential and Practice receive a 14-day free trial. A valid payment method is required.";
+  "Plans from A$39/month · 14-day free trial for new clinics.";
 
 const cases = [
   {
@@ -117,6 +117,7 @@ describe("dental and oral surgery marketing", () => {
     const pricing = heroActions.nextElementSibling!;
     expect(pricing.tagName).toBe("P");
     expect(pricing.textContent).toBe(PRICING_LINE);
+    expect(pricing.children).toHaveLength(0);
     expect(pricing.querySelector("a, button, [role], [tabindex]")).toBeNull();
     expect(
       pricing.getAttributeNames().filter((name) =>
