@@ -7,6 +7,7 @@ import {
 } from "@/app/(marketing)/components/marketing-experience";
 import { MarketingAssistedClose } from "@/app/(marketing)/components/marketing-assisted-close";
 import { MarketingFaq } from "@/app/(marketing)/components/marketing-faq";
+import { MarketingHeroPricingNote } from "@/app/(marketing)/components/marketing-hero-pricing-note";
 import { MarketingPrimaryAnchor } from "@/app/(marketing)/components/marketing-primary-anchor";
 import { marketingPrimaryClassName } from "@/app/(marketing)/components/marketing-primary-class";
 import { MarketingShell } from "@/app/(marketing)/components/marketing-shell";
@@ -177,13 +178,7 @@ export function MarketingVerticalLanding({
           primary={acquisitionLink() ?? undefined}
           secondary={currentSecondary}
           extra={registration.enabled || promotedDemo ? undefined : exampleAction}
-          note={
-            isPublicDentalOrOralSurgery && (
-              <p className={styles.verticalHeroPricing}>
-                Plans from A$39/month · 14-day free trial for new clinics.
-              </p>
-            )
-          }
+          note={releaseView === "public" && <MarketingHeroPricingNote />}
         />
 
         <section

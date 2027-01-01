@@ -22,6 +22,9 @@ import {
   VERTICAL_LANDINGS,
 } from "@/lib/marketing/vertical-landing";
 
+const APPROVED_HERO_PRICING_NOTE =
+  "Plans from A$39/month · 14-day free trial for new clinics.";
+
 describe("clinic vertical landing pages", () => {
   const previousRoot = process.env.CARE_GUIDE_ROOT_DOMAIN;
   const previousPhysioDemo = process.env.CARE_GUIDE_PHYSIO_DEMO_PUBLIC_URL;
@@ -361,7 +364,9 @@ describe("clinic vertical landing pages", () => {
     expect(physio).not.toMatch(
       /exercise logging|activity tracking|adherence dashboard/i
     );
-    expect(physio).not.toMatch(/\$\d|per month/i);
+    expect(physio.replace(APPROVED_HERO_PRICING_NOTE, "")).not.toMatch(
+      /\$\d|per month/i
+    );
     expect(JSON.stringify(landing)).not.toMatch(
       /tracks whether patients complete|monitors exercise adherence|clinical monitoring of/i
     );
@@ -503,7 +508,9 @@ describe("clinic vertical landing pages", () => {
     expect(chiro).not.toContain("Tooth Extraction");
     expect(chiro).not.toContain("pre-built chiropractic template library");
     expect(chiro).not.toContain("From clinic-approved notes");
-    expect(chiro).not.toMatch(/\$\d|per month/i);
+    expect(chiro.replace(APPROVED_HERO_PRICING_NOTE, "")).not.toMatch(
+      /\$\d|per month/i
+    );
     expect(JSON.stringify(landing)).not.toMatch(
       /spinal adjustment|subluxation|treatment protocol|clinically reviewed/i
     );
@@ -621,7 +628,9 @@ describe("clinic vertical landing pages", () => {
     expect(cosmetic).not.toContain("generic social feed");
     expect(cosmetic).not.toContain("pre-built treatment library");
     expect(cosmetic).not.toContain("we don't have templates");
-    expect(cosmetic).not.toMatch(/\$\d|per month/i);
+    expect(cosmetic.replace(APPROVED_HERO_PRICING_NOTE, "")).not.toMatch(
+      /\$\d|per month/i
+    );
     expect(JSON.stringify(landing)).not.toMatch(
       /injectable|filler|botox|reduced complications|treatment protocol/i
     );

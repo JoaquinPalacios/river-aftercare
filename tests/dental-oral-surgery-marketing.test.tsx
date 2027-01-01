@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { MarketingClinicsHub } from "@/app/(marketing)/components/marketing-clinics-hub";
 import { MarketingVerticalLanding } from "@/app/(marketing)/components/marketing-vertical-landing";
 import { VERTICAL_LANDINGS } from "@/lib/marketing/vertical-landing";
 
@@ -53,6 +54,21 @@ function renderLanding(
 
 function linksIn(element: Element) {
   return Array.from(element.querySelectorAll("a"));
+}
+
+function expectPlainHeroPricingNote(document: Document) {
+  const pricing = document.querySelector("[data-mk-hero-actions]")!
+    .nextElementSibling!;
+  expect(pricing.tagName).toBe("P");
+  expect(pricing.textContent).toBe(PRICING_LINE);
+  expect(pricing.children).toHaveLength(0);
+  expect(pricing.matches("[role], [tabindex]")).toBe(false);
+  expect(
+    pricing.getAttributeNames().filter((name) =>
+      name.startsWith("data-river-analytics-")
+    )
+  ).toEqual([]);
+  expect(document.body.textContent?.split(PRICING_LABEL)).toHaveLength(2);
 }
 
 describe("dental and oral surgery marketing", () => {
@@ -114,16 +130,7 @@ describe("dental and oral surgery marketing", () => {
       expect(demo.getAttribute("data-river-analytics-cta-location")).toBe("hero");
     }
 
-    const pricing = heroActions.nextElementSibling!;
-    expect(pricing.tagName).toBe("P");
-    expect(pricing.textContent).toBe(PRICING_LINE);
-    expect(pricing.children).toHaveLength(0);
-    expect(pricing.querySelector("a, button, [role], [tabindex]")).toBeNull();
-    expect(
-      pricing.getAttributeNames().filter((name) =>
-        name.startsWith("data-river-analytics-")
-      )
-    ).toEqual([]);
+    expectPlainHeroPricingNote(document);
     expect(close.textContent).not.toContain(PRICING_LABEL);
   });
 
@@ -141,6 +148,10 @@ describe("dental and oral surgery marketing", () => {
       ).toBe(false);
     }
   );
+});
+
+describe("shared specialty hero pricing", () => {
+  afterEach(() => vi.unstubAllEnvs());
 
   it.each([
     "/cosmetic-clinics",
@@ -149,13 +160,34 @@ describe("dental and oral surgery marketing", () => {
     "/podiatry",
     "/dermatology",
     "/ophthalmology",
-  ] as const)("%s does not get the new demo links or pricing line", (path) => {
+  ] as const)("%s shows one plain pricing note without adding demo links", (path) => {
     vi.stubEnv("REGISTRATION_ENABLED", "true");
     vi.stubEnv("CARE_GUIDE_ROOT_DOMAIN", "localhost");
     const document = renderLanding(path);
     expect(
       linksIn(document.body).some((a) => a.textContent === "Request a demo")
     ).toBe(false);
-    expect(document.body.textContent).not.toContain(PRICING_LABEL);
+    expectPlainHeroPricingNote(document);
+    expect(renderLanding(path, "platform").body.textContent).not.toContain(
+      PRICING_LABEL
+    );
+  });
+
+  it.each(["false", "true"])("renders the note on /clinics with registration %s", (enabled) => {
+    vi.stubEnv("REGISTRATION_ENABLED", enabled);
+    vi.stubEnv("CARE_GUIDE_ROOT_DOMAIN", "localhost");
+    const renderHub = (releaseView: "public" | "platform") =>
+      new JSDOM(
+        renderToStaticMarkup(
+          <MarketingClinicsHub
+            staffHref="http://app.localhost:3000/login"
+            jsonLd={{ "@context": "https://schema.org", "@graph": [] }}
+            releaseView={releaseView}
+          />
+        )
+      ).window.document;
+
+    expectPlainHeroPricingNote(renderHub("public"));
+    expect(renderHub("platform").body.textContent).not.toContain(PRICING_LABEL);
   });
 });
