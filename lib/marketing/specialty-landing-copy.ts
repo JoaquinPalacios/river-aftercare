@@ -35,6 +35,8 @@ export const ORAL_SURGERY_LANDING: VerticalLandingContent = {
   hero: {
     eyebrow: `${PRODUCT_NAME} for oral surgery practices`,
     h1: "Digital post-operative instructions for oral surgery practices.",
+    previewH1:
+      "Postoperative instructions patients can reopen after they leave.",
     body: "Share clinic-branded postoperative instructions that patients can reopen after they leave, by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: {

@@ -124,6 +124,7 @@ export interface VerticalLandingContent {
   hero: {
     eyebrow: string;
     h1: string;
+    previewH1?: string;
     body: string;
     primaryCtaLabel: string;
     secondaryCta: VerticalSecondaryCta;
@@ -197,6 +198,8 @@ export const DENTAL_LANDING: VerticalLandingContent = {
   hero: {
     eyebrow: `${PRODUCT_NAME} for dental practices`,
     h1: "Digital post-operative instructions for dental practices.",
+    previewH1:
+      "Make post-treatment instructions part of your dental experience.",
     body: "Create and share practice-branded postoperative and post-treatment instructions that patients can revisit after dental care — by link or QR code, with no app or patient login.",
     primaryCtaLabel: "Request a demo",
     secondaryCta: { kind: "demo", label: "View the dental demo" },

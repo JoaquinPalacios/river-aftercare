@@ -198,7 +198,7 @@
   color: var(--vertical-accent-text);
 }
 
-.page[data-vertical="oral-surgery"] .verticalSurfaceSoft .eyebrow {
+.oralSurgeryLanding .verticalSurfaceSoft .eyebrow {
   color: light-dark(var(--river-blue), var(--vertical-accent-text));
 }
 

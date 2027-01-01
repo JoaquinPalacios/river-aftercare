@@ -127,8 +127,9 @@ export function MarketingVerticalLanding({
   releaseView?: SpecialtyReleaseView;
 }) {
   const id = content.themeId;
-  const isDentalOrOralSurgery =
-    content.path === "/dental" || content.path === "/oral-surgery";
+  const isPublicDentalOrOralSurgery =
+    releaseView === "public" &&
+    (content.path === "/dental" || content.path === "/oral-surgery");
   const example = content.extras.find((extra) => extra.kind === "example");
   const anchorSecondary =
     content.hero.secondaryCta.kind === "anchor"
@@ -170,9 +171,18 @@ export function MarketingVerticalLanding({
       releaseView={releaseView}
     >
       <JsonLd data={jsonLd} />
-      <main>
+      <main
+        className={
+          isPublicDentalOrOralSurgery && content.path === "/oral-surgery"
+            ? styles.oralSurgeryLanding
+            : undefined
+        }
+      >
         <MarketingVerticalHero
           content={content}
+          heading={
+            releaseView === "platform" ? content.hero.previewH1 : undefined
+          }
           primaryHref={registration.enabled ? "/pricing" : "/contact"}
           primaryLabel={
             registration.enabled
@@ -183,13 +193,15 @@ export function MarketingVerticalLanding({
           secondary={currentSecondary}
           extra={
             registration.enabled
-              ? isDentalOrOralSurgery && <RequestDemoLink location="hero" />
+              ? isPublicDentalOrOralSurgery && (
+                  <RequestDemoLink location="hero" />
+                )
               : promotedDemo
                 ? undefined
                 : exampleAction
           }
           note={
-            isDentalOrOralSurgery && (
+            isPublicDentalOrOralSurgery && (
               <p className={styles.verticalHeroPricing}>
                 <Link className={styles.legalInlineLink} href="/pricing">
                   Plans from A$39/month
@@ -304,7 +316,7 @@ export function MarketingVerticalLanding({
                         ))}
                       </ul>
                     ) : null}
-                    {isDentalOrOralSurgery &&
+                    {isPublicDentalOrOralSurgery &&
                     content.guidance.procedureParagraph ? (
                       <p className={styles.copy}>
                         {content.guidance.procedureParagraph}
@@ -591,7 +603,7 @@ export function MarketingVerticalLanding({
                     commercial={{ href: "/pricing", label: VIEW_PLANS_LABEL }}
                     commercialAction={acquisitionLink("close") ?? undefined}
                     commercialExtra={
-                      isDentalOrOralSurgery && (
+                      isPublicDentalOrOralSurgery && (
                         <RequestDemoLink location="close" />
                       )
                     }

@@ -14,6 +14,8 @@ const cases = [
   {
     path: "/dental",
     h1: "Digital post-operative instructions for dental practices.",
+    previewH1:
+      "Make post-treatment instructions part of your dental experience.",
     procedure:
       "Create and share practice-approved post-operative instructions for dental extractions and other treatments your practice provides. Your clinicians remain in control of the guidance published for patients.",
     precedingTag: "P",
@@ -22,6 +24,8 @@ const cases = [
   {
     path: "/oral-surgery",
     h1: "Digital post-operative instructions for oral surgery practices.",
+    previewH1:
+      "Postoperative instructions patients can reopen after they leave.",
     procedure:
       "Publish your practice's approved post-operative instructions for surgical extractions and other oral surgery procedures, using guidance written and approved by your clinicians.",
     precedingTag: "UL",
@@ -29,7 +33,10 @@ const cases = [
   },
 ] as const;
 
-function renderLanding(path: keyof typeof VERTICAL_LANDINGS) {
+function renderLanding(
+  path: keyof typeof VERTICAL_LANDINGS,
+  releaseView: "public" | "platform" = "public"
+) {
   const content = VERTICAL_LANDINGS[path];
   return new JSDOM(
     renderToStaticMarkup(
@@ -38,6 +45,7 @@ function renderLanding(path: keyof typeof VERTICAL_LANDINGS) {
         staffHref="http://app.localhost:3000/login"
         demoHref={DEMO_HREF}
         jsonLd={{ "@context": "https://schema.org", "@graph": [] }}
+        releaseView={releaseView}
       />
     )
   ).window.document;
@@ -117,6 +125,21 @@ describe("dental and oral surgery marketing", () => {
     ).toEqual([]);
     expect(close.textContent).not.toContain(PRICING_LABEL);
   });
+
+  it.each(cases)(
+    "$path leaves the internal specialty preview unchanged",
+    (page) => {
+      vi.stubEnv("REGISTRATION_ENABLED", "true");
+      vi.stubEnv("CARE_GUIDE_ROOT_DOMAIN", "localhost");
+      const preview = renderLanding(page.path, "platform");
+      expect(preview.querySelector("h1")?.textContent).toBe(page.previewH1);
+      expect(preview.body.textContent).not.toContain(page.procedure);
+      expect(preview.body.textContent).not.toContain(PRICING_LABEL);
+      expect(
+        linksIn(preview.body).some((a) => a.textContent === "Request a demo")
+      ).toBe(false);
+    }
+  );
 
   it.each([
     "/cosmetic-clinics",
