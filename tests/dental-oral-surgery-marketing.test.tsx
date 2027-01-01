@@ -8,7 +8,7 @@ import { VERTICAL_LANDINGS } from "@/lib/marketing/vertical-landing";
 const DEMO_HREF = "http://demodental.localhost:3000/extraction";
 const PRICING_LABEL = "Plans from A$39/month";
 const PRICING_LINE =
-  "Plans from A$39/month. Essential and Practice include a 14-day free trial for eligible new clinics. A valid payment method is required.";
+  "Plans from A$39/month. All new clinics on Essential and Practice receive a 14-day free trial. A valid payment method is required.";
 
 const cases = [
   {

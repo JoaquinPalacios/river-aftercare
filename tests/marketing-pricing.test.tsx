@@ -22,12 +22,14 @@ import {
   PLAN_COMPARISON_SUPPORT_FEATURE,
   PLAN_PRICES,
   PRICING_NOTES,
-  PUBLIC_TRIAL_SELECTION_NOTE,
   PRICING_PRIORITY_SUPPORT_LABEL,
   PRICING_SHARING_FEATURE_LABEL,
   PRICING_STANDARD_SUPPORT_LABEL,
   PRICING_TYPOGRAPHY_FEATURE_LABEL,
 } from "@/lib/marketing/plans";
+
+const PRICING_TRIAL_SELECTION_NOTE =
+  "14-day free trial for new clinics. A valid payment method is required. The subscription converts to this paid plan unless you cancel before the trial ends.";
 
 const UNSUPPORTED_SUPPORT_COPY = [
   "same-day support",
@@ -69,7 +71,7 @@ describe("marketing pricing page", () => {
       "Professional aftercare, built around your practice."
     );
     expect(html).toContain(
-      "Choose the River Aftercare plan that suits your clinic, from branded digital patient guidance for a single location to flexible content management and multi-location support. Essential and Practice include a 14-day free trial."
+      "Choose the River Aftercare plan that suits your clinic, from branded digital patient guidance for a single location to flexible content management and multi-location support. All new clinics on Essential and Practice receive a 14-day free trial."
     );
     const heroStart = html.indexOf('data-mk-page-hero="pricing"');
     const heroEnd = html.indexOf('data-mk-chapter="soft"');
@@ -77,7 +79,7 @@ describe("marketing pricing page", () => {
     expect(heroStart).toBeGreaterThan(-1);
     expect(heroEnd).toBeGreaterThan(heroStart);
     expect(hero).toContain(
-      "Essential and Practice include a 14-day free trial."
+      "All new clinics on Essential and Practice receive a 14-day free trial."
     );
     expect(hero).not.toMatch(/payment details|starts charging|cancel/i);
     expect(html).toContain('data-mk-page-hero="pricing"');
@@ -211,7 +213,7 @@ describe("marketing pricing page", () => {
     expect(html).not.toContain("A$390/year");
     expect(html).not.toContain("A$990/year");
     expect(html).not.toContain("12 months for the price of 10");
-    expect(html).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(html).toContain(PRICING_TRIAL_SELECTION_NOTE);
     expect(html).not.toContain("billed annually");
     expect(html).not.toContain("16.7%");
     expect(html).not.toContain("Additional site");
@@ -547,7 +549,7 @@ describe("billing interval price presentation", () => {
     expect(essentialHidden).toContain(">A$390<");
     expect(essentialHidden).toContain("per year");
     expect(essentialHidden).toContain('aria-hidden="true"');
-    expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(essential).toContain(PRICING_TRIAL_SELECTION_NOTE);
     expect(essential).toMatch(/data-visible="false"[^>]*aria-hidden="true"/);
     expect(essential).toContain("interval=monthly");
 
@@ -558,7 +560,7 @@ describe("billing interval price presentation", () => {
     expect(practiceShown).not.toContain("aria-hidden");
     expect(practiceHidden).toContain(">A$990<");
     expect(practiceHidden).toContain('aria-hidden="true"');
-    expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(practice).toContain(PRICING_TRIAL_SELECTION_NOTE);
     expect(practice).toMatch(/data-visible="false"[^>]*aria-hidden="true"/);
     expect(practice).toContain("interval=monthly");
 
@@ -586,7 +588,7 @@ describe("billing interval price presentation", () => {
     expect(essential).toContain("2 months free");
     expect(essential).toContain('data-visible="true"');
     expect(essential).not.toMatch(/data-visible="true"[^>]*aria-hidden/);
-    expect(essential).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(essential).toContain(PRICING_TRIAL_SELECTION_NOTE);
     expect(essential).not.toContain("A$390/year");
     expect(essential).toContain("interval=yearly");
 
@@ -595,7 +597,7 @@ describe("billing interval price presentation", () => {
     expect(practiceShown).toContain("per year");
     expect(practiceShown).not.toContain(">A$99<");
     expect(practice).toContain("2 months free");
-    expect(practice).toContain(PUBLIC_TRIAL_SELECTION_NOTE);
+    expect(practice).toContain(PRICING_TRIAL_SELECTION_NOTE);
     expect(practice).not.toContain("A$990/year");
     expect(practice).toContain("interval=yearly");
 

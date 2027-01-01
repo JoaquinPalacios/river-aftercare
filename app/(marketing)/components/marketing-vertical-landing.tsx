@@ -180,9 +180,8 @@ export function MarketingVerticalLanding({
           note={
             isPublicDentalOrOralSurgery && (
               <p className={styles.verticalHeroPricing}>
-                Plans from A$39/month. Essential and Practice include a 14-day
-                free trial for eligible new clinics. A valid payment method is
-                required.
+                Plans from A$39/month. All new clinics on Essential and Practice
+                receive a 14-day free trial. A valid payment method is required.
               </p>
             )
           }

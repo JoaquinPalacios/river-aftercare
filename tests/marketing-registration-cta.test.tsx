@@ -189,7 +189,7 @@ describe("self-service registration CTAs", () => {
       "Professional aftercare, built around your practice."
     );
     expect(pricing).toContain(
-      "Essential and Practice include a 14-day free trial."
+      "All new clinics on Essential and Practice receive a 14-day free trial."
     );
     expect(planCard(pricing, "essential")).toContain("Request a demo");
     expect(planCard(pricing, "essential")).toContain('href="/contact"');
@@ -260,9 +260,12 @@ describe("self-service registration CTAs", () => {
       "Professional aftercare, built around your practice."
     );
     expect(pricing).toContain(
-      "Essential and Practice include a 14-day free trial."
+      "All new clinics on Essential and Practice receive a 14-day free trial."
     );
-    expect(pricing).toContain("eligible new clinics");
+    expect(pricing).not.toContain("eligible new clinics");
+    expect(pricing).toContain(
+      "The trial is not available to clinics that have already started a trial or previously subscribed to River Aftercare."
+    );
     expect(pricing).toContain("A valid payment method is required.");
     expect(pricing).toContain(
       "You can cancel before the trial ends to avoid the first subscription charge."

@@ -110,6 +110,9 @@ export const PLAN_COMPARISON_PANEL_ID = "plan-comparison-panel";
 export const PUBLIC_TRIAL_SELECTION_NOTE =
   "14-day free trial for eligible new clinics. A valid payment method is required. The subscription converts to this paid plan unless you cancel before the trial ends.";
 
+const PRICING_TRIAL_SELECTION_NOTE =
+  "14-day free trial for new clinics. A valid payment method is required. The subscription converts to this paid plan unless you cancel before the trial ends.";
+
 export const PUBLIC_TRIAL_CANCELLATION_NOTE =
   "You can cancel before the trial ends to avoid the first subscription charge.";
 
@@ -151,7 +154,7 @@ export const LAUNCH_PLANS = [
     ctaHref: "/contact",
     features: ESSENTIAL_CARD_FEATURES,
     setupNotes: null,
-    trialNote: PUBLIC_TRIAL_SELECTION_NOTE,
+    trialNote: PRICING_TRIAL_SELECTION_NOTE,
   },
   {
     id: "practice",
@@ -167,7 +170,7 @@ export const LAUNCH_PLANS = [
     ctaHref: "/contact",
     features: PRACTICE_CARD_FEATURES,
     setupNotes: ["Multi-location practice? Talk to us about your setup."],
-    trialNote: PUBLIC_TRIAL_SELECTION_NOTE,
+    trialNote: PRICING_TRIAL_SELECTION_NOTE,
   },
   {
     id: "group",
@@ -196,7 +199,7 @@ export const LAUNCH_PLANS = [
 export const PRICING_NOTES = [
   {
     title: "14-day free trial",
-    body: `Essential and Practice include a 14-day free trial for eligible new clinics. A valid payment method is required. Unless you cancel before the trial ends, the subscription converts to the selected paid plan and the first charge is that plan's price. ${PUBLIC_TRIAL_CANCELLATION_NOTE} Group is arranged with River Aftercare and does not include this trial.`,
+    body: `All new clinics on Essential and Practice receive a 14-day free trial. The trial is not available to clinics that have already started a trial or previously subscribed to River Aftercare. A valid payment method is required. Unless you cancel before the trial ends, the subscription converts to the selected paid plan and the first charge is that plan's price. ${PUBLIC_TRIAL_CANCELLATION_NOTE} Group is arranged with River Aftercare and does not include this trial.`,
   },
   {
     title: "Assisted onboarding",
