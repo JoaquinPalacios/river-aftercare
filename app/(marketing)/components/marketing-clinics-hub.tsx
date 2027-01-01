@@ -6,6 +6,7 @@ import {
   MarketingRevealItem,
 } from "@/app/(marketing)/components/marketing-experience";
 import { MarketingAssistedClose } from "@/app/(marketing)/components/marketing-assisted-close";
+import { MarketingHeroPricingNote } from "@/app/(marketing)/components/marketing-hero-pricing-note";
 import { MarketingPrimaryLink } from "@/app/(marketing)/components/marketing-primary-link";
 import {
   EXPLORE_PLANS_LABEL,
@@ -127,6 +128,7 @@ export function MarketingClinicsHub({
                       {copy.hero.secondaryCta}
                     </a>
                   </div>
+                  {releaseView === "public" && <MarketingHeroPricingNote />}
                 </MarketingRevealItem>
               </div>
               <MarketingRevealItem
